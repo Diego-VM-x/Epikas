@@ -2,6 +2,16 @@ import type { Producto } from "../types";
 
 export type TipoOrden = "nuevos" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc";
 
+/** Slug determinista y apto para URL, con soporte para acentos y la ñ. */
+export function generarSlug(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export const OPCIONES_ORDEN: { id: TipoOrden; label: string }[] = [
   { id: "nuevos", label: "Nuevos primero" },
   { id: "precio-asc", label: "Menor precio" },

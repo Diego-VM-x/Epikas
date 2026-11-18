@@ -7,6 +7,7 @@ interface Perfil {
   email: string;
   nombre: string | null;
   telefono: string | null;
+  role: "user" | "admin";
 }
 
 interface AuthContextType {
@@ -29,9 +30,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const isAdmin =
-    perfil?.email === "mjsdiegoverde@gmail.com" ||
-    perfil?.email === "scmontesnorelys@gmail.com";
+  // El rol viene de la BD (columna inmutable), no de un email hardcodeado.
+  const isAdmin = perfil?.role === "admin";
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -44,28 +44,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await fetchPerfil(session.user.id);
-        } else {
-          setPerfil(null);
-        }
-        setLoading(false);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        await fetchPerfil(session.user.id);
+      } else {
+        setPerfil(null);
       }
-    );
+      setLoading(false);
+    });
 
     return () => subscription.unsubscribe();
   }, []);
 
   async function fetchPerfil(userId: string) {
-    const { data, error } = await supabase
-      .from("perfiles")
-      .select("*")
-      .eq("id", userId)
-      .single();
+    const { data, error } = await supabase.from("perfiles").select("*").eq("id", userId).single();
 
     if (!error && data) {
       setPerfil(data);
@@ -96,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: "https://epikas.vercel.app",
+        redirectTo: window.location.origin,
         queryParams: {
           access_type: "offline",
           prompt: "consent",

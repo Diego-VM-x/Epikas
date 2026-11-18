@@ -1,7 +1,10 @@
+import { WHATSAPP_NUMBER } from "./lib/config";
+
 export type Categoria = "rosarios" | "collares" | "anillos" | "pulseras" | "medallas";
 
 export interface Producto {
   id: string;
+  slug?: string;
   nombre: string;
   categoria: Categoria;
   precio: number;
@@ -23,10 +26,10 @@ export const CATEGORIAS: { id: Categoria; nombre: string }[] = [
 export const nombreCategoria = (c: Categoria): string =>
   CATEGORIAS.find((x) => x.id === c)?.nombre ?? c;
 
-export const formatearPrecio = (n: number): string => `Bs. ${n.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const formatearPrecio = (n: number): string =>
+  `Bs. ${n.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export const CLAVE_ADMIN = "admin123";
-export const TELEFONO_WHATSAPP = "584245307377";
+export const TELEFONO_WHATSAPP = WHATSAPP_NUMBER;
 
 export const enlaceWhatsApp = (texto: string): string =>
   `https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
@@ -103,7 +106,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#f9efcd", "#f0dd9d", "#e5c878", "#D4AF37", "#b8932c", "#97741f", "#75591a"],
-      vino: ["#fdf7f9", "#f8e8ec", "#eec3cd", "#dd92a3", "#c05f76", "#9c3d55", "#7e2a41", "#632034", "#481728", "#1F1018", "#0d0810"],
+      vino: [
+        "#fdf7f9",
+        "#f8e8ec",
+        "#eec3cd",
+        "#dd92a3",
+        "#c05f76",
+        "#9c3d55",
+        "#7e2a41",
+        "#632034",
+        "#481728",
+        "#1F1018",
+        "#0d0810",
+      ],
       marfil: ["#FDFBF7", "#f3ead3", "#e9dcbb", "#d8c69a"],
     },
   },
@@ -125,7 +140,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#dbeafe", "#bfdbfe", "#93c5fd", "#3B82F6", "#2563eb", "#1d4ed8", "#1E3A8A"],
-      vino: ["#eff6ff", "#dbeafe", "#bfdbfe", "#93c5fd", "#60a5fa", "#3b82f6", "#2563eb", "#1d4ed8", "#1e40af", "#1E3A8A", "#0f1d45"],
+      vino: [
+        "#eff6ff",
+        "#dbeafe",
+        "#bfdbfe",
+        "#93c5fd",
+        "#60a5fa",
+        "#3b82f6",
+        "#2563eb",
+        "#1d4ed8",
+        "#1e40af",
+        "#1E3A8A",
+        "#0f1d45",
+      ],
       marfil: ["#EFF6FF", "#dbeafe", "#bfdbfe", "#93c5fd"],
     },
   },
@@ -147,7 +174,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#d1fae5", "#a7f3d0", "#6ee7b7", "#10B981", "#059669", "#047857", "#14532D"],
-      vino: ["#ecfdf5", "#d1fae5", "#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#059669", "#047857", "#065f46", "#14532D", "#0a2916"],
+      vino: [
+        "#ecfdf5",
+        "#d1fae5",
+        "#a7f3d0",
+        "#6ee7b7",
+        "#34d399",
+        "#10b981",
+        "#059669",
+        "#047857",
+        "#065f46",
+        "#14532D",
+        "#0a2916",
+      ],
       marfil: ["#ECFDF5", "#d1fae5", "#a7f3d0", "#6ee7b7"],
     },
   },
@@ -169,7 +208,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#f3e8ff", "#e9d5ff", "#c084fc", "#9333EA", "#7e22ce", "#6b21a8", "#1A102F"],
-      vino: ["#faf5ff", "#f3e8ff", "#e9d5ff", "#c084fc", "#a855f7", "#9333ea", "#7e22ce", "#6b21a8", "#581c87", "#1A102F", "#0d0817"],
+      vino: [
+        "#faf5ff",
+        "#f3e8ff",
+        "#e9d5ff",
+        "#c084fc",
+        "#a855f7",
+        "#9333ea",
+        "#7e22ce",
+        "#6b21a8",
+        "#581c87",
+        "#1A102F",
+        "#0d0817",
+      ],
       marfil: ["#FAF5FF", "#f3e8ff", "#e9d5ff", "#c084fc"],
     },
   },
@@ -191,7 +242,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#e0f2fe", "#bae6fd", "#7dd3fc", "#0284C7", "#0369a1", "#075985", "#0F172A"],
-      vino: ["#f0f9ff", "#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9", "#0284c7", "#0369a1", "#034e7a", "#0F172A", "#070b14"],
+      vino: [
+        "#f0f9ff",
+        "#e0f2fe",
+        "#bae6fd",
+        "#7dd3fc",
+        "#38bdf8",
+        "#0ea5e9",
+        "#0284c7",
+        "#0369a1",
+        "#034e7a",
+        "#0F172A",
+        "#070b14",
+      ],
       marfil: ["#F0F9FF", "#e0f2fe", "#bae6fd", "#7dd3fc"],
     },
   },
@@ -213,7 +276,19 @@ export const THEME_PRESETS: ThemePreset[] = [
     },
     palette: {
       oro: ["#fef2f2", "#fecaca", "#fca5a5", "#DC2626", "#b91c1c", "#991b1b", "#166534"],
-      vino: ["#f0fdf4", "#dcfce7", "#bbf7d0", "#86efac", "#4ade80", "#22c55e", "#16a34a", "#15803d", "#166534", "#166534", "#0b3319"],
+      vino: [
+        "#f0fdf4",
+        "#dcfce7",
+        "#bbf7d0",
+        "#86efac",
+        "#4ade80",
+        "#22c55e",
+        "#16a34a",
+        "#15803d",
+        "#166534",
+        "#166534",
+        "#0b3319",
+      ],
       marfil: ["#FEF2F2", "#fee2e2", "#fecaca", "#fca5a5"],
     },
   },
@@ -224,13 +299,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 // =============================================
 
 export type SectionComponentName =
-  | "Portada"
-  | "Cinta"
-  | "Colecciones"
-  | "Catalogo"
-  | "Taller"
-  | "Sacramentos"
-  | "Nosotros";
+  "Portada" | "Cinta" | "Colecciones" | "Catalogo" | "Taller" | "Sacramentos" | "Nosotros";
 
 export interface PageSection {
   id: string;
@@ -251,11 +320,41 @@ export const SECTION_LABELS: Record<SectionComponentName, string> = {
 };
 
 export const DEFAULT_SECTIONS: PageSection[] = [
-  { id: "sec-portada", component_name: "Portada", is_active: true, order_index: 0, config_data: {} },
+  {
+    id: "sec-portada",
+    component_name: "Portada",
+    is_active: true,
+    order_index: 0,
+    config_data: {},
+  },
   { id: "sec-cinta", component_name: "Cinta", is_active: true, order_index: 1, config_data: {} },
-  { id: "sec-colecciones", component_name: "Colecciones", is_active: true, order_index: 2, config_data: {} },
-  { id: "sec-catalogo", component_name: "Catalogo", is_active: true, order_index: 3, config_data: {} },
+  {
+    id: "sec-colecciones",
+    component_name: "Colecciones",
+    is_active: true,
+    order_index: 2,
+    config_data: {},
+  },
+  {
+    id: "sec-catalogo",
+    component_name: "Catalogo",
+    is_active: true,
+    order_index: 3,
+    config_data: {},
+  },
   { id: "sec-taller", component_name: "Taller", is_active: true, order_index: 4, config_data: {} },
-  { id: "sec-sacramentos", component_name: "Sacramentos", is_active: true, order_index: 5, config_data: {} },
-  { id: "sec-nosotros", component_name: "Nosotros", is_active: true, order_index: 6, config_data: {} },
+  {
+    id: "sec-sacramentos",
+    component_name: "Sacramentos",
+    is_active: true,
+    order_index: 5,
+    config_data: {},
+  },
+  {
+    id: "sec-nosotros",
+    component_name: "Nosotros",
+    is_active: true,
+    order_index: 6,
+    config_data: {},
+  },
 ];

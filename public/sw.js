@@ -1,5 +1,6 @@
-const CACHE_NAME = "epikas-v1";
-const PRECACHE_URLS = ["/", "/favicon.svg", "/manifest.json"];
+const CACHE_VERSION = "v2";
+const CACHE_NAME = `epikas-${CACHE_VERSION}`;
+const PRECACHE_URLS = ["/", "/favicon.svg", "/manifest.json", "/og-image.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,26 +22,45 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response && response.status === 200) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => cached);
+  return cached || network;
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkResponse;
+  // Navegaciones: network-first para recibir cada deploy, con fallback offline.
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
         })
-        .catch(() => cached);
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
+    );
+    return;
+  }
 
-      return cached || fetchPromise;
-    })
-  );
+  // Assets con hash: cache-first (son inmutables).
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(staleWhileRevalidate(event.request));
+    return;
+  }
+
+  event.respondWith(staleWhileRevalidate(event.request));
 });

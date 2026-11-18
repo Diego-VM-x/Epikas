@@ -36,10 +36,20 @@ interface SacramentosProps {
 }
 
 export default function Sacramentos({ config_data }: SacramentosProps) {
-  const eyebrow = typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "— SERVICIO DE ATELIER A MEDIDA";
-  const title = typeof config_data?.title === "string" ? config_data.title : "ENCARGOS SACRAMENTALES";
-  const titleHighlight = typeof config_data?.title_highlight === "string" ? config_data.title_highlight : "personalizados";
-  const description = typeof config_data?.description === "string" ? config_data.description : "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia. Grabamos nombres, fechas sagradas e intenciones particulares.";
+  const eyebrow =
+    typeof config_data?.eyebrow === "string"
+      ? config_data.eyebrow
+      : "— SERVICIO DE ATELIER A MEDIDA";
+  const title =
+    typeof config_data?.title === "string" ? config_data.title : "ENCARGOS SACRAMENTALES";
+  const titleHighlight =
+    typeof config_data?.title_highlight === "string"
+      ? config_data.title_highlight
+      : "personalizados";
+  const description =
+    typeof config_data?.description === "string"
+      ? config_data.description
+      : "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia. Grabamos nombres, fechas sagradas e intenciones particulares.";
   const [sacramento, setSacramento] = useState("bautizo");
   const [material, setMaterial] = useState(MATERIALES[0]);
   const [cantidad, setCantidad] = useState(CANTIDADES[0]);
@@ -48,7 +58,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
 
   function enviarFormulario(e: React.FormEvent) {
     e.preventDefault();
-    trackEvent('Solicitud Sacramental', { sacramento, material, cantidad });
+    trackEvent("Solicitud Sacramental", { sacramento, material, cantidad });
     const texto = `🙏 Hola Epikas, *solicito cotización* para un encargo sacramental:\n\n• Sacramento: ${sacramento}\n• Material: ${material}\n• Cantidad: ${cantidad}\n• Grabado: ${grabado}\n• WhatsApp: ${whatsapp}`;
     window.open(enlaceWhatsApp(texto), "_blank");
   }
@@ -65,7 +75,9 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
               </span>
               <h2 className="mt-2 font-display text-3xl tracking-tight leading-tight text-stone-900 sm:text-4xl">
                 {title}{" "}
-                <span className="italic-gold font-serif lowercase text-oro-600">{titleHighlight}</span>
+                <span className="italic-gold font-serif lowercase text-oro-600">
+                  {titleHighlight}
+                </span>
               </h2>
               <p className="mt-2 text-xs font-light leading-relaxed text-stone-600 sm:text-sm">
                 {description}
@@ -82,7 +94,9 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
 
               <div className="pt-3">
                 <a
-                  href={enlaceWhatsApp("🙏 Hola Epikas, *me gustaría cotizar* un encargo sacramental personalizado.")}
+                  href={enlaceWhatsApp(
+                    "🙏 Hola Epikas, *me gustaría cotizar* un encargo sacramental personalizado.",
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center space-x-3 rounded-xl bg-emerald-700 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition hover:bg-emerald-800"
@@ -158,7 +172,9 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                       className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
                     >
                       {MATERIALES.map((m) => (
-                        <option key={m} value={m}>{m}</option>
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -172,7 +188,9 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                       className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
                     >
                       {CANTIDADES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -200,7 +218,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                       type="tel"
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="+52 55..."
+                      placeholder="+58 424..."
                       className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
                     />
                   </div>
@@ -217,7 +235,8 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                     <span className="text-xs">→</span>
                   </button>
                   <p className="mt-2 text-center text-[11px] text-stone-500">
-                    Respuesta en menos de 2 horas vía WhatsApp con catálogo de tipografías y boceto digital sin costo.
+                    Respuesta en menos de 2 horas vía WhatsApp con catálogo de tipografías y boceto
+                    digital sin costo.
                   </p>
                 </div>
               </form>

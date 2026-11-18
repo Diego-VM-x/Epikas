@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState, memo } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
@@ -8,6 +9,7 @@ import Footer from "./components/Footer";
 import Header from "./components/Header";
 import AuthModal from "./components/AuthModal";
 import SchemaMarkup from "./components/SchemaMarkup";
+import PageMeta from "./components/PageMeta";
 import ScrollProgress from "./components/ScrollProgress";
 import Toast, { type AvisoToast } from "./components/Toast";
 import EpikasDynamicPage from "./components/EpikasDynamicPage";
@@ -21,14 +23,23 @@ const AdminPanel = lazy(() => import("./components/AdminPanel"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
 import CarritoModal from "./components/CarritoModal";
-import { useCart } from "./contexts/CartContext";
 
 function AppContent() {
-  const { user, isAdmin, signOut, loading } = useAuth();
-  const { productos, loading: loadingProductos, agregarProducto, actualizarProducto, eliminarProducto, refetch } = useProductos();
+  const { user, isAdmin, signOut } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const {
+    productos,
+    loading: loadingProductos,
+    error: errorProductos,
+    agregarProducto,
+    actualizarProducto,
+    eliminarProducto,
+    refetch,
+  } = useProductos();
   const { favoritos, toggle: toggleFavorito, esFavorito } = useFavoritosSupabase();
-  const { config: siteConfig, loading: loadingTheme, updateConfig: updateSiteConfig } = useEpikasTheme();
-  const { sections, loading: loadingSections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
+  const { config: siteConfig, updateConfig: updateSiteConfig } = useEpikasTheme();
+  const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
 
   const [categoria, setCategoria] = useState<Categoria | "todos">("todos");
   const [busqueda, setBusqueda] = useState("");
@@ -40,6 +51,36 @@ function AppContent() {
   const [favoritosModalAbierto, setFavoritosModalAbierto] = useState(false);
   const [carritoModalAbierto, setCarritoModalAbierto] = useState(false);
   const [paginaLegal, setPaginaLegal] = useState<"privacidad" | "terminos" | null>(null);
+
+  // Rutas reales para producto y páginas legales (mejora de indexación).
+  const slugRuta = location.pathname.startsWith("/producto/")
+    ? decodeURIComponent(location.pathname.split("/")[2] || "")
+    : null;
+  const rutaLegal =
+    location.pathname === "/privacidad"
+      ? "privacidad"
+      : location.pathname === "/terminos"
+        ? "terminos"
+        : null;
+
+  useEffect(() => {
+    if (!slugRuta) {
+      setDetalle(null);
+      return;
+    }
+    if (!loadingProductos) {
+      const encontrado = productos.find((p) => (p.slug || p.id) === slugRuta);
+      if (encontrado) setDetalle(encontrado);
+    }
+  }, [slugRuta, productos, loadingProductos]);
+
+  useEffect(() => {
+    setPaginaLegal(rutaLegal);
+  }, [rutaLegal]);
+
+  const metaTitulo = slugRuta && detalle ? detalle.nombre : undefined;
+  const metaDescripcion = slugRuta && detalle ? detalle.descripcion?.slice(0, 160) : undefined;
+  const metaPath = slugRuta ? `/producto/${slugRuta}` : rutaLegal ? `/${rutaLegal}` : "/";
 
   const notificar = (texto: string) => setAviso({ id: Date.now(), texto });
 
@@ -116,14 +157,12 @@ function AppContent() {
     setCarritoModalAbierto(true);
   }
 
-  // Render rápido: nunca bloquear todo; mostrar estructura mientras cargan datos
-  const cargando = loading || loadingProductos || loadingTheme || loadingSections;
-
   return (
     <div className="relative min-h-screen">
       <div className="ruido pointer-events-none fixed inset-0 z-[95]" aria-hidden="true" />
 
-      <SchemaMarkup productos={productos} />
+      <PageMeta title={metaTitulo} description={metaDescripcion} path={metaPath} />
+      <SchemaMarkup productos={productos} productoActual={slugRuta ? detalle : null} />
       <ScrollProgress />
 
       <Header
@@ -140,6 +179,11 @@ function AppContent() {
       />
 
       <main>
+        {errorProductos && (
+          <p role="alert" className="mx-auto max-w-3xl px-4 py-3 text-center text-sm text-vino-700">
+            No pudimos cargar el catálogo en este momento. Intenta recargar la página.
+          </p>
+        )}
         <EpikasDynamicPage
           sections={sections}
           onExplorar={() => irA("catalogo")}
@@ -166,10 +210,16 @@ function AppContent() {
           irA("catalogo");
         }}
         onAdmin={handleAdminClick}
-        onVerLegal={setPaginaLegal}
+        onVerLegal={(pagina) => navigate(`/${pagina}`)}
       />
 
-      <DetalleModal producto={detalle} onClose={() => setDetalle(null)} />
+      <DetalleModal
+        producto={detalle}
+        onClose={() => {
+          setDetalle(null);
+          if (slugRuta) navigate("/", { replace: true });
+        }}
+      />
 
       <Suspense fallback={null}>
         <AdminPanel
@@ -194,10 +244,7 @@ function AppContent() {
         />
       </Suspense>
 
-      <AuthModal
-        abierto={authModalAbierto}
-        onClose={() => setAuthModalAbierto(false)}
-      />
+      <AuthModal abierto={authModalAbierto} onClose={() => setAuthModalAbierto(false)} />
 
       <FavoritosModal
         abierto={favoritosModalAbierto}
@@ -209,17 +256,14 @@ function AppContent() {
         onClose={() => setFavoritosModalAbierto(false)}
       />
 
-      <CarritoModal
-        abierto={carritoModalAbierto}
-        onClose={() => setCarritoModalAbierto(false)}
-      />
+      <CarritoModal abierto={carritoModalAbierto} onClose={() => setCarritoModalAbierto(false)} />
 
       <Suspense fallback={null}>
         {paginaLegal === "privacidad" && (
-          <PoliticaPrivacidad onClose={() => setPaginaLegal(null)} />
+          <PoliticaPrivacidad onClose={() => navigate("/", { replace: Boolean(rutaLegal) })} />
         )}
         {paginaLegal === "terminos" && (
-          <TerminosCondiciones onClose={() => setPaginaLegal(null)} />
+          <TerminosCondiciones onClose={() => navigate("/", { replace: Boolean(rutaLegal) })} />
         )}
       </Suspense>
 
@@ -233,7 +277,13 @@ export default function App() {
     <CurrencyProvider>
       <CartProvider>
         <AuthProvider>
-          <AppContent />
+          <Routes>
+            <Route path="/" element={<AppContent />} />
+            <Route path="/producto/:slug" element={<AppContent />} />
+            <Route path="/privacidad" element={<AppContent />} />
+            <Route path="/terminos" element={<AppContent />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </AuthProvider>
       </CartProvider>
     </CurrencyProvider>

@@ -1,89 +1,97 @@
 import type { Producto } from "../types";
-import { formatearPrecio } from "../types";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, WHATSAPP_NUMBER } from "../lib/config";
+import { generarSlug } from "../lib/utils";
 
 interface SchemaMarkupProps {
   productos: Producto[];
+  productoActual?: Producto | null;
 }
 
-export default function SchemaMarkup({ productos }: SchemaMarkupProps) {
-  const baseUrl = "https://epikas.vercel.app";
+const urlProducto = (producto: Producto) =>
+  `${SITE_URL}/producto/${producto.slug || generarSlug(producto.nombre)}`;
 
-  const storeSchema = {
-    "@context": "https://schema.org",
-    "@type": "Store",
-    name: "Epikas · Bisutería Católica",
-    description:
-      "Bisutería católica artesanal: rosarios, medallas, collares, anillos y pulseras hechos con fe.",
-    url: baseUrl,
-    priceRange: "$$",
-    acceptsPayment: {
-      "@type": "PaymentMethod",
-      name: "Cash",
-    },
-    areaServed: {
-      "@type": "Country",
-      name: "MX",
-    },
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: "+52-1-55-4890-1234",
-      contactType: "customer service",
-      availableLanguage: ["Spanish"],
-    },
-  };
+const priceValidUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-  const productListSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Catálogo de Bisutería Católica",
-    description: "Colección completa de rosarios, medallas, collares, anillos y pulseras artesanales",
-    numberOfItems: productos.length,
-    itemListElement: productos.slice(0, 20).map((producto, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      url: `${baseUrl}#${producto.id}`,
-      name: producto.nombre,
-      image: producto.imagen,
-    })),
-  };
-
+export default function SchemaMarkup({ productos, productoActual }: SchemaMarkupProps) {
   const productSchemas = productos.map((producto) => ({
-    "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${urlProducto(producto)}#producto`,
     name: producto.nombre,
-    description: producto.descripcion,
-    image: producto.imagen,
+    description: producto.descripcion || undefined,
+    image: producto.imagen || undefined,
+    sku: producto.id,
+    category: producto.categoria,
+    material: producto.material || undefined,
+    brand: { "@type": "Brand", name: "Epikas" },
     offers: {
       "@type": "Offer",
+      url: urlProducto(producto),
       price: producto.precio,
       priceCurrency: "VES",
       availability: "https://schema.org/InStock",
-      seller: {
-        "@type": "Store",
-        name: "Epikas · Bisutería Católica",
-      },
+      itemCondition: "https://schema.org/NewCondition",
+      priceValidUntil,
+      seller: { "@id": `${SITE_URL}#tienda` },
     },
-    category: producto.categoria.charAt(0).toUpperCase() + producto.categoria.slice(1),
-    material: producto.material,
   }));
 
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productListSchema) }}
-      />
-      {productSchemas.map((schema, index) => (
-        <script
-          key={productos[index].id}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
-    </>
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}#tienda`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: `+${WHATSAPP_NUMBER}`,
+        contactType: "customer service",
+        availableLanguage: ["es"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}#web`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      inLanguage: "es-VE",
+      publisher: { "@id": `${SITE_URL}#tienda` },
+    },
+    {
+      "@type": "ItemList",
+      name: "Catálogo de Bisutería Católica",
+      numberOfItems: productos.length,
+      itemListElement: productos.slice(0, 20).map((producto, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: urlProducto(producto),
+        name: producto.nombre,
+      })),
+    },
+    ...productSchemas,
+  ];
+
+  if (productoActual) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Catálogo", item: `${SITE_URL}/#catalogo` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: productoActual.nombre,
+          item: urlProducto(productoActual),
+        },
+      ],
+    });
+  }
+
+  const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(
+    /</g,
+    "\\u003c",
   );
+
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }

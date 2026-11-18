@@ -12,10 +12,18 @@ interface FooterProps {
 }
 
 const TRUST_BADGES = [
-  { icono: "🏆", titulo: "Metales Nobles Certificados", subtitulo: "Plata pura .925 y oro 18k garantizados" },
-  { icono: "🙏", titulo: "Bendición Previa Incluida", subtitulo: "Consagradas en rito eclesiástico" },
-  { icono: "🚚", titulo: "Envíos Asegurados", subtitulo: "A todo México con rastreo en vivo" },
-  { icono: "🛡️", titulo: "Compra Segura & 3 MSI", subtitulo: "Tarjetas, transferencias y OXXO Pay" },
+  {
+    icono: "🏆",
+    titulo: "Metales Nobles Certificados",
+    subtitulo: "Plata pura .925 y oro 18k garantizados",
+  },
+  {
+    icono: "🙏",
+    titulo: "Bendición Previa Incluida",
+    subtitulo: "Consagradas en rito eclesiástico",
+  },
+  { icono: "🚚", titulo: "Envíos Asegurados", subtitulo: "A todo Venezuela con rastreo en vivo" },
+  { icono: "🛡️", titulo: "Compra Segura", subtitulo: "Pedidos confirmados por WhatsApp" },
 ];
 
 const CATALOGO_LINKS = [
@@ -80,11 +88,13 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
               </div>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-stone-400">
-              Taller de bisutería católica y alta orfebrería devocional. Forjamos rosarios, medallas y cruces
-              que trascienden el tiempo y fortalecen la oración familiar.
+              Taller de bisutería católica y alta orfebrería devocional. Forjamos rosarios, medallas
+              y cruces que trascienden el tiempo y fortalecen la oración familiar.
             </p>
             <div className="flex items-center space-x-2 pt-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-oro-400">Sellos:</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-oro-400">
+                Sellos:
+              </span>
               <span className="inline-flex items-center space-x-1 rounded border border-oro-500/30 bg-vino-900 px-2 py-0.5 text-[10px] text-stone-300">
                 <span className="text-oro-400">✓</span>
                 <span>Orfebrería Mexicana</span>
@@ -102,7 +112,8 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
               Boletín Devocional & Evangelio
             </p>
             <p className="text-[11px] leading-relaxed text-stone-400">
-              Recibe cada semana una reflexión bíblica, oraciones para rezar el Santo Rosario y avisos de nuevas piezas bendecidas.
+              Recibe cada semana una reflexión bíblica, oraciones para rezar el Santo Rosario y
+              avisos de nuevas piezas bendecidas.
             </p>
             <form onSubmit={manejarNewsletter} className="space-y-2">
               <div className="flex items-center">
@@ -149,7 +160,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
             <ul className="space-y-2 text-[11px] text-stone-400">
               <li className="flex items-center space-x-2">
                 <span className="text-oro-500">💬</span>
-                <span>+52 55 4890 1234</span>
+                <span>+58 424 530 7377</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-oro-500">✉</span>
@@ -177,21 +188,32 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           <div>
             <p>© 2026 Epikas Atelier · Alta Joyería Devocional. Todos los derechos reservados.</p>
             <p className="mt-0.5 text-[10px] text-stone-600">
-              Hecho con fe y devoción en México 🇲🇽 ·{" "}
-              <button onClick={() => onVerLegal?.("privacidad")} className="hover:text-stone-400 transition">Política de Privacidad</button>
+              Hecho a mano con fe y devoción ·{" "}
+              <button
+                onClick={() => onVerLegal?.("privacidad")}
+                className="hover:text-stone-400 transition"
+              >
+                Política de Privacidad
+              </button>
               {" · "}
-              <button onClick={() => onVerLegal?.("terminos")} className="hover:text-stone-400 transition">Términos y Condiciones</button>
+              <button
+                onClick={() => onVerLegal?.("terminos")}
+                className="hover:text-stone-400 transition"
+              >
+                Términos y Condiciones
+              </button>
             </p>
           </div>
           <div className="flex items-center space-x-3 text-lg text-stone-400">
             <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-500">
-              Pagos Seguros:
+              Pedidos por:
             </span>
-            <span className="transition hover:text-white" title="Visa">💳</span>
-            <span className="transition hover:text-white" title="Mastercard">💳</span>
-            <span className="transition hover:text-white" title="American Express">💳</span>
-            <span className="transition hover:text-white" title="OXXO">🏪</span>
-            <span className="text-oro-400 text-sm" title="SSL 256-bit Encrypted">🛡️</span>
+            <span className="transition hover:text-white" title="WhatsApp">
+              💬 WhatsApp
+            </span>
+            <span className="text-oro-400 text-sm" title="Conexión segura">
+              🛡️
+            </span>
           </div>
         </div>
       </div>

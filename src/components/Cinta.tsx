@@ -8,7 +8,7 @@ const DEFAULT_FRASES = [
   "Pulseras bendecidas",
   "Bendición incluida",
   "Hecho a mano",
-  "Envío a todo México",
+  "Envío a todo Venezuela",
 ];
 
 interface CintaProps {
@@ -20,7 +20,9 @@ function Fila({ frases }: { frases: string[] }) {
     <div className="flex shrink-0 items-center gap-8">
       {frases.map((f) => (
         <span key={f} className="flex items-center gap-8">
-          <span className="font-display text-[11px] font-bold uppercase tracking-[0.25em]">{f}</span>
+          <span className="font-display text-[11px] font-bold uppercase tracking-[0.25em]">
+            {f}
+          </span>
           <IconoDestello className="h-2.5 w-2.5 opacity-60" />
         </span>
       ))}
@@ -30,9 +32,10 @@ function Fila({ frases }: { frases: string[] }) {
 
 export default function Cinta({ config_data }: CintaProps) {
   const frasesFromConfig = config_data?.frases;
-  const FRASES = typeof frasesFromConfig === "string"
-    ? frasesFromConfig.split("\n").filter(Boolean)
-    : DEFAULT_FRASES;
+  const FRASES =
+    typeof frasesFromConfig === "string"
+      ? frasesFromConfig.split("\n").filter(Boolean)
+      : DEFAULT_FRASES;
 
   return (
     <div className="relative overflow-hidden border-y border-oro-400/40 bg-oro-400 py-3 text-vino-950">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { Producto } from "../types";
+import { generarSlug } from "../lib/utils";
 
 export function useProductos() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -12,15 +13,15 @@ export function useProductos() {
 
     const channel = supabase
       .channel("productos-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "productos" },
-        (payload) => {
-          if (payload.eventType === "INSERT" || payload.eventType === "UPDATE" || payload.eventType === "DELETE") {
-            fetchProductos();
-          }
+      .on("postgres_changes", { event: "*", schema: "public", table: "productos" }, (payload) => {
+        if (
+          payload.eventType === "INSERT" ||
+          payload.eventType === "UPDATE" ||
+          payload.eventType === "DELETE"
+        ) {
+          fetchProductos();
         }
-      )
+      })
       .subscribe((status) => {
         if (status === "CHANNEL_ERROR") {
           console.warn("Productos realtime channel error, will retry on next mount");
@@ -44,6 +45,7 @@ export function useProductos() {
 
       const productosMapeados: Producto[] = (data || []).map((p) => ({
         id: p.id,
+        slug: p.slug || generarSlug(p.nombre),
         nombre: p.nombre,
         categoria: p.categoria,
         precio: p.precio,
@@ -63,10 +65,7 @@ export function useProductos() {
   }
 
   async function agregarProducto(producto: Omit<Producto, "id">) {
-    const slug = producto.nombre
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "");
+    const slug = generarSlug(producto.nombre);
 
     const { data, error } = await supabase
       .from("productos")
@@ -93,6 +92,7 @@ export function useProductos() {
       .from("productos")
       .update({
         nombre: producto.nombre,
+        ...(producto.nombre ? { slug: generarSlug(producto.nombre) } : {}),
         categoria: producto.categoria,
         precio: producto.precio,
         material: producto.material,
@@ -107,10 +107,7 @@ export function useProductos() {
   }
 
   async function eliminarProducto(id: string) {
-    const { error } = await supabase
-      .from("productos")
-      .update({ activo: false })
-      .eq("id", id);
+    const { error } = await supabase.from("productos").update({ activo: false }).eq("id", id);
 
     if (error) throw error;
   }

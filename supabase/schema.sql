@@ -85,73 +85,113 @@ ALTER TABLE public.pedidos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.epikas_site_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.epikas_page_sections ENABLE ROW LEVEL SECURITY;
 
+-- Roles: el admin NO se deduce de un email editable por el usuario.
+ALTER TABLE public.perfiles
+  ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'
+  CHECK (role IN ('user', 'admin'));
+
+UPDATE public.perfiles SET role = 'admin'
+  WHERE email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com');
+
+-- Una sola definición de "es admin" para todas las políticas.
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+
+-- Evita escalada de privilegios editando el email del propio perfil.
+CREATE OR REPLACE FUNCTION public.lock_identity_fields()
+RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF (NEW.email IS DISTINCT FROM OLD.email OR NEW.role IS DISTINCT FROM OLD.role)
+     AND NOT public.is_admin() THEN
+    RAISE EXCEPTION 'email y role no son modificables desde el cliente';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_lock_identity ON public.perfiles;
+CREATE TRIGGER trg_lock_identity
+  BEFORE UPDATE ON public.perfiles
+  FOR EACH ROW EXECUTE FUNCTION public.lock_identity_fields();
+
 -- Políticas para perfiles
+DROP POLICY IF EXISTS "Usuarios pueden ver su propio perfil" ON public.perfiles;
 CREATE POLICY "Usuarios pueden ver su propio perfil" ON public.perfiles
   FOR SELECT USING (auth.uid() = id);
 
+DROP POLICY IF EXISTS "Usuarios pueden actualizar su propio perfil" ON public.perfiles;
 CREATE POLICY "Usuarios pueden actualizar su propio perfil" ON public.perfiles
   FOR UPDATE USING (auth.uid() = id);
 
 -- Políticas para productos
+DROP POLICY IF EXISTS "Cualquiera puede ver productos activos" ON public.productos;
 CREATE POLICY "Cualquiera puede ver productos activos" ON public.productos
   FOR SELECT USING (activo = TRUE);
 
+DROP POLICY IF EXISTS "Solo admins pueden insertar productos" ON public.productos;
 CREATE POLICY "Solo admins pueden insertar productos" ON public.productos
-  FOR INSERT WITH CHECK (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR INSERT WITH CHECK (public.is_admin());
 
+DROP POLICY IF EXISTS "Solo admins pueden actualizar productos" ON public.productos;
 CREATE POLICY "Solo admins pueden actualizar productos" ON public.productos
-  FOR UPDATE USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR UPDATE USING (public.is_admin());
 
+DROP POLICY IF EXISTS "Solo admins pueden eliminar productos" ON public.productos;
 CREATE POLICY "Solo admins pueden eliminar productos" ON public.productos
-  FOR DELETE USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR DELETE USING (public.is_admin());
 
 -- Políticas para favoritos
+DROP POLICY IF EXISTS "Usuarios pueden ver sus propios favoritos" ON public.favoritos;
 CREATE POLICY "Usuarios pueden ver sus propios favoritos" ON public.favoritos
   FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Usuarios pueden agregar favoritos" ON public.favoritos;
 CREATE POLICY "Usuarios pueden agregar favoritos" ON public.favoritos
   FOR INSERT WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Usuarios pueden eliminar favoritos" ON public.favoritos;
 CREATE POLICY "Usuarios pueden eliminar favoritos" ON public.favoritos
   FOR DELETE USING (auth.uid() = user_id);
 
 -- Políticas para pedidos
+DROP POLICY IF EXISTS "Usuarios pueden ver sus propios pedidos" ON public.pedidos;
 CREATE POLICY "Usuarios pueden ver sus propios pedidos" ON public.pedidos
-  FOR SELECT USING (auth.uid() = user_id OR EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR SELECT USING (auth.uid() = user_id OR public.is_admin());
 
+DROP POLICY IF EXISTS "Cualquiera puede crear pedidos" ON public.pedidos;
 CREATE POLICY "Cualquiera puede crear pedidos" ON public.pedidos
-  FOR INSERT WITH CHECK (TRUE);
+  FOR INSERT WITH CHECK (
+    length(btrim(nombre)) > 2
+    AND total >= 0
+    AND jsonb_typeof(productos) = 'array'
+    AND jsonb_array_length(productos) > 0
+  );
 
+DROP POLICY IF EXISTS "Solo admins pueden actualizar pedidos" ON public.pedidos;
 CREATE POLICY "Solo admins pueden actualizar pedidos" ON public.pedidos
-  FOR UPDATE USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR UPDATE USING (public.is_admin());
 
 -- Políticas para site_config
+DROP POLICY IF EXISTS "Cualquiera puede ver site_config" ON public.epikas_site_config;
 CREATE POLICY "Cualquiera puede ver site_config" ON public.epikas_site_config
   FOR SELECT USING (TRUE);
 
+DROP POLICY IF EXISTS "Solo admins pueden modificar site_config" ON public.epikas_site_config;
 CREATE POLICY "Solo admins pueden modificar site_config" ON public.epikas_site_config
-  FOR ALL USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR ALL USING (public.is_admin());
 
 -- Políticas para page_sections
+DROP POLICY IF EXISTS "Cualquiera puede ver page_sections" ON public.epikas_page_sections;
 CREATE POLICY "Cualquiera puede ver page_sections" ON public.epikas_page_sections
   FOR SELECT USING (TRUE);
 
+DROP POLICY IF EXISTS "Solo admins pueden modificar page_sections" ON public.epikas_page_sections;
 CREATE POLICY "Solo admins pueden modificar page_sections" ON public.epikas_page_sections
-  FOR ALL USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR ALL USING (public.is_admin());
 
 -- =============================================
 -- FUNCIONES Y TRIGGERS
@@ -165,7 +205,7 @@ BEGIN
   VALUES (NEW.id, NEW.email);
   RETURN NEW;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Trigger para crear perfil al registrarse
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;

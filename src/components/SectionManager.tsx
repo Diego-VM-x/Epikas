@@ -11,52 +11,143 @@ interface SectionManagerProps {
   onClose: () => void;
 }
 
-const ALL_COMPONENTS: SectionComponentName[] = ["Portada", "Cinta", "Colecciones", "Catalogo", "Taller", "Sacramentos", "Nosotros"];
+const ALL_COMPONENTS: SectionComponentName[] = [
+  "Portada",
+  "Cinta",
+  "Colecciones",
+  "Catalogo",
+  "Taller",
+  "Sacramentos",
+  "Nosotros",
+];
 
-const CONFIG_FIELDS: Record<SectionComponentName, { key: string; label: string; type: "text" | "textarea" | "number"; placeholder?: string }[]> = {
+const CONFIG_FIELDS: Record<
+  SectionComponentName,
+  { key: string; label: string; type: "text" | "textarea" | "number"; placeholder?: string }[]
+> = {
   Portada: [
     { key: "titulo_linea1", label: "Título Línea 1", type: "text", placeholder: "TU FE," },
     { key: "titulo_linea2", label: "Título Línea 2", type: "text", placeholder: "HECHA" },
     { key: "titulo_joya", label: "Palabra destacada", type: "text", placeholder: "joya" },
-    { key: "subtitulo", label: "Subtítulo", type: "textarea", placeholder: "Piezas de orfebrería..." },
-    { key: "escritura", label: "Escritura sagrada", type: "textarea", placeholder: "«Yo soy la luz del mundo...»" },
+    {
+      key: "subtitulo",
+      label: "Subtítulo",
+      type: "textarea",
+      placeholder: "Piezas de orfebrería...",
+    },
+    {
+      key: "escritura",
+      label: "Escritura sagrada",
+      type: "textarea",
+      placeholder: "«Yo soy la luz del mundo...»",
+    },
     { key: "referencia", label: "Referencia", type: "text", placeholder: "— San Juan 8, 12" },
     { key: "badge1", label: "Badge 1", type: "text", placeholder: "Colección Sacra 2026" },
     { key: "badge2", label: "Badge 2", type: "text", placeholder: "Bendecida en el Taller" },
   ],
   Cinta: [
-    { key: "frases", label: "Frases del marquesino (una por línea)", type: "textarea", placeholder: "Rosarios artesanales\nMedallas milagrosas\nCollares de fe" },
+    {
+      key: "frases",
+      label: "Frases del marquesino (una por línea)",
+      type: "textarea",
+      placeholder: "Rosarios artesanales\nMedallas milagrosas\nCollares de fe",
+    },
   ],
   Colecciones: [
-    { key: "eyebrow", label: "Texto superior", type: "text", placeholder: "Explora por Devoción y Tipo" },
-    { key: "title", label: "Título", type: "text", placeholder: "Colecciones Destacadas del Atelier" },
+    {
+      key: "eyebrow",
+      label: "Texto superior",
+      type: "text",
+      placeholder: "Explora por Devoción y Tipo",
+    },
+    {
+      key: "title",
+      label: "Título",
+      type: "text",
+      placeholder: "Colecciones Destacadas del Atelier",
+    },
   ],
   Catalogo: [
     { key: "eyebrow", label: "Texto superior", type: "text", placeholder: "— ATELIER CATALOGUE" },
     { key: "title", label: "Título", type: "text", placeholder: "PIEZAS CON" },
     { key: "title_highlight", label: "Palabra destacada", type: "text", placeholder: "alma" },
-    { key: "description", label: "Descripción", type: "textarea", placeholder: "Cada creación se prepara..." },
-    { key: "search_placeholder", label: "Placeholder búsqueda", type: "text", placeholder: "Buscar por advocación, metal o pieza..." },
+    {
+      key: "description",
+      label: "Descripción",
+      type: "textarea",
+      placeholder: "Cada creación se prepara...",
+    },
+    {
+      key: "search_placeholder",
+      label: "Placeholder búsqueda",
+      type: "text",
+      placeholder: "Buscar por advocación, metal o pieza...",
+    },
   ],
   Taller: [
-    { key: "eyebrow", label: "Texto superior", type: "text", placeholder: "Tradición & Devoción de Manos Mexicanas" },
+    {
+      key: "eyebrow",
+      label: "Texto superior",
+      type: "text",
+      placeholder: "Tradición & Devoción de Manos Mexicanas",
+    },
     { key: "title", label: "Título", type: "text", placeholder: "EL ARTE DEL" },
-    { key: "title_highlight", label: "Palabra destacada", type: "text", placeholder: "taller sacro" },
-    { key: "description", label: "Descripción", type: "textarea", placeholder: "Cada hilo es anudado..." },
+    {
+      key: "title_highlight",
+      label: "Palabra destacada",
+      type: "text",
+      placeholder: "taller sacro",
+    },
+    {
+      key: "description",
+      label: "Descripción",
+      type: "textarea",
+      placeholder: "Cada hilo es anudado...",
+    },
   ],
   Nosotros: [
     { key: "eyebrow", label: "Texto superior", type: "text", placeholder: "Nuestra promesa" },
     { key: "title_line1", label: "Título", type: "text", placeholder: "Cada pieza," },
     { key: "title_highlight", label: "Palabra destacada", type: "text", placeholder: "oración" },
-    { key: "description", label: "Descripción", type: "textarea", placeholder: "Epikas nació en una mesa familiar..." },
-    { key: "quote", label: "Cita bíblica", type: "textarea", placeholder: "«Todo lo que hagan, háganlo con amor.»" },
-    { key: "quote_reference", label: "Referencia", type: "text", placeholder: "— 1 Corintios 16, 14" },
+    {
+      key: "description",
+      label: "Descripción",
+      type: "textarea",
+      placeholder: "Epikas nació en una mesa familiar...",
+    },
+    {
+      key: "quote",
+      label: "Cita bíblica",
+      type: "textarea",
+      placeholder: "«Todo lo que hagan, háganlo con amor.»",
+    },
+    {
+      key: "quote_reference",
+      label: "Referencia",
+      type: "text",
+      placeholder: "— 1 Corintios 16, 14",
+    },
   ],
   Sacramentos: [
-    { key: "eyebrow", label: "Texto superior", type: "text", placeholder: "— SERVICIO DE ATELIER A MEDIDA" },
+    {
+      key: "eyebrow",
+      label: "Texto superior",
+      type: "text",
+      placeholder: "— SERVICIO DE ATELIER A MEDIDA",
+    },
     { key: "title", label: "Título", type: "text", placeholder: "ENCARGOS SACRAMENTALES" },
-    { key: "title_highlight", label: "Palabra destacada", type: "text", placeholder: "personalizados" },
-    { key: "description", label: "Descripción", type: "textarea", placeholder: "Diseñamos piezas únicas..." },
+    {
+      key: "title_highlight",
+      label: "Palabra destacada",
+      type: "text",
+      placeholder: "personalizados",
+    },
+    {
+      key: "description",
+      label: "Descripción",
+      type: "textarea",
+      placeholder: "Diseñamos piezas únicas...",
+    },
   ],
 };
 
@@ -65,14 +156,16 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     titulo_linea1: "TU FE,",
     titulo_linea2: "HECHA",
     titulo_joya: "joya",
-    subtitulo: "Piezas de orfebrería devocional forjadas a mano en plata .925 y oro de 18 quilates.",
+    subtitulo:
+      "Piezas de orfebrería devocional forjadas a mano en plata .925 y oro de 18 quilates.",
     escritura: "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
     referencia: "— San Juan 8, 12",
     badge1: "Colección Sacra 2026",
     badge2: "Bendecida en el Taller",
   },
   Cinta: {
-    frases: "Rosarios artesanales\nMedallas milagrosas\nCollares de fe\nAnillos de promesa\nPulseras bendecidas\nBendición incluida\nHecho a mano\nEnvío a todo México",
+    frases:
+      "Rosarios artesanales\nMedallas milagrosas\nCollares de fe\nAnillos de promesa\nPulseras bendecidas\nBendición incluida\nHecho a mano\nEnvío a todo Venezuela",
   },
   Colecciones: {
     eyebrow: "Explora por Devoción y Tipo",
@@ -82,20 +175,23 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     eyebrow: "— ATELIER CATALOGUE",
     title: "PIEZAS CON",
     title_highlight: "alma",
-    description: "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.",
+    description:
+      "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.",
     search_placeholder: "Buscar por advocación, metal o pieza...",
   },
   Taller: {
     eyebrow: "Tradición & Devoción de Manos Mexicanas",
     title: "EL ARTE DEL",
     title_highlight: "taller sacro",
-    description: "Cada hilo es anudado en recogimiento; cada engarce y medalla pasa por las manos de nuestros artesanos devotos antes de ser presentada ante el altar para su bendición.",
+    description:
+      "Cada hilo es anudado en recogimiento; cada engarce y medalla pasa por las manos de nuestros artesanos devotos antes de ser presentada ante el altar para su bendición.",
   },
   Nosotros: {
     eyebrow: "Nuestra promesa",
     title_line1: "Cada pieza,",
     title_highlight: "oración",
-    description: "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas despacio.",
+    description:
+      "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas despacio.",
     quote: "«Todo lo que hagan, háganlo con amor.»",
     quote_reference: "— 1 Corintios 16, 14",
   },
@@ -103,7 +199,8 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     eyebrow: "— SERVICIO DE ATELIER A MEDIDA",
     title: "ENCARGOS SACRAMENTALES",
     title_highlight: "personalizados",
-    description: "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia.",
+    description:
+      "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia.",
   },
 };
 
@@ -115,7 +212,7 @@ export default function SectionManager({
   onClose,
 }: SectionManagerProps) {
   const [list, setList] = useState<PageSection[]>(() =>
-    [...sections].sort((a, b) => a.order_index - b.order_index)
+    [...sections].sort((a, b) => a.order_index - b.order_index),
   );
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -166,11 +263,15 @@ export default function SectionManager({
   }
 
   function handleToggle(id: string) {
-    setList(prev => prev.map(s => s.id === id ? { ...s, is_active: !s.is_active } : s));
+    setList((prev) => prev.map((s) => (s.id === id ? { ...s, is_active: !s.is_active } : s)));
     onToggle(id);
   }
 
-  function openEdit(id: string, componentName: SectionComponentName, config: Record<string, unknown>) {
+  function openEdit(
+    id: string,
+    componentName: SectionComponentName,
+    config: Record<string, unknown>,
+  ) {
     setEditingId(id);
     const defaults = SECTION_DEFAULTS[componentName] ?? {};
     setEditForm({ ...defaults, ...config });
@@ -179,7 +280,9 @@ export default function SectionManager({
   function handleSaveConfig() {
     if (editingId) {
       onUpdateConfig(editingId, editForm);
-      setList(prev => prev.map(s => s.id === editingId ? { ...s, config_data: editForm } : s));
+      setList((prev) =>
+        prev.map((s) => (s.id === editingId ? { ...s, config_data: editForm } : s)),
+      );
       setEditingId(null);
     }
   }
@@ -192,7 +295,7 @@ export default function SectionManager({
       order_index: list.length,
       config_data: {},
     };
-    setList(prev => [...prev, newSection]);
+    setList((prev) => [...prev, newSection]);
     setDirty(true);
     setShowAddMenu(false);
   }
@@ -239,127 +342,131 @@ export default function SectionManager({
                   : "border-oro-400/20 bg-vino-900/30 hover:border-oro-400/40"
               }`}
             >
-            {/* Drag handle */}
-            <div className="flex flex-col items-center gap-1">
-              <svg
-                className="h-5 w-5 cursor-grab text-oro-400/60 active:cursor-grabbing"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
-              </svg>
-            </div>
-
-            {/* Order number */}
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-oro-400/20 text-xs font-bold text-oro-300">
-              {idx + 1}
-            </div>
-
-            {/* Section info */}
-            <div className="flex-1">
-              <p className="font-medium text-marfil-50">
-                {SECTION_LABELS[section.component_name] ?? section.component_name}
-              </p>
-              <p className="text-xs text-marfil-100/40">
-                {section.component_name}
-              </p>
-            </div>
-
-            {/* Visibility toggle */}
-            <button
-              onClick={() => handleToggle(section.id)}
-              className={`relative h-7 w-12 rounded-full transition ${
-                section.is_active ? "bg-oro-400" : "bg-stone-600"
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                  section.is_active ? "translate-x-5" : "translate-x-0.5"
-                }`}
-              />
-            </button>
-
-            {/* Move buttons */}
-            <div className="flex flex-col gap-1">
-              <button
-                onClick={() => moveUp(idx)}
-                disabled={idx === 0}
-                className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
-              >
-                ▲
-              </button>
-              <button
-                onClick={() => moveDown(idx)}
-                disabled={idx === list.length - 1}
-                className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
-              >
-                ▼
-              </button>
-            </div>
-
-            {/* Edit config button */}
-            <button
-              onClick={() => openEdit(section.id, section.component_name, section.config_data)}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
-              title="Configurar"
-            >
-              <IconoEditar className="h-4 w-4" />
-            </button>
-          </div>
-
-          {editingId === section.id && (
-            <div className="mt-2 rounded-xl border border-oro-400/30 bg-vino-900/50 p-3 space-y-3 sm:p-4">
-              <h4 className="text-xs font-semibold text-oro-300 sm:text-sm">
-                Configurar {SECTION_LABELS[section.component_name]}
-              </h4>
-              {CONFIG_FIELDS[section.component_name]?.map((field) => (
-                <div key={field.key}>
-                  <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-marfil-100/50">
-                    {field.label}
-                  </label>
-                  {field.type === "textarea" ? (
-                    <textarea
-                      value={String(editForm[field.key] ?? "")}
-                      onChange={(e) => setEditForm(prev => ({ ...prev, [field.key]: e.target.value }))}
-                      className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20 min-h-[60px] resize-y"
-                    />
-                  ) : field.type === "number" ? (
-                    <input
-                      type="number"
-                      value={String(editForm[field.key] ?? "")}
-                      onChange={(e) => setEditForm(prev => ({ ...prev, [field.key]: Number(e.target.value) }))}
-                      className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      value={String(editForm[field.key] ?? "")}
-                      onChange={(e) => setEditForm(prev => ({ ...prev, [field.key]: e.target.value }))}
-                      className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
-                    />
-                  )}
-                </div>
-              ))}
-              <div className="flex gap-2 pt-2 sm:gap-3">
-                <button
-                  onClick={handleSaveConfig}
-                  className="rounded-full bg-oro-400 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-vino-950 transition hover:bg-oro-300 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+              {/* Drag handle */}
+              <div className="flex flex-col items-center gap-1">
+                <svg
+                  className="h-5 w-5 cursor-grab text-oro-400/60 active:cursor-grabbing"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
                 >
-                  Guardar
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
+                </svg>
+              </div>
+
+              {/* Order number */}
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-oro-400/20 text-xs font-bold text-oro-300">
+                {idx + 1}
+              </div>
+
+              {/* Section info */}
+              <div className="flex-1">
+                <p className="font-medium text-marfil-50">
+                  {SECTION_LABELS[section.component_name] ?? section.component_name}
+                </p>
+                <p className="text-xs text-marfil-100/40">{section.component_name}</p>
+              </div>
+
+              {/* Visibility toggle */}
+              <button
+                onClick={() => handleToggle(section.id)}
+                className={`relative h-7 w-12 rounded-full transition ${
+                  section.is_active ? "bg-oro-400" : "bg-stone-600"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    section.is_active ? "translate-x-5" : "translate-x-0.5"
+                  }`}
+                />
+              </button>
+
+              {/* Move buttons */}
+              <div className="flex flex-col gap-1">
+                <button
+                  onClick={() => moveUp(idx)}
+                  disabled={idx === 0}
+                  className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
+                >
+                  ▲
                 </button>
                 <button
-                  onClick={() => setEditingId(null)}
-                  className="rounded-full border border-stone-600 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-marfil-100/60 transition hover:border-stone-400 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                  onClick={() => moveDown(idx)}
+                  disabled={idx === list.length - 1}
+                  className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
                 >
-                  Cancelar
+                  ▼
                 </button>
               </div>
+
+              {/* Edit config button */}
+              <button
+                onClick={() => openEdit(section.id, section.component_name, section.config_data)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+                title="Configurar"
+              >
+                <IconoEditar className="h-4 w-4" />
+              </button>
             </div>
-          )}
-        </React.Fragment>
-      ))}
+
+            {editingId === section.id && (
+              <div className="mt-2 rounded-xl border border-oro-400/30 bg-vino-900/50 p-3 space-y-3 sm:p-4">
+                <h4 className="text-xs font-semibold text-oro-300 sm:text-sm">
+                  Configurar {SECTION_LABELS[section.component_name]}
+                </h4>
+                {CONFIG_FIELDS[section.component_name]?.map((field) => (
+                  <div key={field.key}>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-marfil-100/50">
+                      {field.label}
+                    </label>
+                    {field.type === "textarea" ? (
+                      <textarea
+                        value={String(editForm[field.key] ?? "")}
+                        onChange={(e) =>
+                          setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20 min-h-[60px] resize-y"
+                      />
+                    ) : field.type === "number" ? (
+                      <input
+                        type="number"
+                        value={String(editForm[field.key] ?? "")}
+                        onChange={(e) =>
+                          setEditForm((prev) => ({ ...prev, [field.key]: Number(e.target.value) }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={String(editForm[field.key] ?? "")}
+                        onChange={(e) =>
+                          setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                        }
+                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
+                      />
+                    )}
+                  </div>
+                ))}
+                <div className="flex gap-2 pt-2 sm:gap-3">
+                  <button
+                    onClick={handleSaveConfig}
+                    className="rounded-full bg-oro-400 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-vino-950 transition hover:bg-oro-300 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                  >
+                    Guardar
+                  </button>
+                  <button
+                    onClick={() => setEditingId(null)}
+                    className="rounded-full border border-stone-600 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-marfil-100/60 transition hover:border-stone-400 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+          </React.Fragment>
+        ))}
       </div>
 
       <div className="relative">
@@ -372,7 +479,7 @@ export default function SectionManager({
         </button>
         {showAddMenu && (
           <div className="absolute left-0 top-full z-10 mt-2 w-64 rounded-xl border border-oro-400/30 bg-vino-900 shadow-xl">
-            {ALL_COMPONENTS.filter(c => !list.some(s => s.component_name === c)).map((name) => (
+            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).map((name) => (
               <button
                 key={name}
                 onClick={() => addSection(name)}
@@ -381,8 +488,11 @@ export default function SectionManager({
                 {SECTION_LABELS[name]}
               </button>
             ))}
-            {ALL_COMPONENTS.filter(c => !list.some(s => s.component_name === c)).length === 0 && (
-              <p className="px-4 py-3 text-sm text-marfil-100/40">Todas las secciones ya están agregadas</p>
+            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).length ===
+              0 && (
+              <p className="px-4 py-3 text-sm text-marfil-100/40">
+                Todas las secciones ya están agregadas
+              </p>
             )}
           </div>
         )}

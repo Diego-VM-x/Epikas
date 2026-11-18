@@ -18,7 +18,7 @@ interface CartState {
   saved: SavedItem[];
 }
 
-type CartAction =
+export type CartAction =
   | { type: "ADD_ITEM"; producto: Producto }
   | { type: "REMOVE_ITEM"; productoId: string }
   | { type: "UPDATE_QUANTITY"; productoId: string; cantidad: number }
@@ -31,7 +31,7 @@ type CartAction =
 const STORAGE_KEY = "epikas-cart";
 const STORAGE_SAVED = "epikas-saved";
 
-function cartReducer(state: CartState, action: CartAction): CartState {
+export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD_ITEM": {
       const existe = state.items.find((i) => i.producto.id === action.producto.id);
@@ -39,7 +39,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           ...state,
           items: state.items.map((i) =>
-            i.producto.id === action.producto.id ? { ...i, cantidad: i.cantidad + 1 } : i
+            i.producto.id === action.producto.id ? { ...i, cantidad: i.cantidad + 1 } : i,
           ),
         };
       }
@@ -57,7 +57,9 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       return {
         ...state,
         items: state.items.map((i) =>
-          i.producto.id === action.productoId ? { ...i, cantidad: Math.min(action.cantidad, 10) } : i
+          i.producto.id === action.productoId
+            ? { ...i, cantidad: Math.min(action.cantidad, 10) }
+            : i,
         ),
       };
     case "MOVE_TO_SAVED": {
@@ -81,7 +83,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         saved: state.saved.filter((s) => s.producto.id !== action.productoId),
         items: existe
           ? state.items.map((i) =>
-              i.producto.id === action.productoId ? { ...i, cantidad: i.cantidad + 1 } : i
+              i.producto.id === action.productoId ? { ...i, cantidad: i.cantidad + 1 } : i,
             )
           : [...state.items, { producto: saved.producto, cantidad: 1, agregadoEn: Date.now() }],
       };

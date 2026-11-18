@@ -13,26 +13,18 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: true,
+    sourcemap: false,
     minify: true,
     rollupOptions: {
       output: {
         inlineDynamicImports: false,
         manualChunks: {
-          vendor: [
-            "react",
-            "react-dom",
-            "lucide-react",
-            "@supabase/supabase-js",
-          ],
+          vendor: ["react", "react-dom", "lucide-react", "@supabase/supabase-js"],
           chart: ["recharts", "d3-shape", "d3-scale", "d3-timer"],
           motion: ["framer-motion", "motion", "@dnd-kit/core", "@dnd-kit/sortable"],
           admin: ["src/components/AdminPanel.tsx"],
           cart: ["src/components/CarritoModal.tsx", "src/contexts/CartContext.tsx"],
-          pages: [
-            "src/pages/PoliticaPrivacidad.tsx",
-            "src/pages/TerminosCondiciones.tsx",
-          ],
+          pages: ["src/pages/PoliticaPrivacidad.tsx", "src/pages/TerminosCondiciones.tsx"],
         },
       },
     },

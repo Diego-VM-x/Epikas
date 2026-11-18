@@ -8,7 +8,9 @@ function obtenerInicial(): Tema {
   try {
     const guardado = localStorage.getItem(STORAGE_KEY) as Tema | null;
     if (guardado === "claro" || guardado === "oscuro") return guardado;
-  } catch {}
+  } catch {
+    // localStorage no disponible: se usa el tema por defecto.
+  }
   if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "oscuro";
   return "claro";
 }
@@ -25,7 +27,9 @@ export function useTema() {
     }
     try {
       localStorage.setItem(STORAGE_KEY, tema);
-    } catch {}
+    } catch {
+      // localStorage no disponible: se usa el tema por defecto.
+    }
   }, [tema]);
 
   const toggle = () => setTema((t) => (t === "oscuro" ? "claro" : "oscuro"));

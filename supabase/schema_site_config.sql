@@ -28,23 +28,33 @@ CREATE TABLE IF NOT EXISTS public.epikas_page_sections (
 ALTER TABLE public.epikas_site_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.epikas_page_sections ENABLE ROW LEVEL SECURITY;
 
+-- Helper centralizado (definido también en schema.sql; se redefine de forma segura)
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND role = 'admin'
+  );
+$$;
+REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
+
 -- Políticas: cualquiera puede leer config (para el frontend)
+DROP POLICY IF EXISTS "Cualquiera puede ver site_config" ON public.epikas_site_config;
 CREATE POLICY "Cualquiera puede ver site_config" ON public.epikas_site_config
   FOR SELECT USING (TRUE);
 
+DROP POLICY IF EXISTS "Cualquiera puede ver page_sections" ON public.epikas_page_sections;
 CREATE POLICY "Cualquiera puede ver page_sections" ON public.epikas_page_sections
   FOR SELECT USING (TRUE);
 
 -- Solo admins pueden modificar
+DROP POLICY IF EXISTS "Solo admins pueden modificar site_config" ON public.epikas_site_config;
 CREATE POLICY "Solo admins pueden modificar site_config" ON public.epikas_site_config
-  FOR ALL USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR ALL USING (public.is_admin());
 
+DROP POLICY IF EXISTS "Solo admins pueden modificar page_sections" ON public.epikas_page_sections;
 CREATE POLICY "Solo admins pueden modificar page_sections" ON public.epikas_page_sections
-  FOR ALL USING (EXISTS (
-    SELECT 1 FROM public.perfiles WHERE id = auth.uid() AND email IN ('mjsdiegoverde@gmail.com', 'scmontesnorelys@gmail.com')
-  ));
+  FOR ALL USING (public.is_admin());
 
 -- Triggers para updated_at
 CREATE TRIGGER site_config_updated_at

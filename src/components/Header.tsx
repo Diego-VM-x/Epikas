@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { IconoCerrar, IconoLlave, IconoLogo, IconoCorazonFill, IconoCorazon, IconoUsuario, IconoWhatsApp, IconoBuscar, IconoBolsa } from "./icons";
+import {
+  IconoCerrar,
+  IconoLlave,
+  IconoLogo,
+  IconoCorazonFill,
+  IconoCorazon,
+  IconoUsuario,
+  IconoWhatsApp,
+  IconoBuscar,
+  IconoBolsa,
+} from "./icons";
 import { useCart } from "../contexts/CartContext";
 import { useCurrency } from "../contexts/CurrencyContext";
 import { trackEvent } from "../lib/analytics";
@@ -80,18 +90,30 @@ export default function Header({
 
           {/* Center: Main Highlight */}
           <div className="flex-1 text-center">
-            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">✦ Cuaresma & Pascua:</span>
-            <span className="text-[11px] text-marfil-100/90">Envíos a todo México con tarjeta bendecida incluida y estuche de terciopelo</span>
+            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
+              ✦ Cuaresma & Pascua:
+            </span>
+            <span className="text-[11px] text-marfil-100/90">
+              Envíos a todo Venezuela con tarjeta bendecida incluida y estuche de terciopelo
+            </span>
           </div>
 
           {/* Right: WhatsApp */}
           <div className="hidden items-center space-x-4 text-[11px] text-marfil-100/70 md:flex">
-            <a href="https://wa.me/584245307377" target="_blank" rel="noopener noreferrer" className="flex items-center space-x-1.5 transition hover:text-oro-400">
+            <a
+              href="https://wa.me/584245307377"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-1.5 transition hover:text-oro-400"
+            >
               <span className="text-emerald-400">💬</span>
               <span>Atención Personal: +58 424 530 7377</span>
             </a>
             <span className="text-vino-700">|</span>
-            <button onClick={onAdmin} className="text-[10px] uppercase tracking-[0.2em] text-marfil-100/50 transition hover:text-oro-400">
+            <button
+              onClick={onAdmin}
+              className="text-[10px] uppercase tracking-[0.2em] text-marfil-100/50 transition hover:text-oro-400"
+            >
               Admin
             </button>
           </div>
@@ -101,9 +123,7 @@ export default function Header({
       {/* Main Header */}
       <div
         className={`border-b border-oro-400/25 transition-all duration-500 ${
-          scroll
-            ? "bg-vino-900/95 shadow-xl backdrop-blur-md"
-            : "bg-vino-900/80 backdrop-blur-sm"
+          scroll ? "bg-vino-900/95 shadow-xl backdrop-blur-md" : "bg-vino-900/80 backdrop-blur-sm"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-20 sm:px-6 lg:px-8">
@@ -130,7 +150,9 @@ export default function Header({
               src="/logo.png"
               alt="Epikas"
               className="h-8 w-auto sm:h-10"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
             />
             <div className="flex flex-col items-start">
               <span className="font-display text-xl font-bold tracking-[0.32em] text-white sm:text-2xl text-gold-shadow">
@@ -151,7 +173,9 @@ export default function Header({
               aria-label="Buscar en catálogo"
             >
               <IconoBuscar className="h-4 w-4" />
-              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 xl:inline">Buscar</span>
+              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 xl:inline">
+                Buscar
+              </span>
             </button>
 
             {/* Wishlist */}
@@ -187,7 +211,7 @@ export default function Header({
               href="https://wa.me/584241234567?text=Hola%20Epikas%2C%20quisiera%20información."
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent('Asesor Sacro')}
+              onClick={() => trackEvent("Asesor Sacro")}
               className="hidden items-center space-x-2 rounded-full border border-emerald-500/40 bg-emerald-600/20 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-300 transition hover:bg-emerald-600/30 sm:inline-flex"
             >
               <IconoWhatsApp className="h-4 w-4" />
@@ -207,7 +231,9 @@ export default function Header({
             ) : user ? (
               <div className="hidden items-center gap-2 sm:flex">
                 <button
-                  onClick={() => {/* toggle user menu */}}
+                  onClick={() => {
+                    /* toggle user menu */
+                  }}
                   className="flex items-center gap-2 rounded-full border border-oro-400/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoUsuario className="h-3.5 w-3.5" />
@@ -239,7 +265,14 @@ export default function Header({
               {menu ? (
                 <IconoCerrar className="h-5 w-5" />
               ) : (
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                >
                   <path d="M4 7h16M4 12h16M4 17h10" />
                 </svg>
               )}
@@ -263,7 +296,7 @@ export default function Header({
             ))}
             <div className="mt-4 flex flex-col gap-3">
               <a
-              href="https://wa.me/584245307377?text=%F0%9F%91%8B%20Hola%20Epikas%2C%20*quisiera%20informaci%C3%B3n*."
+                href="https://wa.me/584245307377?text=%F0%9F%91%8B%20Hola%20Epikas%2C%20*quisiera%20informaci%C3%B3n*."
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center justify-center gap-2 rounded-full bg-emerald-600/20 border border-emerald-500/40 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.15em] text-emerald-300"
