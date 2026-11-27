@@ -49,4 +49,35 @@ describe("controles superiores de la cabecera", () => {
     renderHeader(true);
     expect(screen.getByRole("button", { name: /panel de administración/i })).not.toBeNull();
   });
+
+  it("oculta el panel de administración a usuarios normales", () => {
+    renderHeader(false);
+    expect(screen.queryByRole("button", { name: /panel de administración/i })).toBeNull();
+  });
+
+  it("usa los nuevos nombres de navegación y elimina Nuestra Fe", () => {
+    renderHeader();
+    expect(screen.getAllByRole("button", { name: "Sobre Epikas" }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("button", { name: "Pedidos personalizados" }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "El Atelier" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Nuestra Fe" })).toBeNull();
+  });
+
+  it("elimina la franja superior y lleva la moneda junto a WhatsApp", () => {
+    renderHeader();
+    expect(screen.queryByText(/bendecida en el taller/i)).toBeNull();
+    expect(screen.queryByText(/\+58 424 530 7377/)).toBeNull();
+    expect(screen.getByRole("button", { name: /cambiar moneda/i })).not.toBeNull();
+    expect(screen.getByRole("link", { name: /contacta por whatsapp/i })).not.toBeNull();
+  });
+
+  it("muestra un logo grande sin el subtítulo dorado", () => {
+    renderHeader();
+    const logo = screen.getByAltText("Epikas") as HTMLImageElement;
+    expect(logo.className).toContain("h-14");
+    expect(screen.queryByText(/atelier sacro/i)).toBeNull();
+    expect(screen.getByText("Epikas")).not.toBeNull();
+  });
 });

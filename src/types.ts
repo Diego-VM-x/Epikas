@@ -345,8 +345,8 @@ export const SECTION_LABELS: Record<SectionComponentName, string> = {
   Colecciones: "Colecciones",
   Catalogo: "Catálogo de Productos",
   Taller: "El Taller",
-  Sacramentos: "Formulario Sacramentos",
-  Nosotros: "Nuestra Fe / Nosotros",
+  Sacramentos: "Pedidos personalizados",
+  Nosotros: "Sobre Epikas",
 };
 
 export const DEFAULT_SECTIONS: PageSection[] = [
