@@ -1,0 +1,74 @@
+/** Textos canónicos de WhatsApp. Reglas: un solo emoji, voz reverente y una pregunta concreta. */
+
+export interface ItemCarritoMensaje {
+  producto: { nombre: string; material: string };
+  cantidad: number;
+  precio: string;
+}
+
+export interface DatosSacramento {
+  sacramento: string;
+  material: string;
+  cantidad: string;
+  grabado: string;
+  whatsapp: string;
+}
+
+export function mensajeEncargo(ocasion?: string): string {
+  return `Hola Epikas 🙏 Me gustaría un encargo personalizado. ¿Podrían ayudarme a elegir la pieza y el grabado?${ocasion ? ` Mi ocasión es: ${ocasion}.` : ""}`;
+}
+
+export function mensajePiezaDestacada(nombre: string): string {
+  return `Hola Epikas 🙏 Me interesa *${nombre}*. ¿Está disponible y cuánto tarda el envío a Venezuela?`;
+}
+
+export function mensajeObsequio(): string {
+  return "Hola Epikas 🙏 Quiero consultar un obsequio para un sacramento (bautizo / comunión / boda). ¿Me ayudan a elegir la pieza y el grabado?";
+}
+
+export function mensajePedido(
+  cantidad: number,
+  nombre: string,
+  material: string,
+  precio: string,
+): string {
+  return `Hola Epikas 🙏 Quisiera pedir ${cantidad} × *${nombre}* (${material}, ${precio}). ¿Me confirman disponibilidad y costo de envío? Gracias.`;
+}
+
+export function mensajeDetalle(nombre: string, precio: string, cantidad: number): string {
+  const pieza = cantidad === 1 ? "pieza" : "piezas";
+  return `Hola Epikas 🙏 Me interesa *${nombre}* (${precio}). Quisiera ${cantidad} ${pieza}. ¿La tienen disponible?`;
+}
+
+export function mensajeCarrito(items: ItemCarritoMensaje[], total: string): string {
+  const lineas = items.map(
+    (i) => `• ${i.producto.nombre} (${i.producto.material}) ×${i.cantidad} — ${i.precio}`,
+  );
+  return [
+    "Hola Epikas 🙏 Quisiera confirmar este pedido:",
+    "",
+    ...lineas,
+    "",
+    `*Subtotal: ${total}*`,
+    "",
+    "¿Me confirman disponibilidad, envío y forma de pago? Gracias.",
+  ].join("\n");
+}
+
+export function mensajeAsesor(): string {
+  return "Hola Epikas 🙏 Quisiera hablar con el asesor sacro sobre un encargo personalizado.";
+}
+
+export function mensajeSacramento(d: DatosSacramento): string {
+  return [
+    "Hola Epikas 🙏 Quisiera cotizar un encargo sacramental:",
+    "",
+    `• Sacramento: ${d.sacramento}`,
+    `• Material: ${d.material}`,
+    `• Cantidad: ${d.cantidad}`,
+    `• Grabado: ${d.grabado}`,
+    `• Mi WhatsApp: ${d.whatsapp}`,
+    "",
+    "Gracias, quedo atento/a.",
+  ].join("\n");
+}

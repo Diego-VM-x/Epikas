@@ -2,6 +2,7 @@ import { useState } from "react";
 import Reveal from "./Reveal";
 import { IconoWhatsApp } from "./icons";
 import { enlaceWhatsApp } from "../types";
+import { mensajeSacramento } from "../lib/whatsappMensajes";
 import { trackEvent } from "../lib/analytics";
 
 const CHECKLIST = [
@@ -59,7 +60,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
   function enviarFormulario(e: React.FormEvent) {
     e.preventDefault();
     trackEvent("Solicitud Sacramental", { sacramento, material, cantidad });
-    const texto = `🙏 Hola Epikas, *solicito cotización* para un encargo sacramental:\n\n• Sacramento: ${sacramento}\n• Material: ${material}\n• Cantidad: ${cantidad}\n• Grabado: ${grabado}\n• WhatsApp: ${whatsapp}`;
+    const texto = mensajeSacramento({ sacramento, material, cantidad, grabado, whatsapp });
     window.open(enlaceWhatsApp(texto), "_blank");
   }
 
@@ -95,7 +96,13 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
               <div className="pt-3">
                 <a
                   href={enlaceWhatsApp(
-                    "🙏 Hola Epikas, *me gustaría cotizar* un encargo sacramental personalizado.",
+                    mensajeSacramento({
+                      sacramento: "bautizo",
+                      material: MATERIALES[0],
+                      cantidad: CANTIDADES[0],
+                      grabado: "",
+                      whatsapp: "",
+                    }),
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -3,6 +3,7 @@ import type { Categoria, Producto } from "../types";
 import { CATEGORIAS, formatearPrecio, nombreCategoria, enlaceWhatsApp } from "../types";
 import { ordenarProductos, type TipoOrden, OPCIONES_ORDEN } from "../lib/utils";
 import { trackEvent } from "../lib/analytics";
+import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { useCart } from "../contexts/CartContext";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -62,11 +63,19 @@ export default function Catalogo({
   esFavorito,
   config_data,
 }: CatalogoProps) {
-  const eyebrow = typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "— ATELIER CATALOGUE";
+  const eyebrow =
+    typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "— ATELIER CATALOGUE";
   const title = typeof config_data?.title === "string" ? config_data.title : "PIEZAS CON";
-  const titleHighlight = typeof config_data?.title_highlight === "string" ? config_data.title_highlight : "alma";
-  const description = typeof config_data?.description === "string" ? config_data.description : "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.";
-  const searchPlaceholder = typeof config_data?.search_placeholder === "string" ? config_data.search_placeholder : "Buscar por advocación, metal o pieza...";
+  const titleHighlight =
+    typeof config_data?.title_highlight === "string" ? config_data.title_highlight : "alma";
+  const description =
+    typeof config_data?.description === "string"
+      ? config_data.description
+      : "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.";
+  const searchPlaceholder =
+    typeof config_data?.search_placeholder === "string"
+      ? config_data.search_placeholder
+      : "Buscar por advocación, metal o pieza...";
 
   const [orden, setOrden] = useState<TipoOrden>("nuevos");
   const [pagina, setPagina] = useState(1);
@@ -76,15 +85,19 @@ export default function Catalogo({
   }, [categoria, busqueda]);
 
   const texto = useMemo(() => busqueda.trim().toLowerCase(), [busqueda]);
-  const filtrados = useMemo(() => productos.filter((p) => {
-    const porCategoria = categoria === "todos" || p.categoria === categoria;
-    const porTexto =
-      texto === "" ||
-      `${p.nombre} ${p.material} ${p.descripcion} ${nombreCategoria(p.categoria)}`
-        .toLowerCase()
-        .includes(texto);
-    return porCategoria && porTexto;
-  }), [productos, categoria, texto]);
+  const filtrados = useMemo(
+    () =>
+      productos.filter((p) => {
+        const porCategoria = categoria === "todos" || p.categoria === categoria;
+        const porTexto =
+          texto === "" ||
+          `${p.nombre} ${p.material} ${p.descripcion} ${nombreCategoria(p.categoria)}`
+            .toLowerCase()
+            .includes(texto);
+        return porCategoria && porTexto;
+      }),
+    [productos, categoria, texto],
+  );
 
   const visibles = useMemo(() => ordenarProductos(filtrados, orden), [filtrados, orden]);
 
@@ -223,7 +236,11 @@ export default function Catalogo({
                 ))}
               </div>
               <div className="text-[11px] font-medium text-stone-500">
-                Mostrando <strong>{rangoDesde}–{rangoHasta} de {visibles.length} piezas</strong> consagradas
+                Mostrando{" "}
+                <strong>
+                  {rangoDesde}–{rangoHasta} de {visibles.length} piezas
+                </strong>{" "}
+                consagradas
               </div>
             </div>
           </div>
@@ -251,104 +268,108 @@ export default function Catalogo({
           </div>
         ) : (
           <>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {paginados.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 3) * 100}>
-                <Tarjeta
-                  producto={p}
-                  onVer={() => onVer(p)}
-                  esAdmin={esAdmin}
-                  onEditar={() => onEditar(p)}
-                  onEliminar={() => onEliminar(p.id)}
-                  favorito={esFavorito(p.id)}
-                  onToggleFavorito={() => onToggleFavorito(p.id)}
-                />
-              </Reveal>
-            ))}
-          </div>
-
-          {/* Pagination */}
-          {totalPaginas > 1 && (
-            <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-0">
-              <p className="text-xs text-stone-500">
-                Mostrando <strong>{rangoDesde}–{rangoHasta}</strong> de <strong>{visibles.length}</strong> piezas
-              </p>
-
-              {/* Mobile: prev / next */}
-              <div className="flex items-center gap-2 sm:hidden">
-                <button
-                  onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                  disabled={paginaActual <= 1}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                    paginaActual <= 1
-                      ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                      : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                  }`}
-                >
-                  ← Anterior
-                </button>
-                <span className="text-xs font-medium text-stone-500">
-                  {paginaActual} / {totalPaginas}
-                </span>
-                <button
-                  onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                  disabled={paginaActual >= totalPaginas}
-                  className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                    paginaActual >= totalPaginas
-                      ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                      : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                  }`}
-                >
-                  Siguiente →
-                </button>
-              </div>
-
-              {/* Desktop: page numbers */}
-              <nav className="hidden items-center gap-1.5 sm:flex">
-                <button
-                  onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                  disabled={paginaActual <= 1}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                    paginaActual <= 1
-                      ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                      : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                  }`}
-                >
-                  ‹
-                </button>
-                {paginasNumeradas.map((n, i) =>
-                  n === "..." ? (
-                    <span key={`e${i}`} className="px-1 text-sm text-stone-400">
-                      …
-                    </span>
-                  ) : (
-                    <button
-                      key={n}
-                      onClick={() => setPagina(n)}
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                        n === paginaActual
-                          ? "bg-oro-400 text-vino-950"
-                          : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  )
-                )}
-                <button
-                  onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                  disabled={paginaActual >= totalPaginas}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                    paginaActual >= totalPaginas
-                      ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                      : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                  }`}
-                >
-                  ›
-                </button>
-              </nav>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {paginados.map((p, i) => (
+                <Reveal key={p.id} delay={(i % 3) * 100}>
+                  <Tarjeta
+                    producto={p}
+                    onVer={() => onVer(p)}
+                    esAdmin={esAdmin}
+                    onEditar={() => onEditar(p)}
+                    onEliminar={() => onEliminar(p.id)}
+                    favorito={esFavorito(p.id)}
+                    onToggleFavorito={() => onToggleFavorito(p.id)}
+                  />
+                </Reveal>
+              ))}
             </div>
-          )}
+
+            {/* Pagination */}
+            {totalPaginas > 1 && (
+              <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-0">
+                <p className="text-xs text-stone-500">
+                  Mostrando{" "}
+                  <strong>
+                    {rangoDesde}–{rangoHasta}
+                  </strong>{" "}
+                  de <strong>{visibles.length}</strong> piezas
+                </p>
+
+                {/* Mobile: prev / next */}
+                <div className="flex items-center gap-2 sm:hidden">
+                  <button
+                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                    disabled={paginaActual <= 1}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                      paginaActual <= 1
+                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                    }`}
+                  >
+                    ← Anterior
+                  </button>
+                  <span className="text-xs font-medium text-stone-500">
+                    {paginaActual} / {totalPaginas}
+                  </span>
+                  <button
+                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaActual >= totalPaginas}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                      paginaActual >= totalPaginas
+                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                    }`}
+                  >
+                    Siguiente →
+                  </button>
+                </div>
+
+                {/* Desktop: page numbers */}
+                <nav className="hidden items-center gap-1.5 sm:flex">
+                  <button
+                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                    disabled={paginaActual <= 1}
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                      paginaActual <= 1
+                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                    }`}
+                  >
+                    ‹
+                  </button>
+                  {paginasNumeradas.map((n, i) =>
+                    n === "..." ? (
+                      <span key={`e${i}`} className="px-1 text-sm text-stone-400">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={n}
+                        onClick={() => setPagina(n)}
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                          n === paginaActual
+                            ? "bg-oro-400 text-vino-950"
+                            : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaActual >= totalPaginas}
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                      paginaActual >= totalPaginas
+                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                    }`}
+                  >
+                    ›
+                  </button>
+                </nav>
+              </div>
+            )}
           </>
         )}
 
@@ -364,12 +385,13 @@ export default function Catalogo({
                   ¿Es para un obsequio o sacramento especial?
                 </h4>
                 <p className="mt-0.5 text-xs text-stone-300">
-                  Incluimos tarjeta personalizada con el nombre del festejado y su fecha de bautizo o comunión sin costo adicional.
+                  Incluimos tarjeta personalizada con el nombre del festejado y su fecha de bautizo
+                  o comunión sin costo adicional.
                 </p>
               </div>
             </div>
             <a
-              href={enlaceWhatsApp("👋 Hola Epikas, *me gustaría personalizar* un obsequio para un sacramento.")}
+              href={enlaceWhatsApp(mensajeObsequio())}
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 rounded-full bg-oro-500 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-400"
@@ -410,17 +432,16 @@ function Tarjeta({
     return () => clearTimeout(t);
   }, [confirmando]);
 
-  const badgeIzq = producto.nuevo
-    ? "Nuevo"
-    : producto.favorito
-    ? "Más Devoto"
-    : "Pieza Única";
+  const badgeIzq = producto.nuevo ? "Nuevo" : producto.favorito ? "Más Devoto" : "Pieza Única";
 
   return (
     <article className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl">
       <div>
         {/* Product Image */}
-        <div className="relative overflow-hidden rounded-t-2xl bg-stone-100 aspect-[4/5] cursor-pointer" onClick={onVer}>
+        <div
+          className="relative overflow-hidden rounded-t-2xl bg-stone-100 aspect-[4/5] cursor-pointer"
+          onClick={onVer}
+        >
           <img
             src={producto.imagen}
             alt={producto.nombre}
@@ -495,7 +516,13 @@ function Tarjeta({
           <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-oro-600">
             {producto.material}
           </span>
-          <h3 onClick={(e) => { e.stopPropagation(); onVer(); }} className="font-display mt-0.5 text-base font-semibold tracking-wide text-stone-900 transition group-hover:text-oro-600 cursor-pointer">
+          <h3
+            onClick={(e) => {
+              e.stopPropagation();
+              onVer();
+            }}
+            className="font-display mt-0.5 text-base font-semibold tracking-wide text-stone-900 transition group-hover:text-oro-600 cursor-pointer"
+          >
             {producto.nombre.toUpperCase()}
           </h3>
           <p className="mt-1 text-xs text-stone-500">{producto.descripcion.slice(0, 70)}...</p>
@@ -512,23 +539,34 @@ function Tarjeta({
         {/* Add to Cart Section */}
         <div className="space-y-2 pt-1">
           <div className="flex items-center gap-2">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Cant:</label>
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+              Cant:
+            </label>
             <select
               value={cantidadSeleccionada}
               onChange={(e) => setCantidadSeleccionada(Number(e.target.value))}
               className="rounded-lg border border-stone-200 bg-marfil-50 px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
             >
-              {[1,2,3,4,5,6,7,8,9,10].map(n => (
-                <option key={n} value={n}>{n}</option>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
               ))}
             </select>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <a
-              href={enlaceWhatsApp(`👋 Hola Epikas, *deseo pedir* ${cantidadSeleccionada}x ${producto.nombre} (${formatearPrecio(producto.precio)})`)}
+              href={enlaceWhatsApp(
+                mensajePedido(
+                  cantidadSeleccionada,
+                  producto.nombre,
+                  producto.material,
+                  formatearPrecio(producto.precio),
+                ),
+              )}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent('Pedir por WhatsApp', { product: producto.nombre })}
+              onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
               className="inline-flex items-center justify-center space-x-1.5 rounded-xl bg-emerald-700 py-2.5 text-[11px] font-semibold text-white transition hover:bg-emerald-800"
             >
               <span className="text-xs">💬</span>

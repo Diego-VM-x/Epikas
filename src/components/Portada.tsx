@@ -5,6 +5,7 @@ import { IconoFlecha, IconoWhatsApp } from "./icons";
 import { trackEvent } from "../lib/analytics";
 import PrecioDual from "./PrecioDual";
 import { usePortadaConfig } from "../hooks/usePortadaConfig";
+import { mensajeEncargo, mensajePiezaDestacada } from "../lib/whatsappMensajes";
 
 interface PortadaProps {
   onExplorar: () => void;
@@ -19,8 +20,18 @@ function EditButton({ onClick }: { onClick: () => void }) {
       className="ml-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-oro-500/30 bg-vino-900/80 text-oro-400 opacity-0 shadow-sm transition group-hover:opacity-100 hover:border-oro-400 hover:text-oro-300"
       title="Editar"
     >
-      <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+      <svg
+        className="h-3 w-3"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2}
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+        />
       </svg>
     </button>
   );
@@ -96,7 +107,10 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
   }
 
   return (
-    <section id="inicio" className="bg-pattern-crosses relative overflow-hidden border-b border-oro-500/20 pt-32 pb-12 text-white lg:pt-36 lg:pb-20">
+    <section
+      id="inicio"
+      className="bg-pattern-crosses relative overflow-hidden border-b border-oro-500/20 pt-32 pb-12 text-white lg:pt-36 lg:pb-20"
+    >
       {/* Ambient glows */}
       <div className="pointer-events-none absolute -top-32 left-1/4 h-[500px] w-[500px] rounded-full bg-oro-600/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-10 h-96 w-96 rounded-full bg-vino-700/25 blur-3xl" />
@@ -109,18 +123,30 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
             <span className="inline-flex items-center space-x-2 rounded-full border border-oro-500/50 bg-vino-800/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-oro-400 shadow-sm">
               <span>✦</span>
               <span>{config.badge1}</span>
-              {esAdmin && <EditButton onClick={() => setEditing(editing === "badge1" ? null : "badge1")} />}
+              {esAdmin && (
+                <EditButton onClick={() => setEditing(editing === "badge1" ? null : "badge1")} />
+              )}
             </span>
             {editing === "badge1" && (
-              <InlineEdit value={config.badge1} onSave={(v) => handleSave("badge1", v)} onCancel={() => setEditing(null)} />
+              <InlineEdit
+                value={config.badge1}
+                onSave={(v) => handleSave("badge1", v)}
+                onCancel={() => setEditing(null)}
+              />
             )}
             <span className="inline-flex items-center space-x-1.5 rounded-full border border-oro-500/30 bg-oro-500/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-oro-300">
               <span className="text-oro-400">🙏</span>
               <span>{config.badge2}</span>
-              {esAdmin && <EditButton onClick={() => setEditing(editing === "badge2" ? null : "badge2")} />}
+              {esAdmin && (
+                <EditButton onClick={() => setEditing(editing === "badge2" ? null : "badge2")} />
+              )}
             </span>
             {editing === "badge2" && (
-              <InlineEdit value={config.badge2} onSave={(v) => handleSave("badge2", v)} onCancel={() => setEditing(null)} />
+              <InlineEdit
+                value={config.badge2}
+                onSave={(v) => handleSave("badge2", v)}
+                onCancel={() => setEditing(null)}
+              />
             )}
           </div>
 
@@ -130,7 +156,9 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               {config.titulo_linea1}
               <br />
               {config.titulo_linea2}{" "}
-              <span className="italic-gold font-serif lowercase tracking-normal text-oro-400">{config.titulo_joya}</span>
+              <span className="italic-gold font-serif lowercase tracking-normal text-oro-400">
+                {config.titulo_joya}
+              </span>
             </h1>
             {esAdmin && (
               <EditButton onClick={() => setEditing(editing === "titulo" ? null : "titulo")} />
@@ -172,7 +200,11 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               <p className="text-sm font-light leading-relaxed text-marfil-100 sm:text-base">
                 {config.subtitulo}
               </p>
-              {esAdmin && <EditButton onClick={() => setEditing(editing === "subtitulo" ? null : "subtitulo")} />}
+              {esAdmin && (
+                <EditButton
+                  onClick={() => setEditing(editing === "subtitulo" ? null : "subtitulo")}
+                />
+              )}
               {editing === "subtitulo" && (
                 <InlineEdit
                   value={config.subtitulo}
@@ -189,7 +221,11 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               <span className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
                 {config.referencia}
               </span>
-              {esAdmin && <EditButton onClick={() => setEditing(editing === "escritura" ? null : "escritura")} />}
+              {esAdmin && (
+                <EditButton
+                  onClick={() => setEditing(editing === "escritura" ? null : "escritura")}
+                />
+              )}
               {editing === "escritura" && (
                 <div className="mt-2 space-y-2">
                   <InlineEdit
@@ -220,7 +256,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
               <button
                 onClick={() => {
-                  trackEvent('Explorar Catálogo');
+                  trackEvent("Explorar Catálogo");
                   onExplorar();
                 }}
                 className="inline-flex w-full items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-oro-500 via-oro-400 to-oro-500 px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] text-vino-950 shadow-lg shadow-oro-500/25 transition hover:brightness-110 sm:w-auto"
@@ -229,7 +265,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                 <IconoFlecha className="h-3.5 w-3.5" />
               </button>
               <a
-                href={enlaceWhatsApp("👋 Hola Epikas, *quisiera información* sobre un encargo personalizado.")}
+                href={enlaceWhatsApp(mensajeEncargo())}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex w-full items-center justify-center space-x-2.5 rounded-full border border-oro-500/50 bg-vino-900/80 px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-stone-200 shadow transition hover:bg-vino-800 sm:w-auto"
@@ -247,7 +283,11 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                   {config.taller_texto}
                 </span>
               </div>
-              {esAdmin && <EditButton onClick={() => setEditing(editing === "taller_texto" ? null : "taller_texto")} />}
+              {esAdmin && (
+                <EditButton
+                  onClick={() => setEditing(editing === "taller_texto" ? null : "taller_texto")}
+                />
+              )}
               {editing === "taller_texto" && (
                 <InlineEdit
                   value={config.taller_texto}
@@ -255,7 +295,9 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                   onCancel={() => setEditing(null)}
                 />
               )}
-              <span className="font-serif text-[11px] italic text-oro-400">Artesanía Mexicana de Fe 🇲🇽</span>
+              <span className="font-serif text-[11px] italic text-oro-400">
+                Artesanía Mexicana de Fe 🇲🇽
+              </span>
             </div>
           </div>
         </div>
@@ -265,17 +307,31 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
           {esAdmin && (
             <div className="absolute right-0 top-0 z-20">
               <button
-                onClick={() => setEditing(editing === "producto_destacado" ? null : "producto_destacado")}
+                onClick={() =>
+                  setEditing(editing === "producto_destacado" ? null : "producto_destacado")
+                }
                 className="inline-flex h-7 items-center gap-1.5 rounded-full border border-oro-500/30 bg-vino-900/90 px-3 text-[10px] font-semibold text-oro-300 shadow-md transition hover:border-oro-400 hover:text-oro-200"
               >
-                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                <svg
+                  className="h-3 w-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
+                  />
                 </svg>
                 Cambiar pieza
               </button>
               {editing === "producto_destacado" && (
                 <div className="mt-2 w-64 rounded-lg border border-oro-500/30 bg-vino-950/95 p-3 shadow-xl backdrop-blur-sm">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-oro-400">Pieza destacada</p>
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-oro-400">
+                    Pieza destacada
+                  </p>
                   <select
                     value={config.producto_destacado_id || ""}
                     onChange={(e) => {
@@ -303,16 +359,23 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
           )}
           <div className="relative w-full max-w-md">
             {/* Outer halo */}
-            <div className="pointer-events-none absolute -inset-2 rounded-b-3xl border border-gold-400/30 blur-[1px]" style={{ borderRadius: "16rem 16rem 0.75rem 0.75rem" }} />
+            <div
+              className="pointer-events-none absolute -inset-2 rounded-b-3xl border border-gold-400/30 blur-[1px]"
+              style={{ borderRadius: "16rem 16rem 0.75rem 0.75rem" }}
+            />
             {/* Frame */}
             <div
               className="relative border-2 border-oro-500/50 p-2.5 shadow-2xl transition group"
               style={{
                 borderRadius: "15.5rem 15.5rem 0.5rem 0.5rem",
-                background: "linear-gradient(to bottom, rgba(212,175,55,0.2), rgba(51,16,29,0.6) 50%, #14050b)",
+                background:
+                  "linear-gradient(to bottom, rgba(212,175,55,0.2), rgba(51,16,29,0.6) 50%, #14050b)",
               }}
             >
-              <div className="relative overflow-hidden bg-stone-950 aspect-[3/4]" style={{ borderRadius: "14.8rem 14.8rem 0.5rem 0.5rem" }}>
+              <div
+                className="relative overflow-hidden bg-stone-950 aspect-[3/4]"
+                style={{ borderRadius: "14.8rem 14.8rem 0.5rem 0.5rem" }}
+              >
                 <img
                   src={pieza.imagen}
                   alt={pieza.nombre}
@@ -324,32 +387,40 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
 
               {/* Bottom Overlay Card */}
               <div className="absolute bottom-6 inset-x-6 z-10 rounded-xl border border-oro-500/40 bg-vino-950/85 p-3 text-left backdrop-blur-md">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-oro-400">Pieza Maestra del Mes</span>
-                      <h4 className="font-display mt-0.5 text-sm font-semibold tracking-wide text-white">
-                        {pieza.nombre} · {pieza.material}
-                      </h4>
-                      <p className="mt-0.5 text-[11px] text-stone-300">{pieza.descripcion.slice(0, 60)}...</p>
-                    </div>
-                    <div className="text-right">
-                      <PrecioDual precioUSD={pieza.precio} className="text-right text-oro-300" classNamePequeno="text-stone-400" />
-                    </div>
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between border-t border-oro-500/20 pt-2 text-[10px]">
-                    <span className="flex items-center space-x-1 text-stone-300">
-                      <span className="text-oro-400">🛡️</span>
-                      <span>Garantía de por vida</span>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="block text-[9px] font-bold uppercase tracking-[0.25em] text-oro-400">
+                      Pieza Maestra del Mes
                     </span>
-                    <a
-                      href={enlaceWhatsApp(`👋 Hola Epikas, *me interesa*: ${pieza.nombre}. ¿Podrían darme más información?`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-1 font-bold uppercase tracking-wider text-oro-400 transition hover:text-white"
-                    >
-                      <span>Pedir por WhatsApp</span>
-                      <span>→</span>
-                    </a>
+                    <h4 className="font-display mt-0.5 text-sm font-semibold tracking-wide text-white">
+                      {pieza.nombre} · {pieza.material}
+                    </h4>
+                    <p className="mt-0.5 text-[11px] text-stone-300">
+                      {pieza.descripcion.slice(0, 60)}...
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <PrecioDual
+                      precioUSD={pieza.precio}
+                      className="text-right text-oro-300"
+                      classNamePequeno="text-stone-400"
+                    />
+                  </div>
+                </div>
+                <div className="mt-2.5 flex items-center justify-between border-t border-oro-500/20 pt-2 text-[10px]">
+                  <span className="flex items-center space-x-1 text-stone-300">
+                    <span className="text-oro-400">🛡️</span>
+                    <span>Garantía de por vida</span>
+                  </span>
+                  <a
+                    href={enlaceWhatsApp(mensajePiezaDestacada(pieza.nombre))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-1 font-bold uppercase tracking-wider text-oro-400 transition hover:text-white"
+                  >
+                    <span>Pedir por WhatsApp</span>
+                    <span>→</span>
+                  </a>
                 </div>
               </div>
             </div>

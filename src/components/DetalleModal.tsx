@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "../contexts/CartContext";
 import type { Producto } from "../types";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
+import { mensajeDetalle } from "../lib/whatsappMensajes";
 import PrecioDual from "./PrecioDual";
 import {
   IconoBendicion,
@@ -43,9 +44,7 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
 
   if (!producto) return null;
 
-  const mensaje = `👋 Hola Epikas, *me interesa* "${producto.nombre}" (${formatearPrecio(
-    producto.precio,
-  )}). Quisiera ${cantidad} ${cantidad === 1 ? "pieza" : "piezas"}. ¿Está disponible?`;
+  const mensaje = mensajeDetalle(producto.nombre, formatearPrecio(producto.precio), cantidad);
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8">
