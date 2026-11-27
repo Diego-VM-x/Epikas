@@ -27,6 +27,10 @@ const NOMBRES: Record<keyof FirebaseConfig, string> = {
   appId: "VITE_FIREBASE_APP_ID",
 };
 
+export function firebaseConfigCompleto(): boolean {
+  return VARIABLES.every((clave) => Boolean(import.meta.env[NOMBRES[clave]]));
+}
+
 export function getFirebaseConfig(): FirebaseConfig {
   const config = {} as FirebaseConfig;
   for (const clave of VARIABLES) {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { getFirebaseConfig, usarFirebase } from "../lib/env";
+import { firebaseConfigCompleto, getFirebaseConfig, usarFirebase } from "../lib/env";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -17,6 +17,14 @@ describe("configuración de Firebase", () => {
     expect(rules).toContain("request.auth.uid");
     expect(rules).toContain("role == 'admin'");
     expect(rules).toContain("allow read: if true");
+  });
+
+  it("la interfaz puede cargar sin variables de Firebase", async () => {
+    vi.unstubAllEnvs();
+    expect(firebaseConfigCompleto()).toBe(false);
+    const modulo = await import("../lib/firebase");
+    expect(modulo.firebaseDisponible).toBe(false);
+    expect(modulo.db).toBeDefined();
   });
 
   it("el CSP permite subir imágenes a Tigris", () => {
