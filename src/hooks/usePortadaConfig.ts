@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { usarFirebase } from "../lib/env";
+import { guardarConfig, leerConfig } from "../lib/firestore/config";
 
 export interface PortadaConfig {
   titulo_linea1: string;
@@ -20,8 +22,7 @@ const DEFAULTS: PortadaConfig = {
   titulo_joya: "joya",
   subtitulo:
     "Piezas de orfebrería devocional forjadas a mano en plata .925 y oro de 18 quilates. Cada pieza porta una historia sagrada y viaja consagrada en oración.",
-  escritura:
-    "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
+  escritura: "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
   referencia: "— San Juan 8, 12",
   taller_texto: "Taller activo: Solo 14 piezas disponibles esta semana",
   badge1: "Colección Sacra 2026",
@@ -47,8 +48,28 @@ function saveLocal(cfg: PortadaConfig) {
 export function usePortadaConfig() {
   const [config, setConfig] = useState<PortadaConfig>(DEFAULTS);
   const [loading, setLoading] = useState(true);
+  const usaFirebase = usarFirebase("config");
 
   useEffect(() => {
+    if (usaFirebase) {
+      void (async () => {
+        try {
+          const remoto = await leerConfig<PortadaConfig>("portada_config");
+          if (remoto) {
+            const cfg = { ...DEFAULTS, ...remoto };
+            setConfig(cfg);
+            saveLocal(cfg);
+          } else {
+            const local = loadLocal();
+            if (local) setConfig(local);
+          }
+        } finally {
+          setLoading(false);
+        }
+      })();
+      return;
+    }
+
     (async () => {
       try {
         const { data, error } = await supabase
@@ -83,13 +104,22 @@ export function usePortadaConfig() {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [usaFirebase]);
 
   const updateField = useCallback(
     async (field: keyof PortadaConfig, value: string | null) => {
       const next = { ...config, [field]: value };
       setConfig(next);
       saveLocal(next);
+
+      if (usaFirebase) {
+        try {
+          await guardarConfig("portada_config", next);
+        } catch {
+          // fallback: localStorage ya guardó el cambio
+        }
+        return;
+      }
 
       try {
         const { error } = await supabase
@@ -101,7 +131,7 @@ export function usePortadaConfig() {
         // fallback: localStorage already saved
       }
     },
-    [config]
+    [config, usaFirebase],
   );
 
   return { config, loading, updateField, defaults: DEFAULTS };

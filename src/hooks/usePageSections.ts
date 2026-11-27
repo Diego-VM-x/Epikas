@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { usarFirebase } from "../lib/env";
+import { guardarSecciones, suscribirSecciones } from "../lib/firestore/config";
 import type { PageSection } from "../types";
 import { DEFAULT_SECTIONS } from "../types";
 
@@ -21,8 +23,17 @@ function saveLocal(sections: PageSection[]) {
 export function usePageSections() {
   const [sections, setSections] = useState<PageSection[]>(DEFAULT_SECTIONS);
   const [loading, setLoading] = useState(true);
+  const usaFirebase = usarFirebase("secciones");
 
   useEffect(() => {
+    if (usaFirebase) {
+      return suscribirSecciones((remotas) => {
+        setSections(remotas.length ? remotas : DEFAULT_SECTIONS);
+        saveLocal(remotas.length ? remotas : DEFAULT_SECTIONS);
+        setLoading(false);
+      });
+    }
+
     (async () => {
       try {
         const { data, error } = await supabase
@@ -64,27 +75,32 @@ export function usePageSections() {
           const insertId = payload.eventType === "INSERT" ? (payload.new as any)?.id : null;
           const updateId = payload.eventType === "UPDATE" ? (payload.new as any)?.id : null;
           setSections((prev) =>
-            prev.filter(s => {
+            prev.filter((s) => {
               const sid = s.id;
               return sid !== deleteId && sid !== insertId && sid !== updateId;
-            })
+            }),
           );
-        }
+        },
       )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [usaFirebase]);
 
   const toggleSection = useCallback(
     async (id: string) => {
-      const updated = sections.map((s) =>
-        s.id === id ? { ...s, is_active: !s.is_active } : s
-      );
+      const updated = sections.map((s) => (s.id === id ? { ...s, is_active: !s.is_active } : s));
       setSections(updated);
       saveLocal(updated);
+
+      if (usaFirebase) {
+        void guardarSecciones(updated).catch(() => {
+          // localStorage ya guardó el cambio
+        });
+        return;
+      }
 
       const section = updated.find((s) => s.id === id);
       if (section) {
@@ -98,45 +114,44 @@ export function usePageSections() {
         }
       }
     },
-    [sections]
+    [sections, usaFirebase],
   );
 
-  const reorderSections = useCallback(
-    async (newOrder: PageSection[]) => {
-      const reordered = newOrder.map((s, i) => ({ ...s, order_index: i }));
-      setSections(reordered);
-      saveLocal(reordered);
+  const reorderSections = useCallback(async (newOrder: PageSection[]) => {
+    const reordered = newOrder.map((s, i) => ({ ...s, order_index: i }));
+    setSections(reordered);
+    saveLocal(reordered);
 
-      // Batch update with Promise.all instead of sequential awaits
-      const updates = reordered.map((s) =>
-        supabase
-          .from("epikas_page_sections")
-          .update({ order_index: s.order_index })
-          .eq("id", s.id)
-      );
-      await Promise.all(updates);
-    },
-    []
-  );
+    if (usaFirebase) {
+      await guardarSecciones(reordered);
+      return;
+    }
+
+    // Batch update with Promise.all instead of sequential awaits
+    const updates = reordered.map((s) =>
+      supabase.from("epikas_page_sections").update({ order_index: s.order_index }).eq("id", s.id),
+    );
+    await Promise.all(updates);
+  }, []);
 
   const updateSectionConfig = useCallback(
     async (id: string, config_data: Record<string, unknown>) => {
-      const updated = sections.map((s) =>
-        s.id === id ? { ...s, config_data } : s
-      );
+      const updated = sections.map((s) => (s.id === id ? { ...s, config_data } : s));
       setSections(updated);
       saveLocal(updated);
 
+      if (usaFirebase) {
+        await guardarSecciones(updated);
+        return;
+      }
+
       try {
-        await supabase
-          .from("epikas_page_sections")
-          .update({ config_data })
-          .eq("id", id);
+        await supabase.from("epikas_page_sections").update({ config_data }).eq("id", id);
       } catch {
         // localStorage fallback
       }
     },
-    [sections]
+    [sections, usaFirebase],
   );
 
   return { sections, loading, toggleSection, reorderSections, updateSectionConfig };

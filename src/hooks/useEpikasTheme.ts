@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { usarFirebase } from "../lib/env";
+import { guardarConfig, leerConfig } from "../lib/firestore/config";
 import type { SiteConfigMap, ThemePreset } from "../types";
 import { DEFAULT_SITE_CONFIG, THEME_PRESETS } from "../types";
 
@@ -40,7 +42,9 @@ function applyCSSVariables(cfg: SiteConfigMap, palette?: ThemePreset["palette"])
     palette.vino.forEach((c, i) => root.style.setProperty(`--color-vino-${vinoLabels[i]}`, c));
 
     const marfilLabels = ["50", "100", "200", "300"];
-    palette.marfil.forEach((c, i) => root.style.setProperty(`--color-marfil-${marfilLabels[i]}`, c));
+    palette.marfil.forEach((c, i) =>
+      root.style.setProperty(`--color-marfil-${marfilLabels[i]}`, c),
+    );
   }
 
   root.style.setProperty("--color-tinta", cfg.color_text);
@@ -52,13 +56,34 @@ function applyCSSVariables(cfg: SiteConfigMap, palette?: ThemePreset["palette"])
 export function useEpikasTheme() {
   const [config, setConfig] = useState<SiteConfigMap>(DEFAULT_SITE_CONFIG);
   const [loading, setLoading] = useState(true);
+  const usaFirebase = usarFirebase("config");
 
   useEffect(() => {
+    if (usaFirebase) {
+      void (async () => {
+        try {
+          const remoto = await leerConfig<SiteConfigMap>("site_config");
+          const cfg = { ...DEFAULT_SITE_CONFIG, ...remoto, ...(loadLocal() ?? {}) };
+          setConfig(cfg);
+          saveLocal(cfg);
+          const preset = THEME_PRESETS.find((p) => p.id === cfg.active_theme_id);
+          applyCSSVariables(cfg, preset?.palette);
+        } catch {
+          const local = loadLocal();
+          if (local) {
+            setConfig(local);
+            applyCSSVariables(local);
+          }
+        } finally {
+          setLoading(false);
+        }
+      })();
+      return;
+    }
+
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("epikas_site_config")
-          .select("key, value");
+        const { data, error } = await supabase.from("epikas_site_config").select("key, value");
 
         if (!error && data && data.length > 0) {
           const remote = { ...DEFAULT_SITE_CONFIG };
@@ -87,7 +112,9 @@ export function useEpikasTheme() {
             const localPreset = THEME_PRESETS.find((p) => p.id === local.active_theme_id);
             applyCSSVariables(local, localPreset?.palette);
           } else {
-            const defaultPreset = THEME_PRESETS.find((p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id);
+            const defaultPreset = THEME_PRESETS.find(
+              (p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id,
+            );
             applyCSSVariables(DEFAULT_SITE_CONFIG, defaultPreset?.palette);
           }
         }
@@ -98,14 +125,16 @@ export function useEpikasTheme() {
           const localPreset = THEME_PRESETS.find((p) => p.id === local.active_theme_id);
           applyCSSVariables(local, localPreset?.palette);
         } else {
-          const defaultPreset = THEME_PRESETS.find((p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id);
+          const defaultPreset = THEME_PRESETS.find(
+            (p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id,
+          );
           applyCSSVariables(DEFAULT_SITE_CONFIG, defaultPreset?.palette);
         }
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [usaFirebase]);
 
   const updateConfig = useCallback(
     async (updates: Partial<SiteConfigMap>) => {
@@ -124,13 +153,22 @@ export function useEpikasTheme() {
       saveLocal(next);
       applyCSSVariables(next, preset?.palette);
 
+      if (usaFirebase) {
+        try {
+          await guardarConfig("site_config", next);
+        } catch (e) {
+          console.warn("Firestore save failed:", e);
+        }
+        return;
+      }
+
       try {
         for (const [key, value] of Object.entries(updates)) {
           const { error } = await supabase
             .from("epikas_site_config")
             .upsert(
               { key, value: JSON.stringify(value), category: "branding" },
-              { onConflict: "key" }
+              { onConflict: "key" },
             );
           if (error) {
             console.warn("Supabase save failed for key:", key, error.message);
@@ -140,7 +178,7 @@ export function useEpikasTheme() {
         console.warn("Supabase save failed (CORS or network):", e);
       }
     },
-    [config]
+    [config, usaFirebase],
   );
 
   return { config, loading, updateConfig, defaults: DEFAULT_SITE_CONFIG };
