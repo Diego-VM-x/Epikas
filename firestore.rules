@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function esAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Catálogo y configuración: lectura pública, escritura solo administradores.
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /site_config/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /portada_config/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+    match /page_sections/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
+    // Perfiles: el usuario ve el suyo; el rol solo se cambia desde la consola.
+    match /perfiles/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Favoritos y carrito: cada usuario solo gestiona los suyos.
+    match /favoritos/{uid}/items/{id} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /carrito/{uid}/items/{id} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
