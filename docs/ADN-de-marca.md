@@ -252,16 +252,21 @@ Este relato es el corazón del _brand storytelling_. Úsalo en la sección «Nos
 
 ### 4.1 Símbolo
 
-Cruz latina dentro de un **doble círculo** con cuatro marcas de rombo en los ejes. Representa a la vez una cruz, un rosario y una hostia consagrada. Se acompaña del wordmark **EPIKAS** en Cinzel con tracking amplio y el subtítulo **ATELIER SACRO** en Jost.
+**Logo vigente:** letra **E** caligrafica en oro, coronada por un **diamante** y con un **corazón vino** en el centro, dentro de un doble círculo dorado con pequeños corazones alrededor. Representa la fe, la devoción y la pieza artesanal. Se acompaña del wordmark **EPIKAS** en Cinzel con tracking amplio y el subtítulo **ATELIER SACRO & DEVOCIONAL** en Jost.
+
+_Emblema anterior (legado):_ cruz latina dentro de un doble círculo con cuatro marcas de rombo; ya no se usa en la interfaz.
 
 ### 4.2 Archivos oficiales (en `public/`)
 
-| Archivo        | Uso                                                       | Tamaño     |
-| -------------- | --------------------------------------------------------- | ---------- |
-| `logo.svg`     | Logo principal, fondo vino con degradado y letras doradas | 512 × 512  |
-| `favicon.svg`  | Icono de pestaña / app                                    | vectorial  |
-| `logo.png`     | PWA, Apple Touch Icon, perfiles sociales                  | 512 × 512  |
-| `og-image.png` | Open Graph / Twitter Card                                 | 1200 × 630 |
+> **Actualización 2026-11-27:** el logotipo vigente es la **E dorada con diamante y corazón vino**, derivada de `logo sin fondo.png` (archivo entregado por el dueño). Se usa en cabecera, favicon y PWA. El antiguo emblema de cruz (`logo.svg`/`favicon.svg`) se conserva por compatibilidad, pero ya no se muestra.
+
+| Archivo          | Uso                              | Tamaño     |
+| ---------------- | -------------------------------- | ---------- |
+| `logo-nuevo.png` | Logo principal en cabecera y PWA | 256 × 256  |
+| `favicon.png`    | Favicon del sitio                | 64 × 64    |
+| `logo.svg`       | Emblema anterior (legado)        | 512 × 512  |
+| `logo.png`       | PWA anterior (legado)            | 512 × 512  |
+| `og-image.png`   | Open Graph / Twitter Card        | 1200 × 630 |
 
 ### 4.3 Variantes
 

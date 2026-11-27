@@ -75,17 +75,18 @@ export default function Header({
           <div className="hidden items-center space-x-4 text-[11px] text-marfil-100/70 sm:flex">
             <span className="inline-flex items-center space-x-1">
               <span className="text-oro-400">✦</span>
-              <span>Piezas con Bendición Incluida</span>
+              <span>Bendecida en el taller</span>
             </span>
             <span className="text-vino-700">|</span>
             <button
               onClick={toggle}
               disabled={cargando}
               className="flex items-center space-x-1 transition hover:text-oro-400 disabled:opacity-50"
-              title="Cambiar moneda"
+              title="Cambiar moneda entre USD y bolívares"
+              aria-label="Cambiar moneda"
             >
               <span className="text-oro-400">🌎</span>
-              <span>{moneda === "USD" ? "$ USD" : "Bs."} · Envíos asegurados</span>
+              <span>Moneda: {moneda === "USD" ? "USD $" : "Bs."}</span>
               <span className="text-[9px] text-oro-400/60">↔</span>
             </button>
           </div>
@@ -93,10 +94,10 @@ export default function Header({
           {/* Center: Main Highlight */}
           <div className="flex-1 text-center">
             <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
-              ✦ Cuaresma & Pascua:
+              ✦ Cuaresma y Pascua:
             </span>
             <span className="text-[11px] text-marfil-100/90">
-              Envíos a todo Venezuela con tarjeta bendecida incluida y estuche de terciopelo
+              Enviamos a todo Venezuela · tarjeta bendecida y estuche de terciopelo
             </span>
           </div>
 
@@ -109,14 +110,17 @@ export default function Header({
               className="flex items-center space-x-1.5 transition hover:text-oro-400"
             >
               <span className="text-emerald-400">💬</span>
-              <span>Atención Personal: +58 424 530 7377</span>
+              <span>Escríbenos: +58 424 530 7377</span>
             </a>
             <span className="text-vino-700">|</span>
             <button
               onClick={onAdmin}
-              className="text-[10px] uppercase tracking-[0.2em] text-marfil-100/50 transition hover:text-oro-400"
+              aria-label="Panel de administración"
+              title="Panel de administración"
+              className="inline-flex items-center gap-1.5 rounded-full border border-oro-400/30 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
             >
-              Admin
+              <IconoLlave className="h-3 w-3" />
+              Panel admin
             </button>
           </div>
         </div>
@@ -149,9 +153,9 @@ export default function Header({
             aria-label="Epikas, ir al inicio"
           >
             <img
-              src="/logo.png"
+              src="/logo-nuevo.png"
               alt="Epikas"
-              className="h-8 w-auto sm:h-10"
+              className="h-9 w-auto sm:h-11"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}
@@ -175,7 +179,7 @@ export default function Header({
               aria-label="Buscar en catálogo"
             >
               <IconoBuscar className="h-4 w-4" />
-              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 xl:inline">
+              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 sm:inline">
                 Buscar
               </span>
             </button>
@@ -183,10 +187,13 @@ export default function Header({
             {/* Wishlist */}
             <button
               onClick={onFavoritosClick}
-              className="relative p-1 transition hover:text-oro-400"
+              className="relative flex items-center space-x-1.5 p-1 transition hover:text-oro-400"
               aria-label="Favoritos"
             >
               <IconoCorazon className="h-[18px] w-[18px]" />
+              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 md:inline">
+                Favoritos
+              </span>
               {favoritos.length > 0 && (
                 <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
                   {favoritos.length}
@@ -197,10 +204,13 @@ export default function Header({
             {/* Shopping Cart */}
             <button
               onClick={onCarritoClick}
-              className="relative flex items-center space-x-2 p-1 transition hover:text-oro-400"
+              className="relative flex items-center space-x-1.5 p-1 transition hover:text-oro-400"
               aria-label="Carrito de compras"
             >
               <IconoBolsa className="h-[18px] w-[18px]" />
+              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/60 md:inline">
+                Carrito
+              </span>
               {totalItems > 0 && (
                 <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
                   {totalItems}
@@ -236,6 +246,7 @@ export default function Header({
                   onClick={() => {
                     /* toggle user menu */
                   }}
+                  aria-label="Mi cuenta"
                   className="flex items-center gap-2 rounded-full border border-oro-400/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoUsuario className="h-3.5 w-3.5" />
@@ -252,9 +263,11 @@ export default function Header({
             ) : (
               <button
                 onClick={onAuthClick}
-                className="hidden items-center gap-2 rounded-full border border-oro-400/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 sm:flex"
+                aria-label="Ingresar"
+                className="flex items-center gap-2 rounded-full border border-oro-400/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
               >
                 <IconoUsuario className="h-3.5 w-3.5" />
+                <span className="hidden text-[11px] md:inline">Ingresar</span>
               </button>
             )}
 
