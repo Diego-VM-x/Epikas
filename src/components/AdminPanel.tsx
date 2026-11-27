@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import type { Producto, SiteConfigMap, PageSection } from "../types";
-import { CATEGORIAS, formatearPrecio, nombreCategoria } from "../types";
+import {
+  CATEGORIAS,
+  MATERIAL_GRUPOS,
+  OCASIONES,
+  formatearPrecio,
+  nombreCategoria,
+  type MaterialGrupo,
+  type Ocasion,
+} from "../types";
 import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./icons";
 import ImageUpload from "./ImageUpload";
 import ThemeEditor from "./ThemeEditor";
@@ -35,6 +43,8 @@ interface Formulario {
   descripcion: string;
   imagen: string;
   stock: string;
+  materialGrupo: MaterialGrupo;
+  ocasion: Ocasion;
   nuevo: boolean;
   favorito: boolean;
 }
@@ -48,6 +58,8 @@ const FORM_VACIO: Formulario = {
   descripcion: "",
   imagen: "",
   stock: "0",
+  materialGrupo: "oro-18k",
+  ocasion: "devocion",
   nuevo: false,
   favorito: false,
 };
@@ -96,6 +108,8 @@ export default function AdminPanel({
         descripcion: editando.descripcion,
         imagen: editando.imagen,
         stock: String(editando.stock ?? 0),
+        materialGrupo: editando.materialGrupo ?? "oro-18k",
+        ocasion: editando.ocasion?.[0] ?? "devocion",
         nuevo: editando.nuevo || false,
         favorito: editando.favorito || false,
       });
@@ -148,6 +162,7 @@ export default function AdminPanel({
     if (!form.nombre.trim()) nuevosErrores.push("El nombre es obligatorio");
     if (!form.precio || isNaN(Number(form.precio)) || Number(form.precio) <= 0)
       nuevosErrores.push("El precio debe ser un número positivo");
+    if (!form.imagen.trim()) nuevosErrores.push("Agrega una imagen antes de guardar");
     setErrores(nuevosErrores);
     return nuevosErrores.length === 0;
   }
@@ -165,6 +180,8 @@ export default function AdminPanel({
       descripcion: form.descripcion.trim(),
       imagen: form.imagen.trim(),
       stock: Math.max(0, Number(form.stock) || 0),
+      materialGrupo: form.materialGrupo,
+      ocasion: [form.ocasion],
       nuevo: form.nuevo,
       favorito: form.favorito,
     };
@@ -184,6 +201,8 @@ export default function AdminPanel({
       descripcion: p.descripcion,
       imagen: p.imagen,
       stock: String(p.stock ?? 0),
+      materialGrupo: p.materialGrupo ?? "oro-18k",
+      ocasion: p.ocasion?.[0] ?? "devocion",
       nuevo: p.nuevo || false,
       favorito: p.favorito || false,
     });
@@ -271,8 +290,11 @@ export default function AdminPanel({
 
                   <div className="mt-6 grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className={etiqueta}>Nombre *</label>
+                      <label htmlFor="admin-nombre" className={etiqueta}>
+                        Nombre *
+                      </label>
                       <input
+                        id="admin-nombre"
                         type="text"
                         value={form.nombre}
                         onChange={(e) => setForm((p) => ({ ...p, nombre: e.target.value }))}
@@ -281,8 +303,11 @@ export default function AdminPanel({
                       />
                     </div>
                     <div>
-                      <label className={etiqueta}>Categoría</label>
+                      <label htmlFor="admin-categoria" className={etiqueta}>
+                        Categoría
+                      </label>
                       <select
+                        id="admin-categoria"
                         value={form.categoria}
                         onChange={(e) =>
                           setForm((p) => ({
@@ -300,8 +325,11 @@ export default function AdminPanel({
                       </select>
                     </div>
                     <div>
-                      <label className={etiqueta}>Precio (VES) *</label>
+                      <label htmlFor="admin-precio" className={etiqueta}>
+                        Precio base (USD) *
+                      </label>
                       <input
+                        id="admin-precio"
                         type="number"
                         value={form.precio}
                         onChange={(e) => setForm((p) => ({ ...p, precio: e.target.value }))}
@@ -311,25 +339,125 @@ export default function AdminPanel({
                       />
                     </div>
                     <div>
-                      <label className={etiqueta}>Material</label>
+                      <label htmlFor="admin-material" className={etiqueta}>
+                        Material
+                      </label>
                       <input
+                        id="admin-material"
                         type="text"
                         value={form.material}
                         onChange={(e) => setForm((p) => ({ ...p, material: e.target.value }))}
                         className={campo}
                         placeholder="Plata .925 · baño de oro"
                       />
+                      <p className="mt-1 text-[11px] text-stone-400">
+                        Texto exacto que verá el cliente.
+                      </p>
+                    </div>
+                    <div>
+                      <label htmlFor="admin-stock" className={etiqueta}>
+                        Stock (unidades)
+                      </label>
+                      <input
+                        id="admin-stock"
+                        type="number"
+                        min="0"
+                        value={form.stock}
+                        onChange={(e) => setForm((p) => ({ ...p, stock: e.target.value }))}
+                        className={campo}
+                        placeholder="6"
+                      />
+                      <p className="mt-1 text-[11px] text-stone-400">
+                        0 = Agotado: se deshabilita la compra.
+                      </p>
+                    </div>
+                    <div>
+                      <label htmlFor="admin-material-grupo" className={etiqueta}>
+                        Grupo de material
+                      </label>
+                      <select
+                        id="admin-material-grupo"
+                        value={form.materialGrupo}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, materialGrupo: e.target.value as MaterialGrupo }))
+                        }
+                        className={campo}
+                      >
+                        {MATERIAL_GRUPOS.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="admin-ocasion" className={etiqueta}>
+                        Ocasión
+                      </label>
+                      <select
+                        id="admin-ocasion"
+                        value={form.ocasion}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, ocasion: e.target.value as Ocasion }))
+                        }
+                        className={campo}
+                      >
+                        {OCASIONES.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
                   <div className="mt-5">
-                    <label className={etiqueta}>Descripción</label>
+                    <label htmlFor="admin-descripcion" className={etiqueta}>
+                      Descripción
+                    </label>
                     <textarea
+                      id="admin-descripcion"
                       value={form.descripcion}
                       onChange={(e) => setForm((p) => ({ ...p, descripcion: e.target.value }))}
                       className={`${campo} min-h-[100px] resize-y`}
-                      placeholder="Describe la pieza..."
+                      placeholder="Material + significado + bendición..."
                     />
+                    <p className="mt-1 text-[11px] text-stone-400">
+                      Así se verá en la ficha del catálogo.
+                    </p>
+                  </div>
+
+                  <div className="mt-5 rounded-xl border border-oro-500/30 bg-vino-950 p-4 text-marfil-100">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-oro-300">
+                      Vista previa en vivo
+                    </p>
+                    <div className="mt-3 flex items-center gap-4">
+                      <div className="cathedral-arch flex h-20 w-16 shrink-0 items-center justify-center bg-vino-900 text-2xl text-oro-400">
+                        {form.imagen ? (
+                          <img
+                            src={form.imagen}
+                            alt="Vista previa"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          "✝"
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-display text-sm text-white">
+                          {form.nombre || "Nombre de la pieza"}
+                        </p>
+                        <p className="text-[11px] text-oro-200">{form.material || "Material"}</p>
+                        <p className="mt-1 text-xs font-semibold text-white">
+                          {form.precio
+                            ? `Bs. ${Number(form.precio).toLocaleString("es-VE")}`
+                            : "Bs. —"}
+                        </p>
+                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-oro-300">
+                          {Number(form.stock) > 0 ? "Disponible" : "Agotado"}
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="mt-5">
