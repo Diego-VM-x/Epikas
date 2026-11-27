@@ -50,6 +50,15 @@ describe("controles superiores de la cabecera", () => {
     expect(screen.getByRole("button", { name: /panel de administración/i })).not.toBeNull();
   });
 
+  it("destaca el botón verde de WhatsApp y el logo", () => {
+    renderHeader();
+    const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
+    expect(whatsapp.className).toContain("bg-emerald-600");
+    const logo = screen.getByAltText("Epikas") as HTMLImageElement;
+    expect(logo.className).toContain("drop-shadow");
+    expect(logo.className).toContain("h-14");
+  });
+
   it("oculta el panel de administración a usuarios normales", () => {
     renderHeader(false);
     expect(screen.queryByRole("button", { name: /panel de administración/i })).toBeNull();

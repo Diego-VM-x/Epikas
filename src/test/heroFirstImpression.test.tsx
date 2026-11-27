@@ -1,0 +1,57 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+
+const config = {
+  titulo_linea1: "TU FE,",
+  titulo_linea2: "HECHA",
+  titulo_joya: "joya",
+  subtitulo: "Piezas hechas a mano.",
+  escritura: "«Yo soy la luz del mundo.»",
+  referencia: "— San Juan 8, 12",
+  taller_texto: "Taller activo",
+  badge1: "Colección Sacra 2026",
+  badge2: "Bendecida en el Taller",
+  producto_destacado_id: null,
+};
+
+vi.mock("../hooks/usePortadaConfig", () => ({
+  usePortadaConfig: () => ({ config, loading: false, updateField: vi.fn(), defaults: config }),
+}));
+vi.mock("../contexts/CurrencyContext", () => ({
+  useCurrency: () => ({
+    moneda: "USD",
+    toggle: vi.fn(),
+    cargando: false,
+    convertir: (n: number) => n,
+  }),
+  formatearPrecioDual: () => ({ grande: "$549.00", pequeño: "Bs. 20.038,50" }),
+}));
+vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
+vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
+
+import Portada from "../components/Portada";
+import type { Producto } from "../types";
+
+const producto: Producto = {
+  id: "p-1",
+  nombre: "Rosario Luz de María",
+  categoria: "rosarios",
+  precio: 549,
+  material: "Baño de oro 18k",
+  descripcion: "Rosario artesanal con cuentas de cristal facetado.",
+  imagen: "/img.webp",
+  stock: 6,
+};
+
+afterEach(cleanup);
+
+describe("primera impresión del inicio", () => {
+  it("muestra una pieza real con precio y acceso directo en el hero", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    expect(screen.getByTestId("hero-destacado")).not.toBeNull();
+    expect(screen.getAllByText(/Rosario Luz de María/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/ver pieza/i).length).toBeGreaterThan(0);
+  });
+});

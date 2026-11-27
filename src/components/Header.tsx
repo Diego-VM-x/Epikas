@@ -71,9 +71,9 @@ export default function Header({
           scroll ? "bg-vino-900/95 shadow-xl backdrop-blur-md" : "bg-vino-900/80 backdrop-blur-sm"
         }`}
       >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-24 lg:px-8">
+        <div className="mx-auto flex h-24 max-w-[1600px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-28 lg:gap-8 xl:max-w-[1920px] xl:px-10">
           {/* Navegación */}
-          <nav className="hidden items-center space-x-6 text-[11px] font-semibold uppercase tracking-[0.16em] text-marfil-100 lg:flex">
+          <nav className="hidden items-center space-x-8 text-xs font-semibold uppercase tracking-[0.18em] text-marfil-100 xl:flex 2xl:text-sm">
             {ENLACES.map((e) => (
               <button
                 key={e.id}
@@ -94,9 +94,9 @@ export default function Header({
             <img
               src="/logo-nuevo.png"
               alt="Epikas"
-              className="h-14 w-auto drop-shadow-[0_6px_16px_rgba(212,175,55,0.45)] transition duration-500 group-hover:scale-105 sm:h-16"
+              className="h-14 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-16 2xl:h-20"
             />
-            <span className="font-display text-2xl font-medium tracking-[0.2em] text-white text-gold-shadow sm:text-3xl">
+            <span className="font-display text-3xl font-medium tracking-[0.22em] text-white text-gold-shadow sm:text-4xl 2xl:text-5xl">
               Epikas
             </span>
           </button>
@@ -109,7 +109,7 @@ export default function Header({
               aria-label="Buscar en catálogo"
             >
               <IconoBuscar className="h-4 w-4" />
-              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/70 xl:inline">
+              <span className="hidden text-xs uppercase tracking-[0.15em] text-marfil-100/70 2xl:inline">
                 Buscar
               </span>
             </button>
@@ -120,7 +120,7 @@ export default function Header({
               aria-label="Favoritos"
             >
               <IconoCorazon className="h-[18px] w-[18px]" />
-              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/70 xl:inline">
+              <span className="hidden text-xs uppercase tracking-[0.15em] text-marfil-100/70 2xl:inline">
                 Favoritos
               </span>
               {favoritos.length > 0 && (
@@ -136,7 +136,7 @@ export default function Header({
               aria-label="Carrito de compras"
             >
               <IconoBolsa className="h-[18px] w-[18px]" />
-              <span className="hidden text-[11px] uppercase tracking-[0.15em] text-marfil-100/70 xl:inline">
+              <span className="hidden text-xs uppercase tracking-[0.15em] text-marfil-100/70 2xl:inline">
                 Carrito
               </span>
               {totalItems > 0 && (
@@ -152,7 +152,7 @@ export default function Header({
               disabled={cargando}
               aria-label="Cambiar moneda"
               title="Cambiar moneda entre USD y bolívares"
-              className="flex items-center gap-1.5 rounded-full border border-oro-400/40 px-2.5 py-1.5 text-[11px] font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-2 text-xs font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
             >
               <span aria-hidden="true">🌎</span>
               <span>{moneda === "USD" ? "USD $" : "Bs."}</span>
@@ -167,7 +167,7 @@ export default function Header({
               rel="noopener noreferrer"
               onClick={() => trackEvent("Asesor Sacro")}
               aria-label="Contacta por WhatsApp"
-              className="hidden items-center gap-2 rounded-full bg-oro-400 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-500/25 transition hover:bg-oro-300 sm:inline-flex"
+              className="hidden items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:inline-flex"
             >
               <IconoWhatsApp className="h-4 w-4" />
               <span>Contacta por WhatsApp</span>
@@ -217,7 +217,7 @@ export default function Header({
             {/* Menú móvil */}
             <button
               onClick={() => setMenu((m) => !m)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 xl:hidden"
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
             >
               {menu ? (
@@ -241,7 +241,7 @@ export default function Header({
 
       {/* Menú móvil */}
       {menu && (
-        <div className="border-t border-oro-400/15 bg-vino-950/98 px-5 py-8 backdrop-blur-md lg:hidden">
+        <div className="border-t border-oro-400/15 bg-vino-950/98 px-5 py-8 backdrop-blur-md xl:hidden">
           <nav className="flex flex-col gap-6">
             {ENLACES.map((e) => (
               <button

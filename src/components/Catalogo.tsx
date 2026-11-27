@@ -290,7 +290,10 @@ export default function Catalogo({
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              data-testid="catalogo-grid"
+              className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-6"
+            >
               {paginados.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 3) * 100}>
                   <Tarjeta
@@ -458,11 +461,11 @@ function Tarjeta({
   const agotado = !estaDisponible(producto);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl">
+    <article className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-oro-400 hover:shadow-[0_18px_40px_rgba(20,5,11,0.22)] sm:p-4">
       <div>
         {/* Product Image */}
         <div
-          className="cathedral-arch relative overflow-hidden bg-stone-100 aspect-[4/5] cursor-pointer"
+          className="cathedral-arch relative aspect-[3/4] cursor-pointer overflow-hidden bg-stone-100 ring-1 ring-oro-500/20 transition group-hover:ring-2 group-hover:ring-oro-400"
           onClick={onVer}
         >
           <img

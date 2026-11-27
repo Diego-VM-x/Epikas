@@ -109,17 +109,17 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
   return (
     <section
       id="inicio"
-      className="bg-pattern-crosses relative overflow-hidden border-b border-oro-500/20 pt-32 pb-12 text-white lg:pt-36 lg:pb-20"
+      className="bg-pattern-crosses relative overflow-hidden border-b border-oro-500/20 pt-32 pb-16 text-white sm:pt-36 lg:pb-24"
     >
       {/* Ambient glows */}
       <div className="pointer-events-none absolute -top-32 left-1/4 h-[500px] w-[500px] rounded-full bg-oro-600/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-10 h-96 w-96 rounded-full bg-vino-700/25 blur-3xl" />
 
-      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
         {/* Left: Typography & Sacred Value Proposition */}
-        <div className="space-y-6 text-center lg:col-span-6 lg:text-left">
+        <div className="space-y-8 text-center lg:col-span-6">
           {/* Badge pills */}
-          <div className="group relative flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
+          <div className="group relative flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center space-x-2 rounded-full border border-oro-500/50 bg-vino-800/80 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.25em] text-oro-400 shadow-sm">
               <span>✦</span>
               <span>{config.badge1}</span>
@@ -152,7 +152,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
 
           {/* Main Title */}
           <div className="group relative">
-            <h1 className="text-4xl font-display font-semibold leading-[1.05] tracking-wide text-white sm:text-6xl xl:text-7xl">
+            <h1 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-[1.08] tracking-wide text-white">
               {config.titulo_linea1}
               <br />
               {config.titulo_linea2}{" "}
@@ -196,8 +196,8 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
 
           {/* Subtitle & Scripture */}
           <div className="space-y-3">
-            <div className="group relative mx-auto max-w-xl lg:mx-0">
-              <p className="text-sm font-light leading-relaxed text-marfil-100 sm:text-base">
+            <div className="group relative mx-auto max-w-2xl">
+              <p className="text-[clamp(0.95rem,1.4vw,1.15rem)] font-light leading-relaxed text-marfil-100">
                 {config.subtitulo}
               </p>
               {esAdmin && (
@@ -214,7 +214,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                 />
               )}
             </div>
-            <div className="group relative mx-auto max-w-lg border-l-2 border-oro-500/50 py-0.5 pl-3 lg:mx-0">
+            <div className="group relative mx-auto max-w-lg border-l-2 border-oro-500/50 py-0.5 pl-3">
               <p className="font-serif text-xs italic text-stone-300 sm:text-sm">
                 {config.escritura}
               </p>
@@ -253,7 +253,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
 
           {/* CTAs */}
           <div className="space-y-4 pt-3">
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <button
                 onClick={() => {
                   trackEvent("Explorar Catálogo");
@@ -276,7 +276,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
             </div>
 
             {/* Urgency Badge */}
-            <div className="group relative flex flex-wrap items-center justify-center gap-4 pt-2 text-xs text-stone-300 lg:justify-start">
+            <div className="group relative flex flex-wrap items-center justify-center gap-4 pt-2 text-xs text-stone-300">
               <div className="inline-flex items-center space-x-2 rounded-lg border border-oro-500/20 bg-vino-950/70 px-3 py-1.5">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                 <span className="text-[11px] font-medium text-marfil-200">
@@ -300,6 +300,45 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               </span>
             </div>
           </div>
+
+          {/* Miniaturas reales: la persona ve una pieza y su precio en el primer minuto */}
+          {productos.length > 0 && (
+            <div
+              data-testid="hero-destacado"
+              className="mx-auto mt-10 w-full max-w-3xl rounded-2xl border border-oro-500/25 bg-vino-950/60 p-4 backdrop-blur-sm"
+            >
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-oro-300">
+                Piezas que enamoran hoy
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {productos.slice(0, 3).map((p) => (
+                  <a
+                    key={p.id}
+                    href={enlaceWhatsApp(mensajePiezaDestacada(p.nombre))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3 rounded-xl border border-oro-500/20 bg-vino-900/70 p-2.5 text-left transition hover:border-oro-400 hover:bg-vino-800"
+                  >
+                    <img
+                      src={p.imagen}
+                      alt={p.nombre}
+                      className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                      loading="lazy"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-[11px] font-semibold text-white">
+                        {p.nombre}
+                      </span>
+                      <PrecioDual precioUSD={p.precio} className="text-xs text-oro-300" />
+                      <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-wider text-oro-400 group-hover:text-white">
+                        Ver pieza →
+                      </span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right: Cathedral Arch Showcase */}
