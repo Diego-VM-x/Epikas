@@ -2,6 +2,15 @@ import { WHATSAPP_NUMBER } from "./lib/config";
 
 export type Categoria = "rosarios" | "collares" | "anillos" | "pulseras" | "medallas";
 
+/** Usuario de la app, independiente del proveedor de autenticación. */
+export interface UsuarioApp {
+  /** Alias de `uid` para compatibilidad con el código legado de Supabase. */
+  id: string;
+  uid: string;
+  email: string | null;
+  nombre: string | null;
+}
+
 export type MaterialGrupo = "plata-925" | "oro-18k" | "olivo" | "perlas";
 export type Ocasion = "bautizo" | "comunion" | "confirmacion" | "boda" | "devocion";
 

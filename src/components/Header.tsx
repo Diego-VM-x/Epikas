@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+
 import {
   IconoCerrar,
   IconoLlave,
@@ -18,7 +18,7 @@ import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor } from "../lib/whatsappMensajes";
 
 interface HeaderProps {
-  user: User | null;
+  user: { email?: string | null } | null;
   esAdmin: boolean;
   onAdmin: () => void;
   irA: (id: string) => void;
