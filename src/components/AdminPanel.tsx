@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Producto, SiteConfigMap, PageSection } from "../types";
 import { CATEGORIAS, formatearPrecio, nombreCategoria } from "../types";
-import {
-  IconoBorrar,
-  IconoCerrar,
-  IconoEditar,
-  IconoMas,
-  IconoCruz,
-} from "./icons";
+import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./icons";
 import ImageUpload from "./ImageUpload";
 import ThemeEditor from "./ThemeEditor";
 import SectionManager from "./SectionManager";
@@ -40,6 +34,7 @@ interface Formulario {
   material: string;
   descripcion: string;
   imagen: string;
+  stock: string;
   nuevo: boolean;
   favorito: boolean;
 }
@@ -52,6 +47,7 @@ const FORM_VACIO: Formulario = {
   material: "",
   descripcion: "",
   imagen: "",
+  stock: "0",
   nuevo: false,
   favorito: false,
 };
@@ -99,6 +95,7 @@ export default function AdminPanel({
         material: editando.material,
         descripcion: editando.descripcion,
         imagen: editando.imagen,
+        stock: String(editando.stock ?? 0),
         nuevo: editando.nuevo || false,
         favorito: editando.favorito || false,
       });
@@ -123,14 +120,15 @@ export default function AdminPanel({
   if (!esAdmin) {
     return (
       <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
-        <button onClick={onClose} className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm" />
+        <button
+          onClick={onClose}
+          className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
+        />
         <div className="relative w-full max-w-sm rounded-xl bg-white p-8 text-center shadow-2xl">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-stone-100">
             <IconoCruz className="h-8 w-8 text-stone-400" />
           </div>
-          <h3 className="font-display text-xl font-bold text-vino-900">
-            Acceso restringido
-          </h3>
+          <h3 className="font-display text-xl font-bold text-vino-900">Acceso restringido</h3>
           <p className="mt-3 text-sm text-stone-500">
             Solo los administradores de Epikas pueden acceder a este panel.
           </p>
@@ -166,6 +164,7 @@ export default function AdminPanel({
       material: form.material.trim(),
       descripcion: form.descripcion.trim(),
       imagen: form.imagen.trim(),
+      stock: Math.max(0, Number(form.stock) || 0),
       nuevo: form.nuevo,
       favorito: form.favorito,
     };
@@ -184,6 +183,7 @@ export default function AdminPanel({
       material: p.material,
       descripcion: p.descripcion,
       imagen: p.imagen,
+      stock: String(p.stock ?? 0),
       nuevo: p.nuevo || false,
       favorito: p.favorito || false,
     });
@@ -502,32 +502,60 @@ export default function AdminPanel({
                       <div key={p.id} className="rounded-xl border border-stone-200 bg-white p-4">
                         <div className="flex items-start gap-3">
                           {p.imagen && (
-                            <img src={p.imagen} alt={p.nombre} className="h-14 w-14 rounded-lg object-cover" />
+                            <img
+                              src={p.imagen}
+                              alt={p.nombre}
+                              className="h-14 w-14 rounded-lg object-cover"
+                            />
                           )}
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-vino-900 truncate">{p.nombre}</p>
                             <p className="text-xs text-stone-500">{p.material}</p>
                             <div className="mt-1 flex items-center gap-2">
-                              <span className="text-sm font-semibold text-vino-800">{formatearPrecio(p.precio)}</span>
-                              <span className="text-[10px] text-stone-400">{nombreCategoria(p.categoria)}</span>
+                              <span className="text-sm font-semibold text-vino-800">
+                                {formatearPrecio(p.precio)}
+                              </span>
+                              <span className="text-[10px] text-stone-400">
+                                {nombreCategoria(p.categoria)}
+                              </span>
                             </div>
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                               {p.nuevo && (
-                                <span className="rounded-full bg-oro-400 px-2 py-0.5 text-[9px] font-bold uppercase text-vino-950">Nuevo</span>
+                                <span className="rounded-full bg-oro-400 px-2 py-0.5 text-[9px] font-bold uppercase text-vino-950">
+                                  Nuevo
+                                </span>
                               )}
                               {p.favorito && (
-                                <span className="rounded-full border border-oro-400/50 px-2 py-0.5 text-[9px] font-bold uppercase text-oro-600">Favorito</span>
+                                <span className="rounded-full border border-oro-400/50 px-2 py-0.5 text-[9px] font-bold uppercase text-oro-600">
+                                  Favorito
+                                </span>
                               )}
                             </div>
                           </div>
                           <div className="flex gap-1.5">
-                            <button onClick={() => iniciarEdicion(p)} className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-700" title="Editar">
+                            <button
+                              onClick={() => iniciarEdicion(p)}
+                              className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-700"
+                              title="Editar"
+                            >
                               <IconoEditar className="h-3.5 w-3.5" />
                             </button>
                             {idBorrando === p.id ? (
-                              <button onClick={() => { onDelete(p.id); setIdBorrando(null); }} className="rounded-full bg-vino-600 px-2.5 py-1.5 text-[9px] font-bold uppercase text-white">¿Borrar?</button>
+                              <button
+                                onClick={() => {
+                                  onDelete(p.id);
+                                  setIdBorrando(null);
+                                }}
+                                className="rounded-full bg-vino-600 px-2.5 py-1.5 text-[9px] font-bold uppercase text-white"
+                              >
+                                ¿Borrar?
+                              </button>
                             ) : (
-                              <button onClick={() => setIdBorrando(p.id)} className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600" title="Eliminar">
+                              <button
+                                onClick={() => setIdBorrando(p.id)}
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600"
+                                title="Eliminar"
+                              >
                                 <IconoBorrar className="h-3.5 w-3.5" />
                               </button>
                             )}
@@ -547,11 +575,7 @@ export default function AdminPanel({
           )}
 
           {activeTab === "tema" && (
-            <ThemeEditor
-              config={siteConfig}
-              onSave={onSiteConfigSave}
-              onClose={() => {}}
-            />
+            <ThemeEditor config={siteConfig} onSave={onSiteConfigSave} onClose={() => {}} />
           )}
 
           {activeTab === "secciones" && (

@@ -11,6 +11,7 @@ const producto: Producto = {
   material: "Oro laminado",
   descripcion: "Rosario artesanal",
   imagen: "/img.jpg",
+  stock: 5,
 };
 
 const vacio = { items: [], saved: [] };

@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import type { Categoria, Producto } from "../types";
-import { CATEGORIAS, formatearPrecio, nombreCategoria, enlaceWhatsApp } from "../types";
+import {
+  CATEGORIAS,
+  MATERIAL_GRUPOS,
+  OCASIONES,
+  formatearPrecio,
+  nombreCategoria,
+  enlaceWhatsApp,
+  type MaterialGrupo,
+  type Ocasion,
+} from "../types";
 import { ordenarProductos, type TipoOrden, OPCIONES_ORDEN } from "../lib/utils";
 import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
+import { coincideFiltros, estaDisponible } from "../lib/filtros";
 import { useCart } from "../contexts/CartContext";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -79,10 +89,12 @@ export default function Catalogo({
 
   const [orden, setOrden] = useState<TipoOrden>("nuevos");
   const [pagina, setPagina] = useState(1);
+  const [materialGrupo, setMaterialGrupo] = useState<MaterialGrupo | "todos">("todos");
+  const [ocasion, setOcasion] = useState<Ocasion | "todos">("todos");
 
   useEffect(() => {
     setPagina(1);
-  }, [categoria, busqueda]);
+  }, [categoria, busqueda, materialGrupo, ocasion]);
 
   const texto = useMemo(() => busqueda.trim().toLowerCase(), [busqueda]);
   const filtrados = useMemo(
@@ -94,9 +106,10 @@ export default function Catalogo({
           `${p.nombre} ${p.material} ${p.descripcion} ${nombreCategoria(p.categoria)}`
             .toLowerCase()
             .includes(texto);
-        return porCategoria && porTexto;
+        const porFiltros = coincideFiltros(p, { materialGrupo, ocasion });
+        return porCategoria && porTexto && porFiltros;
       }),
-    [productos, categoria, texto],
+    [productos, categoria, texto, materialGrupo, ocasion],
   );
 
   const visibles = useMemo(() => ordenarProductos(filtrados, orden), [filtrados, orden]);
@@ -168,24 +181,33 @@ export default function Catalogo({
 
               {/* Material dropdown */}
               <div className="md:col-span-3">
-                <select className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500">
-                  <option value="">Metal: Todos los materiales</option>
-                  <option>Plata Fina .925</option>
-                  <option>Baño Oro 18k & Oro Laminado</option>
-                  <option>Madera de Olivo de Getsemaní</option>
-                  <option>Perlas de Río Naturales</option>
+                <select
+                  value={materialGrupo}
+                  onChange={(e) => setMaterialGrupo(e.target.value as MaterialGrupo | "todos")}
+                  className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                >
+                  <option value="todos">Metal: Todos los materiales</option>
+                  {MATERIAL_GRUPOS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               {/* Occasion dropdown */}
               <div className="md:col-span-3">
-                <select className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500">
-                  <option value="">Ocasión: Todos los sacramentos</option>
-                  <option>Bautizos & Nacimientos</option>
-                  <option>Primera Comunión</option>
-                  <option>Confirmaciones</option>
-                  <option>Bodas & Aniversarios</option>
-                  <option>Devoción Personal & Protección</option>
+                <select
+                  value={ocasion}
+                  onChange={(e) => setOcasion(e.target.value as Ocasion | "todos")}
+                  className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                >
+                  <option value="todos">Ocasión: Todos los sacramentos</option>
+                  {OCASIONES.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -240,7 +262,7 @@ export default function Catalogo({
                 <strong>
                   {rangoDesde}–{rangoHasta} de {visibles.length} piezas
                 </strong>{" "}
-                consagradas
+                bendecidas
               </div>
             </div>
           </div>
@@ -432,14 +454,15 @@ function Tarjeta({
     return () => clearTimeout(t);
   }, [confirmando]);
 
-  const badgeIzq = producto.nuevo ? "Nuevo" : producto.favorito ? "Más Devoto" : "Pieza Única";
+  const badgeIzq = producto.favorito ? "Más Devoto" : "Pieza Única";
+  const agotado = !estaDisponible(producto);
 
   return (
     <article className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition-all duration-300 hover:shadow-xl">
       <div>
         {/* Product Image */}
         <div
-          className="relative overflow-hidden rounded-t-2xl bg-stone-100 aspect-[4/5] cursor-pointer"
+          className="cathedral-arch relative overflow-hidden bg-stone-100 aspect-[4/5] cursor-pointer"
           onClick={onVer}
         >
           <img
@@ -454,8 +477,13 @@ function Tarjeta({
             {badgeIzq}
           </span>
           {producto.nuevo && (
-            <span className="absolute right-4 top-4 rounded-full bg-oro-500 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-vino-950 shadow">
+            <span className="absolute right-4 top-4 rounded-full bg-oro-400 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-vino-950 shadow">
               Nuevo
+            </span>
+          )}
+          {agotado && (
+            <span className="absolute bottom-3 right-4 rounded-full bg-vino-950/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-oro-300 backdrop-blur-sm">
+              Agotado
             </span>
           )}
           <span className="absolute bottom-3 left-4 rounded bg-black/70 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.15em] text-oro-300 backdrop-blur-sm">
@@ -555,28 +583,38 @@ function Tarjeta({
             </select>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <a
-              href={enlaceWhatsApp(
-                mensajePedido(
-                  cantidadSeleccionada,
-                  producto.nombre,
-                  producto.material,
-                  formatearPrecio(producto.precio),
-                ),
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
-              className="inline-flex items-center justify-center space-x-1.5 rounded-xl bg-emerald-700 py-2.5 text-[11px] font-semibold text-white transition hover:bg-emerald-800"
-            >
-              <span className="text-xs">💬</span>
-              <span>Pedir por WhatsApp</span>
-            </a>
+            {agotado ? (
+              <button
+                disabled
+                className="inline-flex cursor-not-allowed items-center justify-center rounded-xl border border-stone-300 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-stone-400"
+              >
+                Agotado
+              </button>
+            ) : (
+              <a
+                href={enlaceWhatsApp(
+                  mensajePedido(
+                    cantidadSeleccionada,
+                    producto.nombre,
+                    producto.material,
+                    formatearPrecio(producto.precio),
+                  ),
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
+                className="inline-flex items-center justify-center space-x-1.5 rounded-xl bg-oro-400 py-2.5 text-[11px] font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-300"
+              >
+                <IconoWhatsApp className="h-3.5 w-3.5" />
+                <span>Pedir por WhatsApp</span>
+              </a>
+            )}
             <button
+              disabled={agotado}
               onClick={() => {
                 for (let i = 0; i < cantidadSeleccionada; i++) addItem(producto);
               }}
-              className="inline-flex items-center justify-center space-x-1 rounded-xl bg-oro-400 py-2.5 text-[11px] font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-300"
+              className="inline-flex items-center justify-center space-x-1 rounded-xl border border-oro-500 bg-vino-950 py-2.5 text-[11px] font-bold uppercase tracking-wider text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>🛒</span>
               <span>Agregar</span>

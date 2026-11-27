@@ -2,6 +2,24 @@ import { WHATSAPP_NUMBER } from "./lib/config";
 
 export type Categoria = "rosarios" | "collares" | "anillos" | "pulseras" | "medallas";
 
+export type MaterialGrupo = "plata-925" | "oro-18k" | "olivo" | "perlas";
+export type Ocasion = "bautizo" | "comunion" | "confirmacion" | "boda" | "devocion";
+
+export const MATERIAL_GRUPOS: readonly { id: MaterialGrupo; label: string }[] = [
+  { id: "plata-925", label: "Plata .925" },
+  { id: "oro-18k", label: "Oro 18k y laminado" },
+  { id: "olivo", label: "Madera de olivo" },
+  { id: "perlas", label: "Perlas de río" },
+] as const;
+
+export const OCASIONES: readonly { id: Ocasion; label: string }[] = [
+  { id: "bautizo", label: "Bautizo" },
+  { id: "comunion", label: "Primera comunión" },
+  { id: "confirmacion", label: "Confirmación" },
+  { id: "boda", label: "Bodas y aniversarios" },
+  { id: "devocion", label: "Devoción personal" },
+] as const;
+
 export interface Producto {
   id: string;
   slug?: string;
@@ -11,6 +29,9 @@ export interface Producto {
   material: string;
   descripcion: string;
   imagen: string;
+  stock: number;
+  materialGrupo?: MaterialGrupo;
+  ocasion?: Ocasion[];
   nuevo?: boolean;
   favorito?: boolean;
 }

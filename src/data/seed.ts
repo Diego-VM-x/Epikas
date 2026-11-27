@@ -11,6 +11,9 @@ export const SEMILLA: Producto[] = [
       "Rosario artesanal de cinco misterios con cuentas de cristal facetado que atrapan la luz como velas encendidas. El centro lleva la medalla de la Virgen y un crucifijo trabajado a mano. Se entrega bendecido, listo para acompañar tu oración diaria.",
     imagen:
       "https://image.qwenlm.ai/generated-images/4a2ce06d-c89a-465a-8c5c-76d7a5e47849/_result.png",
+    stock: 6,
+    materialGrupo: "oro-18k",
+    ocasion: ["devocion"],
     favorito: true,
   },
   {
@@ -23,6 +26,9 @@ export const SEMILLA: Producto[] = [
       "La medalla de la Calle du Bac en relieve fino, con rayos que descienden de las manos de María. Cadena veneciana resistente de 45 cm. Una devoción clásica para llevar cerca del corazón o para regalar en un bautizo.",
     imagen:
       "https://image.qwenlm.ai/generated-images/faa01c03-487b-4c1c-8784-f71f98f3e6db/_result.png",
+    stock: 4,
+    materialGrupo: "oro-18k",
+    ocasion: ["bautizo", "devocion"],
   },
   {
     id: "anillo-cruz-benedictina",
@@ -34,6 +40,9 @@ export const SEMILLA: Producto[] = [
       "Banda pulida a espejo con una cruz latina grabada al buril. Disponible en tallas 5 a 10; al pedir indica tu talla por WhatsApp. Un recordatorio discreto y elegante de la fe que se lleva todos los días.",
     imagen:
       "https://image.qwenlm.ai/generated-images/4ae093a5-fc13-49cc-9d9b-101e836e2e10/_result.png",
+    stock: 3,
+    materialGrupo: "plata-925",
+    ocasion: ["devocion"],
     nuevo: true,
   },
   {
@@ -46,6 +55,9 @@ export const SEMILLA: Producto[] = [
       "Perlas de agua dulce ensartadas a mano con un pequeño dije de cruz. Delicada para la muñeca y fuerte en significado: ideal para primera comunión, confirmación o como detalle de damas en una boda religiosa.",
     imagen:
       "https://image.qwenlm.ai/generated-images/e6605f4c-5e00-4e32-b125-7294a97c9324/_result.png",
+    stock: 5,
+    materialGrupo: "perlas",
+    ocasion: ["comunion", "confirmacion", "boda"],
     favorito: true,
   },
   {
@@ -58,6 +70,9 @@ export const SEMILLA: Producto[] = [
       "Crucifijo de protección con las medallas de San Benito integradas en la cruz, sobre cadena de eslabones finos de 50 cm. Una pieza de devoción profunda, terminada a mano en nuestro taller.",
     imagen:
       "https://image.qwenlm.ai/generated-images/bfbd4903-d24a-4d0a-b2a9-c38f84cca419/_result.png",
+    stock: 2,
+    materialGrupo: "oro-18k",
+    ocasion: ["devocion"],
   },
   {
     id: "anillo-nuestra-senora",
@@ -69,6 +84,9 @@ export const SEMILLA: Producto[] = [
       "Anillo de plata con la corona de la Virgen grabada en relieve continuo alrededor de la banda. Acabado rodiado que conserva su brillo. Tallas 5 a 10 disponibles bajo pedido.",
     imagen:
       "https://image.qwenlm.ai/generated-images/fbb71c53-3d0b-4788-abd8-ce3a106db24c/_result.png",
+    stock: 0,
+    materialGrupo: "plata-925",
+    ocasion: ["devocion"],
   },
   {
     id: "rosario-de-olivo",
@@ -80,6 +98,9 @@ export const SEMILLA: Producto[] = [
       "Cuentas torneadas en madera de olivo con tau franciscano y nudos artesanales. Su aroma y calidez lo hacen único: cada veta de madera es distinta, como cada oración. Formato de pulsera para rezarlo en cualquier lugar.",
     imagen:
       "https://image.qwenlm.ai/generated-images/03548e33-97f6-417a-8583-70730cc21b30/_result.png",
+    stock: 7,
+    materialGrupo: "olivo",
+    ocasion: ["devocion"],
     nuevo: true,
   },
   {
@@ -92,6 +113,9 @@ export const SEMILLA: Producto[] = [
       "La cruz de la buena muerte con su diseño tradicional en relieve, sobre cadena de 42 cm. La medalla de protección más antigua de la Iglesia, reproducida con acabado envejecido que resalta cada detalle del grabado.",
     imagen:
       "https://image.qwenlm.ai/generated-images/5699feec-e3bf-46b1-9c8b-570ef8c8b939/_result.png",
+    stock: 4,
+    materialGrupo: "oro-18k",
+    ocasion: ["devocion"],
     favorito: true,
   },
   {
@@ -104,6 +128,9 @@ export const SEMILLA: Producto[] = [
       "El Sagrado Corazón con su llama viva, rodeado de rayos y pequeñas circonias que destellan con el movimiento. Cadena ajustable de 40 a 45 cm. Una pieza luminosa para quien vive esta devoción.",
     imagen:
       "https://image.qwenlm.ai/generated-images/aa7f18d5-a9ef-421a-94fa-c9d7742686e2/_result.png",
+    stock: 2,
+    materialGrupo: "oro-18k",
+    ocasion: ["devocion"],
     nuevo: true,
   },
 ];

@@ -52,6 +52,9 @@ export function useProductos() {
         material: p.material || "",
         descripcion: p.descripcion || "",
         imagen: p.imagen || "",
+        stock: Number(p.stock ?? 0),
+        materialGrupo: p.material_grupo ?? undefined,
+        ocasion: p.ocasion ?? undefined,
         nuevo: p.nuevo || false,
         favorito: p.favorito_admin || false,
       }));

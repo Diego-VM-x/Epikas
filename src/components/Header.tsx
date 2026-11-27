@@ -86,7 +86,7 @@ export default function Header({
             >
               <span className="text-oro-400">🌎</span>
               <span>{moneda === "USD" ? "$ USD" : "Bs."} · Envíos asegurados</span>
-              <span className="text-[9px] text-oro-400/60">切换</span>
+              <span className="text-[9px] text-oro-400/60">↔</span>
             </button>
           </div>
 
@@ -161,7 +161,7 @@ export default function Header({
                 EPIKAS
               </span>
               <span className="-mt-0.5 hidden text-[8px] font-medium uppercase tracking-[0.38em] text-oro-400 sm:block">
-                Atelier & Alta Joyería Devocional
+                Atelier Sacro & Devocional
               </span>
             </div>
           </button>
