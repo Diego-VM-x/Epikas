@@ -37,14 +37,14 @@ describe("cartReducer", () => {
     expect(resultado.items).toHaveLength(0);
   });
 
-  it("limita la cantidad máxima a 10", () => {
+  it("limita la cantidad máxima al stock disponible", () => {
     const conUno = cartReducer(vacio, { type: "ADD_ITEM", producto });
     const resultado = cartReducer(conUno, {
       type: "UPDATE_QUANTITY",
       productoId: producto.id,
       cantidad: 99,
     });
-    expect(resultado.items[0].cantidad).toBe(10);
+    expect(resultado.items[0].cantidad).toBe(producto.stock);
   });
 
   it("mueve productos entre el carrito y guardados sin duplicarlos", () => {

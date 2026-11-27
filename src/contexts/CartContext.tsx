@@ -39,10 +39,13 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         return {
           ...state,
           items: state.items.map((i) =>
-            i.producto.id === action.producto.id ? { ...i, cantidad: i.cantidad + 1 } : i,
+            i.producto.id === action.producto.id
+              ? { ...i, cantidad: Math.min(i.cantidad + 1, action.producto.stock) }
+              : i,
           ),
         };
       }
+      if (action.producto.stock <= 0) return state;
       return {
         ...state,
         items: [...state.items, { producto: action.producto, cantidad: 1, agregadoEn: Date.now() }],
@@ -58,7 +61,7 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         ...state,
         items: state.items.map((i) =>
           i.producto.id === action.productoId
-            ? { ...i, cantidad: Math.min(action.cantidad, 10) }
+            ? { ...i, cantidad: Math.min(action.cantidad, i.producto.stock) }
             : i,
         ),
       };
@@ -83,9 +86,13 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         saved: state.saved.filter((s) => s.producto.id !== action.productoId),
         items: existe
           ? state.items.map((i) =>
-              i.producto.id === action.productoId ? { ...i, cantidad: i.cantidad + 1 } : i,
+              i.producto.id === action.productoId
+                ? { ...i, cantidad: Math.min(i.cantidad + 1, i.producto.stock) }
+                : i,
             )
-          : [...state.items, { producto: saved.producto, cantidad: 1, agregadoEn: Date.now() }],
+          : saved.producto.stock > 0
+            ? [...state.items, { producto: saved.producto, cantidad: 1, agregadoEn: Date.now() }]
+            : state.items,
       };
     }
     case "DELETE_SAVED":
