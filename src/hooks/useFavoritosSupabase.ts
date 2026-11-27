@@ -1,16 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
+import { usarFirebase } from "../lib/env";
+import {
+  suscribirFavoritos,
+  toggleFavorito as toggleEnFirestore,
+} from "../lib/firestore/favoritos";
 
 export function useFavoritosSupabase() {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const usaFirebase = usarFirebase("favoritos");
 
   useEffect(() => {
     if (!user) {
       setFavoritos([]);
       return;
+    }
+    if (usaFirebase) {
+      setLoading(true);
+      return suscribirFavoritos(user.id, (ids) => {
+        setFavoritos(ids);
+        setLoading(false);
+      });
     }
     fetchFavoritos();
 
@@ -21,7 +34,7 @@ export function useFavoritosSupabase() {
         { event: "*", schema: "public", table: "favoritos", filter: `user_id=eq.${user.id}` },
         () => {
           fetchFavoritos();
-        }
+        },
       )
       .subscribe();
 
@@ -48,6 +61,11 @@ export function useFavoritosSupabase() {
     async (productoId: string) => {
       if (!user) return;
 
+      if (usaFirebase) {
+        await toggleEnFirestore(user.id, productoId);
+        return;
+      }
+
       const estaFavorito = favoritos.includes(productoId);
 
       if (estaFavorito) {
@@ -67,12 +85,12 @@ export function useFavoritosSupabase() {
         setFavoritos((prev) => [...prev, productoId]);
       }
     },
-    [user, favoritos]
+    [user, favoritos, usaFirebase],
   );
 
   const esFavorito = useCallback(
     (productoId: string) => favoritos.includes(productoId),
-    [favoritos]
+    [favoritos],
   );
 
   return { favoritos, toggle, esFavorito, loading };

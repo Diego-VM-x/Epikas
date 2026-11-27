@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
+
 vi.mock("../lib/supabase", () => {
   const mockSupabase = {
     channel: vi.fn().mockReturnThis(),

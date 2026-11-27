@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../contexts/AuthContext";
 import { useCart, type CartItem, type SavedItem } from "../contexts/CartContext";
+import { usarFirebase } from "../lib/env";
+import { suscribirCarrito, upsertCarrito } from "../lib/firestore/carrito";
 
 const STORAGE_KEY = "epikas-cart";
 const STORAGE_SAVED = "epikas-saved";
@@ -16,7 +18,10 @@ function readLocalStorage(): { items: CartItem[]; saved: SavedItem[] } {
   }
 }
 
-function mergeCart(local: { items: CartItem[]; saved: SavedItem[] }, remote: { items: CartItem[]; saved: SavedItem[] }): { items: CartItem[]; saved: SavedItem[] } {
+function mergeCart(
+  local: { items: CartItem[]; saved: SavedItem[] },
+  remote: { items: CartItem[]; saved: SavedItem[] },
+): { items: CartItem[]; saved: SavedItem[] } {
   const mergedItems = [...local.items];
   for (const remoteItem of remote.items) {
     const exists = mergedItems.find((i) => i.producto.id === remoteItem.producto.id);
@@ -38,10 +43,34 @@ export function useCartSupabase() {
   const { user } = useAuth();
   const cart = useCart();
   const lastSyncRef = useRef<string>("");
+  const remoteKeyRef = useRef<string>("");
+  const syncedIdsRef = useRef<string[]>([]);
+  const usaFirebase = usarFirebase("carrito");
 
   // Load cart from Supabase on login and merge with localStorage
   useEffect(() => {
     if (!user) return;
+
+    if (usaFirebase) {
+      return suscribirCarrito(user.id, (items) => {
+        const clave = JSON.stringify(items);
+        if (clave === remoteKeyRef.current) return;
+        remoteKeyRef.current = clave;
+
+        const itemsLocales: CartItem[] = items.map((i) => ({
+          producto: i.producto,
+          cantidad: i.cantidad,
+          agregadoEn: Date.now(),
+        }));
+        lastSyncRef.current = JSON.stringify({ items: itemsLocales, saved: [] });
+        syncedIdsRef.current = items.map((i) => i.productoId);
+
+        cart.clearCart();
+        for (const item of itemsLocales) {
+          for (let n = 0; n < item.cantidad; n++) cart.addItem(item.producto);
+        }
+      });
+    }
 
     async function loadCart() {
       const { data, error } = await supabase
@@ -88,13 +117,25 @@ export function useCartSupabase() {
     lastSyncRef.current = currentKey;
 
     const timer = setTimeout(async () => {
+      if (usaFirebase) {
+        const idsActuales = new Set(cart.items.map((i) => i.producto.id));
+        for (const id of syncedIdsRef.current) {
+          if (!idsActuales.has(id)) await upsertCarrito(user.id, id, 0, {} as never);
+        }
+        for (const item of cart.items) {
+          await upsertCarrito(user.id, item.producto.id, item.cantidad, item.producto);
+        }
+        syncedIdsRef.current = [...idsActuales];
+        return;
+      }
+
       const { error } = await supabase.from("carrito").upsert(
         {
           user_id: user.id,
           items: cart.items,
           saved: cart.saved,
         },
-        { onConflict: "user_id" }
+        { onConflict: "user_id" },
       );
       // Silently fail if table doesn't exist
       if (error) console.warn("Cart sync failed:", error.message);
@@ -105,7 +146,7 @@ export function useCartSupabase() {
 
   // Listen for realtime changes from other tabs
   useEffect(() => {
-    if (!user) return;
+    if (!user || usaFirebase) return;
 
     const channel = supabase
       .channel("carrito-changes")
@@ -130,7 +171,7 @@ export function useCartSupabase() {
               }
             }
           }
-        }
+        },
       )
       .subscribe();
 

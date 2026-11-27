@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const callbacks: ((snap: {
+  docs: { id: string; data: () => Record<string, unknown> }[];
+}) => void)[] = [];
+
+vi.mock("firebase/firestore", () => ({
+  collection: vi.fn((...args) => ({ collection: args })),
+  doc: vi.fn((...args) => ({ doc: args })),
+  query: vi.fn((...args) => ({ query: args })),
+  where: vi.fn((...args) => ({ where: args })),
+  onSnapshot: vi.fn((_q, cb) => {
+    callbacks.push(cb);
+    return vi.fn();
+  }),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(async () => undefined),
+  deleteDoc: vi.fn(async () => undefined),
+  updateDoc: vi.fn(async () => undefined),
+  serverTimestamp: vi.fn(() => new Date()),
+}));
+
+vi.mock("../lib/firebase", () => ({ db: {} }));
+
+import { deleteDoc, getDoc, setDoc } from "firebase/firestore";
+import { suscribirProductos } from "../lib/firestore/productos";
+import { toggleFavorito } from "../lib/firestore/favoritos";
+import { upsertCarrito } from "../lib/firestore/carrito";
+
+beforeEach(() => {
+  callbacks.length = 0;
+  vi.clearAllMocks();
+});
+
+describe("repositorios Firestore de comercio", () => {
+  it("suscribirProductos ignora productos con activo false", () => {
+    const cb = vi.fn();
+    suscribirProductos(cb);
+
+    callbacks[0]?.({
+      docs: [
+        {
+          id: "p1",
+          data: () => ({
+            nombre: "Rosario",
+            categoria: "rosarios",
+            precio: 549,
+            material: "Oro laminado",
+            descripcion: "Bendecido",
+            imagen: "/img.webp",
+            stock: 4,
+            activo: true,
+          }),
+        },
+        {
+          id: "p2",
+          data: () => ({
+            nombre: "Agotado",
+            categoria: "anillos",
+            precio: 100,
+            material: "Plata",
+            descripcion: "Viejo",
+            imagen: "/old.webp",
+            stock: 0,
+            activo: false,
+          }),
+        },
+      ],
+    });
+
+    expect(cb).toHaveBeenCalledWith([expect.objectContaining({ id: "p1", nombre: "Rosario" })]);
+  });
+
+  it("toggleFavorito crea y borra el documento", async () => {
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false } as never);
+    await toggleFavorito("u1", "p1");
+    expect(setDoc).toHaveBeenCalled();
+
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => true } as never);
+    await toggleFavorito("u1", "p1");
+    expect(deleteDoc).toHaveBeenCalled();
+  });
+
+  it("upsertCarrito con cantidad 0 elimina la línea", async () => {
+    await upsertCarrito("u1", "p1", 0, { id: "p1", nombre: "Rosario" } as never);
+    expect(deleteDoc).toHaveBeenCalled();
+  });
+});

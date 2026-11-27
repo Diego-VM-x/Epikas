@@ -1,14 +1,30 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { Producto } from "../types";
+import { generarId } from "../types";
 import { generarSlug } from "../lib/utils";
+import { usarFirebase } from "../lib/env";
+import {
+  eliminarProducto as eliminarEnFirestore,
+  guardarProducto,
+  suscribirProductos,
+} from "../lib/firestore/productos";
 
 export function useProductos() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const usaFirebase = usarFirebase("productos");
 
   useEffect(() => {
+    if (usaFirebase) {
+      setLoading(true);
+      return suscribirProductos((productos) => {
+        setProductos(productos);
+        setLoading(false);
+      });
+    }
+
     fetchProductos();
 
     const channel = supabase
@@ -70,6 +86,12 @@ export function useProductos() {
   async function agregarProducto(producto: Omit<Producto, "id">) {
     const slug = generarSlug(producto.nombre);
 
+    if (usaFirebase) {
+      const nuevo = { ...producto, id: generarId(), slug } as Producto;
+      await guardarProducto(nuevo);
+      return nuevo;
+    }
+
     const { data, error } = await supabase
       .from("productos")
       .insert({
@@ -91,6 +113,11 @@ export function useProductos() {
   }
 
   async function actualizarProducto(id: string, producto: Partial<Producto>) {
+    if (usaFirebase) {
+      await guardarProducto({ id, ...producto } as Producto);
+      return;
+    }
+
     const { error } = await supabase
       .from("productos")
       .update({
@@ -110,6 +137,11 @@ export function useProductos() {
   }
 
   async function eliminarProducto(id: string) {
+    if (usaFirebase) {
+      await eliminarEnFirestore(id);
+      return;
+    }
+
     const { error } = await supabase.from("productos").update({ activo: false }).eq("id", id);
 
     if (error) throw error;
