@@ -20,7 +20,7 @@ function Fila({ frases }: { frases: string[] }) {
     <div className="flex shrink-0 items-center gap-8">
       {frases.map((f) => (
         <span key={f} className="flex items-center gap-8">
-          <span className="font-display text-[11px] font-bold uppercase tracking-[0.25em]">
+          <span className="font-display text-xs font-bold uppercase tracking-[0.25em] sm:text-sm">
             {f}
           </span>
           <IconoDestello className="h-2.5 w-2.5 opacity-60" />

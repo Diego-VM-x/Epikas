@@ -109,7 +109,12 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
   return (
     <section
       id="inicio"
-      className="bg-pattern-crosses relative overflow-hidden border-b border-oro-500/20 pt-32 pb-16 text-white sm:pt-36 lg:pb-24"
+      className="relative overflow-hidden border-b border-oro-500/20 pt-32 pb-16 text-white sm:pt-36 lg:pb-24"
+      style={{
+        backgroundImage: `url('${config.banner_url || "/hero-banner.png"}')`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
     >
       {/* Ambient glows */}
       <div className="pointer-events-none absolute -top-32 left-1/4 h-[500px] w-[500px] rounded-full bg-oro-600/10 blur-3xl" />

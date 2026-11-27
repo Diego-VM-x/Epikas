@@ -52,7 +52,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
       className="border-t border-oro-500/25 pt-16 pb-12 text-xs"
       style={{ background: "linear-gradient(to bottom, #16060F, #0E0308)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
         {/* Trust Badges Row */}
         <div className="grid grid-cols-2 gap-6 border-b border-oro-500/20 pb-12 text-center sm:text-left md:grid-cols-4">
           {TRUST_BADGES.map((b) => (

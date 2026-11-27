@@ -11,6 +11,7 @@ const config = {
   taller_texto: "Taller activo",
   badge1: "Colección Sacra 2026",
   badge2: "Bendecida en el Taller",
+  banner_url: "/hero-banner.png",
   producto_destacado_id: null,
 };
 
@@ -53,5 +54,7 @@ describe("primera impresión del inicio", () => {
     expect(screen.getByTestId("hero-destacado")).not.toBeNull();
     expect(screen.getAllByText(/Rosario Luz de María/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/ver pieza/i).length).toBeGreaterThan(0);
+    const hero = screen.getByTestId("hero-destacado").closest("section");
+    expect(hero?.getAttribute("style")).toContain("hero-banner.png");
   });
 });

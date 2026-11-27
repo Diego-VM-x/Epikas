@@ -45,7 +45,7 @@ describe("repositorios Firestore de configuración", () => {
         {
           id: "sec-b",
           data: () => ({
-            component_name: "Taller",
+            component_name: "Colecciones",
             is_active: true,
             order_index: 2,
             config_data: {},

@@ -16,7 +16,6 @@ const ALL_COMPONENTS: SectionComponentName[] = [
   "Cinta",
   "Colecciones",
   "Catalogo",
-  "Taller",
   "Sacramentos",
   "Nosotros",
 ];
@@ -44,6 +43,12 @@ const CONFIG_FIELDS: Record<
     { key: "referencia", label: "Referencia", type: "text", placeholder: "— San Juan 8, 12" },
     { key: "badge1", label: "Badge 1", type: "text", placeholder: "Colección Sacra 2026" },
     { key: "badge2", label: "Badge 2", type: "text", placeholder: "Bendecida en el Taller" },
+    {
+      key: "banner_url",
+      label: "Imagen de fondo del inicio",
+      type: "text",
+      placeholder: "/hero-banner.png o https://...",
+    },
   ],
   Cinta: [
     {
@@ -82,27 +87,6 @@ const CONFIG_FIELDS: Record<
       label: "Placeholder búsqueda",
       type: "text",
       placeholder: "Buscar por advocación, metal o pieza...",
-    },
-  ],
-  Taller: [
-    {
-      key: "eyebrow",
-      label: "Texto superior",
-      type: "text",
-      placeholder: "Tradición & Devoción de Manos Mexicanas",
-    },
-    { key: "title", label: "Título", type: "text", placeholder: "EL ARTE DEL" },
-    {
-      key: "title_highlight",
-      label: "Palabra destacada",
-      type: "text",
-      placeholder: "taller sacro",
-    },
-    {
-      key: "description",
-      label: "Descripción",
-      type: "textarea",
-      placeholder: "Cada hilo es anudado...",
     },
   ],
   Nosotros: [
@@ -162,6 +146,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     referencia: "— San Juan 8, 12",
     badge1: "Colección Sacra 2026",
     badge2: "Bendecida en el Taller",
+    banner_url: "/hero-banner.png",
   },
   Cinta: {
     frases:
@@ -179,13 +164,6 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
       "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.",
     search_placeholder: "Buscar por advocación, metal o pieza...",
   },
-  Taller: {
-    eyebrow: "Tradición & Devoción de Manos Mexicanas",
-    title: "EL ARTE DEL",
-    title_highlight: "taller sacro",
-    description:
-      "Cada hilo es anudado en recogimiento; cada engarce y medalla pasa por las manos de nuestros artesanos devotos antes de ser presentada ante el altar para su bendición.",
-  },
   Nosotros: {
     eyebrow: "Nuestra promesa",
     title_line1: "Cada pieza,",
@@ -197,10 +175,10 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
   },
   Sacramentos: {
     eyebrow: "— SERVICIO DE ATELIER A MEDIDA",
-    title: "ENCARGOS SACRAMENTALES",
+    title: "ENCARGOS",
     title_highlight: "personalizados",
     description:
-      "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia.",
+      "Diseñamos una pieza única para tu celebración: fiesta religiosa, tiempo litúrgico, sacramento o un motivo completamente nuevo. Tú eliges colores, materiales y tipo de prenda.",
   },
 };
 

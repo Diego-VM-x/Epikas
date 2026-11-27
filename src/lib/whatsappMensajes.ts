@@ -7,11 +7,18 @@ export interface ItemCarritoMensaje {
 }
 
 export interface DatosSacramento {
-  sacramento: string;
-  material: string;
-  cantidad: string;
-  grabado: string;
-  whatsapp: string;
+  categoria?: string;
+  motivo?: string;
+  tipoPrenda?: string;
+  colores?: string;
+  materiales?: string;
+  descripcion?: string;
+  cantidad?: string;
+  whatsapp?: string;
+  /** Campos legacy, mantenidos para no romper enlaces antiguos. */
+  sacramento?: string;
+  material?: string;
+  grabado?: string;
 }
 
 export function mensajeEncargo(ocasion?: string): string {
@@ -61,13 +68,15 @@ export function mensajeAsesor(): string {
 
 export function mensajeSacramento(d: DatosSacramento): string {
   return [
-    "Hola Epikas 🙏 Quisiera cotizar un encargo sacramental:",
+    "Hola Epikas 🙏 Quisiera cotizar un encargo personalizado:",
     "",
-    `• Sacramento: ${d.sacramento}`,
-    `• Material: ${d.material}`,
-    `• Cantidad: ${d.cantidad}`,
-    `• Grabado: ${d.grabado}`,
-    `• Mi WhatsApp: ${d.whatsapp}`,
+    `• Motivo: ${d.motivo ?? d.sacramento ?? "A definir"}${d.categoria ? ` (${d.categoria})` : ""}`,
+    `• Tipo de prenda: ${d.tipoPrenda ?? "A definir"}`,
+    `• Colores: ${d.colores ?? "A definir"}`,
+    `• Materiales: ${d.materiales ?? d.material ?? "A definir"}`,
+    `• Cantidad: ${d.cantidad ?? "1 pieza"}`,
+    `• Descripción: ${d.descripcion ?? d.grabado ?? "Sin detalles aún"}`,
+    `• Mi WhatsApp: ${d.whatsapp ?? ""}`,
     "",
     "Gracias, quedo atento/a.",
   ].join("\n");

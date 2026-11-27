@@ -2,34 +2,44 @@ import { useState } from "react";
 import Reveal from "./Reveal";
 import { IconoWhatsApp } from "./icons";
 import { enlaceWhatsApp } from "../types";
-import { mensajeSacramento } from "../lib/whatsappMensajes";
+import { mensajeAsesor, mensajeSacramento } from "../lib/whatsappMensajes";
 import { trackEvent } from "../lib/analytics";
 
-const CHECKLIST = [
-  "Grabado conmemorativo en láser de alta precisión",
-  "Descuento preferencial a partir de 12 piezas para padrinos",
-  "Tarjeta bendecida personalizada con la oración elegida",
+const CATEGORIAS = [
+  { id: "fiesta", label: "Fiesta religiosa" },
+  { id: "liturgico", label: "Tiempo litúrgico" },
+  { id: "sacramento", label: "Sacramento" },
+  { id: "otro", label: "Otro · nuevo" },
 ];
 
-const SACRAMENTOS_OPTIONS = [
-  { id: "bautizo", label: "Bautizo", icono: "💧" },
-  { id: "comunion", label: "Comunión", icono: "✝" },
-  { id: "matrimonio", label: "Matrimonio", icono: "💍" },
-  { id: "aniversario", label: "Aniversario", icono: "❤" },
-];
+const OPCIONES: Record<string, string[]> = {
+  fiesta: ["Navidad", "Pascua", "Día de la Virgen", "Fiesta patronal", "Otra fiesta"],
+  liturgico: ["Adviento", "Navidad", "Cuaresma", "Semana Santa", "Tiempo Ordinario"],
+  sacramento: [
+    "Bautizo",
+    "Primera Comunión",
+    "Confirmación",
+    "Matrimonio",
+    "Aniversario",
+    "Despedida",
+  ],
+  otro: ["Encargo libre"],
+};
 
-const MATERIALES = [
-  "Baño de Oro 18k con Cristal Checo",
-  "Plata Fina .925 Maciza",
-  "Perla de Río y Oro Laminado",
-  "Madera Santa de Olivo",
-];
+const PRENDAS = ["Rosario", "Medalla", "Collar", "Anillo", "Pulsera", "Crucifijo", "Otra prenda"];
 
 const CANTIDADES = [
-  "1 pieza conmemorativa",
-  "Lote de 5 a 11 piezas (Padrinos)",
-  "Lote de 12 a 30 piezas (Eventos)",
-  "Más de 30 piezas (Mayoreo Sacro)",
+  "1 pieza",
+  "De 2 a 5 piezas",
+  "De 6 a 11 piezas (padrinos)",
+  "De 12 a 30 piezas (evento)",
+  "Más de 30 piezas",
+];
+
+const CHECKLIST = [
+  "Diseñamos a partir de tu motive, colores y materiales",
+  "Grabado conmemorativo en láser de alta precisión",
+  "Tarjeta con oración y empaque listo para regalar",
 ];
 
 interface SacramentosProps {
@@ -37,218 +47,242 @@ interface SacramentosProps {
 }
 
 export default function Sacramentos({ config_data }: SacramentosProps) {
-  const eyebrow =
-    typeof config_data?.eyebrow === "string"
-      ? config_data.eyebrow
-      : "— SERVICIO DE ATELIER A MEDIDA";
-  const title =
-    typeof config_data?.title === "string" ? config_data.title : "ENCARGOS SACRAMENTALES";
-  const titleHighlight =
-    typeof config_data?.title_highlight === "string"
-      ? config_data.title_highlight
-      : "personalizados";
-  const description =
-    typeof config_data?.description === "string"
-      ? config_data.description
-      : "Diseñamos piezas únicas para Bautizos, Primeras Comuniones, Confirmaciones, Bodas Católicas y Recuerdos de Familia. Grabamos nombres, fechas sagradas e intenciones particulares.";
-  const [sacramento, setSacramento] = useState("bautizo");
-  const [material, setMaterial] = useState(MATERIALES[0]);
+  const texto = (clave: string, valor: string) =>
+    typeof config_data?.[clave] === "string" ? (config_data[clave] as string) : valor;
+
+  const eyebrow = texto("eyebrow", "— SERVICIO DE ATELIER A MEDIDA");
+  const title = texto("title", "ENCARGOS");
+  const titleHighlight = texto("title_highlight", "personalizados");
+  const description = texto(
+    "description",
+    "¿Una fiesta religiosa, un tiempo litúrgico, un sacramento o algo completamente nuevo? Cuéntanos qué prenda quieres, los colores y materiales que te inspiran, y lo creamos para ti.",
+  );
+
+  const [categoria, setCategoria] = useState("fiesta");
+  const [motivo, setMotivo] = useState(OPCIONES.fiesta[0]);
+  const [prenda, setPrenda] = useState(PRENDAS[0]);
+  const [colores, setColores] = useState("");
+  const [materiales, setMateriales] = useState("");
+  const [detalle, setDetalle] = useState("");
   const [cantidad, setCantidad] = useState(CANTIDADES[0]);
-  const [grabado, setGrabado] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
 
-  function enviarFormulario(e: React.FormEvent) {
+  const cambiarCategoria = (id: string) => {
+    setCategoria(id);
+    setMotivo(OPCIONES[id][0]);
+  };
+
+  function enviar(e: React.FormEvent) {
     e.preventDefault();
-    trackEvent("Solicitud Sacramental", { sacramento, material, cantidad });
-    const texto = mensajeSacramento({ sacramento, material, cantidad, grabado, whatsapp });
-    window.open(enlaceWhatsApp(texto), "_blank");
+    trackEvent("Solicitud de encargo", { categoria, motivo, prenda, cantidad });
+    const mensaje = mensajeSacramento({
+      categoria: CATEGORIAS.find((c) => c.id === categoria)?.label ?? categoria,
+      motivo,
+      tipoPrenda: prenda,
+      colores,
+      materiales,
+      descripcion: detalle,
+      cantidad,
+      whatsapp,
+    });
+    window.open(enlaceWhatsApp(mensaje), "_blank");
   }
 
-  return (
-    <section id="sacramentos" className="relative border-y border-stone-300/70 bg-stone-100 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left: Info */}
-          <div className="space-y-4 lg:col-span-5">
-            <Reveal>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-700">
-                {eyebrow}
-              </span>
-              <h2 className="mt-2 font-display text-3xl tracking-tight leading-tight text-stone-900 sm:text-4xl">
-                {title}{" "}
-                <span className="italic-gold font-serif lowercase text-oro-600">
-                  {titleHighlight}
-                </span>
-              </h2>
-              <p className="mt-2 text-xs font-light leading-relaxed text-stone-600 sm:text-sm">
-                {description}
-              </p>
+  const campo =
+    "mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-oro-500 focus:ring-2 focus:ring-oro-400/20";
+  const etiqueta = "block text-[11px] font-bold uppercase tracking-[0.18em] text-stone-600";
 
-              <div className="space-y-2 pt-2 text-xs text-stone-700">
+  return (
+    <section id="sacramentos" className="border-y border-stone-200/80 bg-marfil-50 py-16 sm:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-700">
+            {eyebrow}
+          </span>
+          <h2 className="mt-3 font-display text-[clamp(1.9rem,4vw,3.25rem)] leading-tight text-stone-900">
+            {title}{" "}
+            <span className="italic-gold font-serif lowercase text-oro-600">{titleHighlight}</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
+            {description}
+          </p>
+        </Reveal>
+
+        <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="lg:col-span-5">
+            <div className="rounded-2xl border border-oro-500/25 bg-white p-6 shadow-sm sm:p-8">
+              <h3 className="font-display text-xl text-vino-900">Cuéntanos tu idea</h3>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                No necesitas tenerlo todo claro. Elige un motivo y dinos cómo lo imaginas; nosotros
+                te respondemos por WhatsApp con propuestas.
+              </p>
+              <div className="mt-6 space-y-3 text-sm text-stone-700">
                 {CHECKLIST.map((item) => (
-                  <div key={item} className="flex items-center space-x-2.5">
-                    <span className="text-oro-600">✓</span>
+                  <div key={item} className="flex items-start gap-3">
+                    <span className="mt-0.5 font-bold text-oro-600">✓</span>
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
-
-              <div className="pt-3">
-                <a
-                  href={enlaceWhatsApp(
-                    mensajeSacramento({
-                      sacramento: "bautizo",
-                      material: MATERIALES[0],
-                      cantidad: CANTIDADES[0],
-                      grabado: "",
-                      whatsapp: "",
-                    }),
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-3 rounded-xl bg-emerald-700 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-md transition hover:bg-emerald-800"
-                >
-                  <span className="text-base">💬</span>
-                  <span>Hablar directo con Diseñador Sacro</span>
-                </a>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Right: 3-Step Guided Form */}
-          <div className="lg:col-span-7">
-            <Reveal delay={120}>
-              <form
-                onSubmit={enviarFormulario}
-                className="rounded-3xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8"
+              <a
+                href={enlaceWhatsApp(mensajeAsesor())}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
               >
-                {/* Form Header */}
-                <div className="mb-6 flex items-center justify-between border-b border-stone-100 pb-4">
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-oro-600">
-                      Configurador Sacro en 3 Pasos
-                    </span>
-                    <h3 className="font-display text-base font-semibold text-stone-900 sm:text-lg">
-                      Cotiza tu Encargo Especial
-                    </h3>
-                  </div>
-                  <span className="rounded-full bg-vino-900 px-3 py-1 text-xs font-bold text-oro-300">
-                    Paso 1 de 3
-                  </span>
-                </div>
+                <IconoWhatsApp className="h-4 w-4" />
+                Hablar con un diseñador
+              </a>
+            </div>
+          </Reveal>
 
-                {/* Step 1: Sacramento Selector */}
+          <Reveal delay={120} className="lg:col-span-7">
+            <form
+              onSubmit={enviar}
+              className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xl sm:p-8"
+            >
+              <div>
+                <span className={etiqueta}>1. ¿Qué motivo tiene tu encargo?</span>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {CATEGORIAS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => cambiarCategoria(c.id)}
+                      className={`rounded-xl border px-3 py-3 text-center text-xs font-semibold transition ${
+                        categoria === c.id
+                          ? "border-oro-500 bg-oro-400 text-vino-950"
+                          : "border-stone-200 text-stone-600 hover:border-oro-400"
+                      }`}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <span className={etiqueta}>2. Elige la ocasión</span>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {OPCIONES[categoria].map((op) => (
+                    <button
+                      key={op}
+                      type="button"
+                      onClick={() => setMotivo(op)}
+                      className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
+                        motivo === op
+                          ? "border-vino-900 bg-vino-900 text-oro-200"
+                          : "border-stone-200 text-stone-600 hover:border-oro-400"
+                      }`}
+                    >
+                      {op}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-stone-700">
-                    1. Selecciona el Sacramento o Devoción
+                  <label className={etiqueta} htmlFor="encargo-prenda">
+                    Tipo de prenda
                   </label>
-                  <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
-                    {SACRAMENTOS_OPTIONS.map((s) => (
-                      <label
-                        key={s.id}
-                        className={`flex cursor-pointer flex-col items-center rounded-xl border p-2.5 font-medium transition ${
-                          sacramento === s.id
-                            ? "border-oro-500 bg-oro-50/50 text-stone-900"
-                            : "border-stone-200 text-stone-700 hover:border-oro-500"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="sacramento"
-                          value={s.id}
-                          checked={sacramento === s.id}
-                          onChange={() => setSacramento(s.id)}
-                          className="sr-only"
-                        />
-                        <span className="mb-1 text-sm text-oro-600">{s.icono}</span>
-                        <span>{s.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Step 2: Material & Quantity */}
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-700">
-                      2. Metal o Material Deseado
-                    </label>
-                    <select
-                      value={material}
-                      onChange={(e) => setMaterial(e.target.value)}
-                      className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
-                    >
-                      {MATERIALES.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-700">
-                      Cantidad aproximada
-                    </label>
-                    <select
-                      value={cantidad}
-                      onChange={(e) => setCantidad(e.target.value)}
-                      className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
-                    >
-                      {CANTIDADES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Step 3: Name & WhatsApp */}
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-700">
-                      3. Nombre o Grabado Deseado
-                    </label>
-                    <input
-                      type="text"
-                      value={grabado}
-                      onChange={(e) => setGrabado(e.target.value)}
-                      placeholder="Ej. 'Santiago · 12.Oct.2026'"
-                      className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-stone-700">
-                      Tu WhatsApp para enviar propuesta
-                    </label>
-                    <input
-                      type="tel"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="+58 424..."
-                      className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 text-xs text-stone-800 focus:ring-1 focus:ring-oro-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Submit */}
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    className="mt-2 flex w-full items-center justify-center space-x-2 rounded-xl border border-oro-500/40 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-oro-300 shadow-lg transition hover:bg-vino-800"
-                    style={{ background: "linear-gradient(to right, #14050b, #33101d, #14050b)" }}
+                  <select
+                    id="encargo-prenda"
+                    value={prenda}
+                    onChange={(e) => setPrenda(e.target.value)}
+                    className={campo}
                   >
-                    <span>Enviar Solicitud al Atelier</span>
-                    <span className="text-xs">→</span>
-                  </button>
-                  <p className="mt-2 text-center text-[11px] text-stone-500">
-                    Respuesta en menos de 2 horas vía WhatsApp con catálogo de tipografías y boceto
-                    digital sin costo.
-                  </p>
+                    {PRENDAS.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </form>
-            </Reveal>
-          </div>
+                <div>
+                  <label className={etiqueta} htmlFor="encargo-cantidad">
+                    Cantidad
+                  </label>
+                  <select
+                    id="encargo-cantidad"
+                    value={cantidad}
+                    onChange={(e) => setCantidad(e.target.value)}
+                    className={campo}
+                  >
+                    {CANTIDADES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={etiqueta} htmlFor="encargo-colores">
+                    Colores deseados
+                  </label>
+                  <input
+                    id="encargo-colores"
+                    value={colores}
+                    onChange={(e) => setColores(e.target.value)}
+                    placeholder="Vino, dorado, marfil…"
+                    className={campo}
+                  />
+                </div>
+                <div>
+                  <label className={etiqueta} htmlFor="encargo-materiales">
+                    Materiales
+                  </label>
+                  <input
+                    id="encargo-materiales"
+                    value={materiales}
+                    onChange={(e) => setMateriales(e.target.value)}
+                    placeholder="Plata .925, perlas, olivo…"
+                    className={campo}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label className={etiqueta} htmlFor="encargo-descripcion">
+                  Cuéntanos la idea
+                </label>
+                <textarea
+                  id="encargo-descripcion"
+                  value={detalle}
+                  onChange={(e) => setDetalle(e.target.value)}
+                  rows={3}
+                  placeholder="Nombres, fechas, símbolos, estilo…"
+                  className={`${campo} resize-y`}
+                />
+              </div>
+
+              <div className="mt-4">
+                <label className={etiqueta} htmlFor="encargo-whatsapp">
+                  Tu WhatsApp
+                </label>
+                <input
+                  id="encargo-whatsapp"
+                  type="tel"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="+58 424…"
+                  className={campo}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-lg transition hover:bg-emerald-700"
+              >
+                <IconoWhatsApp className="h-4 w-4" />
+                Enviar solicitud por WhatsApp
+              </button>
+              <p className="mt-3 text-center text-[11px] text-stone-500">
+                Respondemos en menos de 2 horas con propuestas y presupuesto sin compromiso.
+              </p>
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>

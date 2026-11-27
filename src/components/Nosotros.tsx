@@ -73,7 +73,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
         style={{ background: "radial-gradient(closest-side, rgba(212,175,55,0.10), transparent)" }}
       />
 
-      <div className="relative mx-auto grid max-w-7xl gap-16 px-5 lg:grid-cols-2 lg:gap-24 lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-2 lg:gap-24 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <Reveal>
             <div className="flex items-center gap-3">

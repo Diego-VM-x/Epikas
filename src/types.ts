@@ -329,7 +329,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 // =============================================
 
 export type SectionComponentName =
-  "Portada" | "Cinta" | "Colecciones" | "Catalogo" | "Taller" | "Sacramentos" | "Nosotros";
+  "Portada" | "Cinta" | "Colecciones" | "Catalogo" | "Sacramentos" | "Nosotros";
 
 export interface PageSection {
   id: string;
@@ -344,7 +344,6 @@ export const SECTION_LABELS: Record<SectionComponentName, string> = {
   Cinta: "Cinta Animada",
   Colecciones: "Colecciones",
   Catalogo: "Catálogo de Productos",
-  Taller: "El Taller",
   Sacramentos: "Pedidos personalizados",
   Nosotros: "Sobre Epikas",
 };
@@ -372,7 +371,6 @@ export const DEFAULT_SECTIONS: PageSection[] = [
     order_index: 3,
     config_data: {},
   },
-  { id: "sec-taller", component_name: "Taller", is_active: true, order_index: 4, config_data: {} },
   {
     id: "sec-sacramentos",
     component_name: "Sacramentos",

@@ -148,7 +148,7 @@ export default function Catalogo({
 
   return (
     <section id="catalogo" className="bg-pearl-pattern py-14 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
         {/* Section Header */}
         <Reveal className="mb-10 text-center max-w-2xl mx-auto">
           <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-600">

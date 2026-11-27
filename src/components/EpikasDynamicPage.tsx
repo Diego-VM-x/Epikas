@@ -4,7 +4,6 @@ import Portada from "./Portada";
 import Cinta from "./Cinta";
 import Colecciones from "./Colecciones";
 import Catalogo from "./Catalogo";
-import Taller from "./Taller";
 import Sacramentos from "./Sacramentos";
 import Nosotros from "./Nosotros";
 
@@ -29,7 +28,7 @@ interface DynamicPageProps {
 function renderSection(
   name: SectionComponentName,
   props: DynamicPageProps,
-  section: PageSection
+  section: PageSection,
 ): ReactNode {
   const config = section.config_data;
   switch (name) {
@@ -72,8 +71,6 @@ function renderSection(
           config_data={config}
         />
       );
-    case "Taller":
-      return <Taller config_data={config} />;
     case "Sacramentos":
       return <Sacramentos config_data={config} />;
     case "Nosotros":
@@ -91,9 +88,7 @@ export default function EpikasDynamicPage(props: DynamicPageProps) {
   return (
     <>
       {sorted.map((section) => (
-        <section key={section.id}>
-          {renderSection(section.component_name, props, section)}
-        </section>
+        <section key={section.id}>{renderSection(section.component_name, props, section)}</section>
       ))}
     </>
   );

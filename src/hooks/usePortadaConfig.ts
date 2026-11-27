@@ -11,6 +11,7 @@ export interface PortadaConfig {
   taller_texto: string;
   badge1: string;
   badge2: string;
+  banner_url: string;
   producto_destacado_id: string | null;
 }
 
@@ -25,6 +26,7 @@ const DEFAULTS: PortadaConfig = {
   taller_texto: "Taller activo: Solo 14 piezas disponibles esta semana",
   badge1: "Colección Sacra 2026",
   badge2: "Bendecida en el Taller",
+  banner_url: "/hero-banner.png",
   producto_destacado_id: null,
 };
 
