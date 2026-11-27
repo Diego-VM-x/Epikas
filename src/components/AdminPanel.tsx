@@ -96,6 +96,7 @@ export default function AdminPanel({
   const [formMostrar, setFormMostrar] = useState(false);
   const [errores, setErrores] = useState<string[]>([]);
   const [idBorrando, setIdBorrando] = useState<string | null>(null);
+  const [guardado, setGuardado] = useState(false);
 
   useEffect(() => {
     if (abierto && esAdmin && editando) {
@@ -187,6 +188,7 @@ export default function AdminPanel({
     };
 
     onSave(producto);
+    setGuardado(true);
     setFormMostrar(false);
     setForm(FORM_VACIO);
   }
@@ -584,33 +586,23 @@ export default function AdminPanel({
                               </div>
                             </td>
                             <td className="px-5 py-4 text-right">
-                              <div className="flex justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+                              <div className="flex justify-end gap-2">
                                 <button
                                   onClick={() => iniciarEdicion(p)}
-                                  className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-700 transition hover:bg-oro-400 hover:text-vino-950"
+                                  className="flex h-9 items-center gap-1.5 rounded-full bg-stone-100 px-3 text-[11px] font-semibold text-stone-700 transition hover:bg-oro-400 hover:text-vino-950"
                                   title="Editar"
                                 >
                                   <IconoEditar className="h-4 w-4" />
+                                  Editar
                                 </button>
-                                {idBorrando === p.id ? (
-                                  <button
-                                    onClick={() => {
-                                      onDelete(p.id);
-                                      setIdBorrando(null);
-                                    }}
-                                    className="rounded-full bg-vino-600 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-vino-500"
-                                  >
-                                    ¿Borrar?
-                                  </button>
-                                ) : (
-                                  <button
-                                    onClick={() => setIdBorrando(p.id)}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition hover:bg-vino-600 hover:text-white"
-                                    title="Eliminar"
-                                  >
-                                    <IconoBorrar className="h-4 w-4" />
-                                  </button>
-                                )}
+                                <button
+                                  onClick={() => setIdBorrando(p.id)}
+                                  className="flex h-9 items-center gap-1.5 rounded-full border border-vino-600/30 px-3 text-[11px] font-semibold text-vino-700 transition hover:bg-vino-600 hover:text-white"
+                                  title="Eliminar"
+                                >
+                                  <IconoBorrar className="h-4 w-4" />
+                                  Eliminar
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -619,7 +611,9 @@ export default function AdminPanel({
                     </table>
                     {productos.length === 0 && (
                       <div className="py-16 text-center">
-                        <p className="text-stone-500">No hay productos en el catálogo.</p>
+                        <p className="text-stone-500">
+                          Aún no hay piezas. Crea la primera para probar el catálogo.
+                        </p>
                       </div>
                     )}
                   </div>
@@ -663,37 +657,29 @@ export default function AdminPanel({
                           <div className="flex gap-1.5">
                             <button
                               onClick={() => iniciarEdicion(p)}
-                              className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-700"
+                              className="flex h-9 items-center gap-1 rounded-full bg-stone-100 px-2.5 text-[10px] font-semibold text-stone-700"
                               title="Editar"
                             >
                               <IconoEditar className="h-3.5 w-3.5" />
+                              Editar
                             </button>
-                            {idBorrando === p.id ? (
-                              <button
-                                onClick={() => {
-                                  onDelete(p.id);
-                                  setIdBorrando(null);
-                                }}
-                                className="rounded-full bg-vino-600 px-2.5 py-1.5 text-[9px] font-bold uppercase text-white"
-                              >
-                                ¿Borrar?
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => setIdBorrando(p.id)}
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100 text-stone-600"
-                                title="Eliminar"
-                              >
-                                <IconoBorrar className="h-3.5 w-3.5" />
-                              </button>
-                            )}
+                            <button
+                              onClick={() => setIdBorrando(p.id)}
+                              className="flex h-9 items-center gap-1 rounded-full border border-vino-600/30 px-2.5 text-[10px] font-semibold text-vino-700"
+                              title="Eliminar"
+                            >
+                              <IconoBorrar className="h-3.5 w-3.5" />
+                              Eliminar
+                            </button>
                           </div>
                         </div>
                       </div>
                     ))}
                     {productos.length === 0 && (
                       <div className="py-16 text-center">
-                        <p className="text-stone-500">No hay productos en el catálogo.</p>
+                        <p className="text-stone-500">
+                          Aún no hay piezas. Crea la primera para probar el catálogo.
+                        </p>
                       </div>
                     )}
                   </div>
@@ -716,6 +702,54 @@ export default function AdminPanel({
             />
           )}
         </div>
+
+        {guardado && (
+          <div
+            role="status"
+            className="fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full bg-oro-400 px-6 py-3 text-xs font-bold uppercase tracking-wider text-vino-950 shadow-xl"
+          >
+            Cambios guardados
+          </div>
+        )}
+
+        {idBorrando && (
+          <div className="fixed inset-0 z-[96] flex items-center justify-center p-4">
+            <button
+              aria-label="Cerrar confirmación"
+              onClick={() => setIdBorrando(null)}
+              className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="relative w-full max-w-sm rounded-xl bg-white p-7 text-center shadow-2xl"
+            >
+              <h3 className="font-display text-xl font-bold text-vino-900">
+                ¿Eliminar esta pieza?
+              </h3>
+              <p className="mt-2 text-sm text-stone-500">
+                La pieza dejará de mostrarse en el catálogo. Esta acción no se puede deshacer.
+              </p>
+              <div className="mt-6 flex justify-center gap-3">
+                <button
+                  onClick={() => setIdBorrando(null)}
+                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-600"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={() => {
+                    onDelete(idBorrando);
+                    setIdBorrando(null);
+                  }}
+                  className="rounded-full bg-vino-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-oro-200"
+                >
+                  Eliminar pieza
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

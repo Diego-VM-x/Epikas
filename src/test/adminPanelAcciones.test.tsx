@@ -1,0 +1,77 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import AdminPanel from "../components/AdminPanel";
+import { DEFAULT_SITE_CONFIG, type Producto } from "../types";
+
+afterEach(cleanup);
+
+const producto: Producto = {
+  id: "p-1",
+  nombre: "Rosario Luz de María",
+  categoria: "rosarios",
+  precio: 549,
+  material: "Oro laminado",
+  descripcion: "Rosario artesanal.",
+  imagen: "/img.jpg",
+  stock: 4,
+};
+
+function renderPanel() {
+  return render(
+    <AdminPanel
+      abierto
+      esAdmin
+      productos={[producto]}
+      editando={null}
+      onClose={vi.fn()}
+      onLogout={vi.fn()}
+      onSave={vi.fn()}
+      onDelete={vi.fn()}
+      onEditandoListo={vi.fn()}
+      siteConfig={DEFAULT_SITE_CONFIG}
+      onSiteConfigSave={vi.fn()}
+      sections={[]}
+      onSectionToggle={vi.fn()}
+      onSectionReorder={vi.fn()}
+      onSectionUpdateConfig={vi.fn()}
+    />,
+  );
+}
+
+describe("acciones del panel de administración", () => {
+  it("las acciones son visibles sin hover", () => {
+    renderPanel();
+    const editar = screen.getAllByTitle("Editar")[0];
+    expect(editar).not.toBeNull();
+    expect(editar.className).not.toContain("opacity-0");
+  });
+
+  it("el borrado pide confirmación antes de eliminar", () => {
+    const onDelete = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[producto]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={vi.fn()}
+        onDelete={onDelete}
+        onEditandoListo={vi.fn()}
+        siteConfig={DEFAULT_SITE_CONFIG}
+        onSiteConfigSave={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByTitle("Eliminar")[0]);
+    expect(screen.getByText(/eliminar esta pieza/i)).not.toBeNull();
+    expect(onDelete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /eliminar pieza/i }));
+    expect(onDelete).toHaveBeenCalledWith("p-1");
+  });
+});

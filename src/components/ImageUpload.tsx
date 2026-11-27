@@ -17,7 +17,6 @@ export default function ImageUpload({
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [subiendo, setSubiendo] = useState(false);
-  const [progreso, setProgreso] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [arrastrando, setArrastrando] = useState(false);
 
@@ -33,25 +32,16 @@ export default function ImageUpload({
     }
 
     setSubiendo(true);
-    setProgreso(0);
     setError(null);
-
-    const intervalo = setInterval(() => {
-      setProgreso((p) => Math.min(p + 10, 90));
-    }, 200);
 
     try {
       const url = await subirImagen(archivo, productoId);
-      clearInterval(intervalo);
-
       if (url) {
-        setProgreso(100);
         onImagenSubida(url);
       } else {
         setError("Error al subir la imagen");
       }
     } catch {
-      clearInterval(intervalo);
       setError("Error inesperado al subir la imagen");
     } finally {
       setSubiendo(false);
@@ -124,10 +114,10 @@ export default function ImageUpload({
       >
         <IconoSubir className="h-5 w-5" />
         {subiendo
-          ? `Subiendo... ${progreso}%`
+          ? "Subiendo imagen…"
           : imagenActual
-          ? "Cambiar imagen"
-          : "Arrastra o selecciona una imagen"}
+            ? "Cambiar imagen"
+            : "Arrastra o selecciona una imagen"}
         <input
           ref={inputRef}
           type="file"
@@ -140,16 +130,11 @@ export default function ImageUpload({
 
       {subiendo && (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
-          <div
-            className="h-full rounded-full bg-oro-400 transition-all duration-300"
-            style={{ width: `${progreso}%` }}
-          />
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-oro-400" />
         </div>
       )}
 
-      {error && (
-        <p className="text-xs text-red-500">{error}</p>
-      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }
