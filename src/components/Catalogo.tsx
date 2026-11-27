@@ -13,7 +13,7 @@ import {
 import { ordenarProductos, type TipoOrden, OPCIONES_ORDEN } from "../lib/utils";
 import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
-import { coincideFiltros, estaDisponible } from "../lib/filtros";
+import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
 import { useCart } from "../contexts/CartContext";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -571,11 +571,11 @@ function Tarjeta({
               Cant:
             </label>
             <select
-              value={cantidadSeleccionada}
+              value={cantidadValida(cantidadSeleccionada, producto.stock)}
               onChange={(e) => setCantidadSeleccionada(Number(e.target.value))}
               className="rounded-lg border border-stone-200 bg-marfil-50 px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
             >
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+              {Array.from({ length: Math.max(1, producto.stock) }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n}
                 </option>
@@ -594,7 +594,7 @@ function Tarjeta({
               <a
                 href={enlaceWhatsApp(
                   mensajePedido(
-                    cantidadSeleccionada,
+                    cantidadValida(cantidadSeleccionada, producto.stock),
                     producto.nombre,
                     producto.material,
                     formatearPrecio(producto.precio),
@@ -612,7 +612,8 @@ function Tarjeta({
             <button
               disabled={agotado}
               onClick={() => {
-                for (let i = 0; i < cantidadSeleccionada; i++) addItem(producto);
+                for (let i = 0; i < cantidadValida(cantidadSeleccionada, producto.stock); i++)
+                  addItem(producto);
               }}
               className="inline-flex items-center justify-center space-x-1 rounded-xl border border-oro-500 bg-vino-950 py-2.5 text-[11px] font-bold uppercase tracking-wider text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
             >

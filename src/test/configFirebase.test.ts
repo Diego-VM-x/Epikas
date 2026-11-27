@@ -19,6 +19,14 @@ describe("configuración de Firebase", () => {
     expect(rules).toContain("allow read: if true");
   });
 
+  it("el CSP permite subir imágenes a Tigris", () => {
+    const vercel = JSON.parse(readFileSync("vercel.json", "utf8")) as {
+      headers: { headers: { key: string; value: string }[] }[];
+    };
+    const csp = vercel.headers[1].headers.find((h) => h.key === "Content-Security-Policy");
+    expect(csp?.value).toContain("https://t3.storage.dev");
+  });
+
   it("usarFirebase respeta el flag por dominio", () => {
     vi.stubEnv("VITE_BACKEND", "firebase");
     vi.stubEnv("VITE_USE_FIREBASE_PRODUCTOS", "true");

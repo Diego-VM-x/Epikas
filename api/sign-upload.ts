@@ -21,6 +21,7 @@ interface Respuesta {
 }
 
 const MAXIMO = 5 * 1024 * 1024;
+const TIPOS_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export default async function handler(req: Solicitud, res: Respuesta): Promise<void> {
   if (req.method !== "POST") {
@@ -51,7 +52,14 @@ export default async function handler(req: Solicitud, res: Respuesta): Promise<v
     }
 
     const { productoId, fileName, contentType, size } = req.body ?? {};
-    if (!productoId || !fileName || !contentType || !size || size > MAXIMO) {
+    if (
+      !productoId ||
+      !fileName ||
+      !contentType ||
+      !size ||
+      size > MAXIMO ||
+      !TIPOS_PERMITIDOS.has(contentType)
+    ) {
       res.status(400).json({ error: "Archivo inválido" });
       return;
     }

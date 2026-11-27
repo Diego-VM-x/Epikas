@@ -44,7 +44,7 @@ interface Formulario {
   imagen: string;
   stock: string;
   materialGrupo: MaterialGrupo;
-  ocasion: Ocasion;
+  ocasion: Ocasion[];
   nuevo: boolean;
   favorito: boolean;
 }
@@ -59,7 +59,7 @@ const FORM_VACIO: Formulario = {
   imagen: "",
   stock: "0",
   materialGrupo: "oro-18k",
-  ocasion: "devocion",
+  ocasion: ["devocion"],
   nuevo: false,
   favorito: false,
 };
@@ -93,6 +93,7 @@ export default function AdminPanel({
 }: AdminPanelProps) {
   const [activeTab, setActiveTab] = useState<TabId>("productos");
   const [form, setForm] = useState<Formulario>(FORM_VACIO);
+  const [formInicial, setFormInicial] = useState<Formulario>(FORM_VACIO);
   const [formMostrar, setFormMostrar] = useState(false);
   const [errores, setErrores] = useState<string[]>([]);
   const [idBorrando, setIdBorrando] = useState<string | null>(null);
@@ -100,7 +101,7 @@ export default function AdminPanel({
 
   useEffect(() => {
     if (abierto && esAdmin && editando) {
-      setForm({
+      const inicial: Formulario = {
         id: editando.id,
         nombre: editando.nombre,
         categoria: editando.categoria,
@@ -110,10 +111,12 @@ export default function AdminPanel({
         imagen: editando.imagen,
         stock: String(editando.stock ?? 0),
         materialGrupo: editando.materialGrupo ?? "oro-18k",
-        ocasion: editando.ocasion?.[0] ?? "devocion",
+        ocasion: editando.ocasion?.length ? editando.ocasion : ["devocion"],
         nuevo: editando.nuevo || false,
         favorito: editando.favorito || false,
-      });
+      };
+      setForm(inicial);
+      setFormInicial(inicial);
       setFormMostrar(true);
       setActiveTab("productos");
       onEditandoListo();
@@ -182,7 +185,7 @@ export default function AdminPanel({
       imagen: form.imagen.trim(),
       stock: Math.max(0, Number(form.stock) || 0),
       materialGrupo: form.materialGrupo,
-      ocasion: [form.ocasion],
+      ocasion: form.ocasion,
       nuevo: form.nuevo,
       favorito: form.favorito,
     };
@@ -191,10 +194,11 @@ export default function AdminPanel({
     setGuardado(true);
     setFormMostrar(false);
     setForm(FORM_VACIO);
+    setFormInicial(FORM_VACIO);
   }
 
   function iniciarEdicion(p: Producto) {
-    setForm({
+    const inicial: Formulario = {
       id: p.id,
       nombre: p.nombre,
       categoria: p.categoria,
@@ -204,10 +208,12 @@ export default function AdminPanel({
       imagen: p.imagen,
       stock: String(p.stock ?? 0),
       materialGrupo: p.materialGrupo ?? "oro-18k",
-      ocasion: p.ocasion?.[0] ?? "devocion",
+      ocasion: p.ocasion?.length ? p.ocasion : ["devocion"],
       nuevo: p.nuevo || false,
       favorito: p.favorito || false,
-    });
+    };
+    setForm(inicial);
+    setFormInicial(inicial);
     setFormMostrar(true);
     setErrores([]);
   }
@@ -215,6 +221,7 @@ export default function AdminPanel({
   function cancelarEdicion() {
     setFormMostrar(false);
     setForm(FORM_VACIO);
+    setFormInicial(FORM_VACIO);
   }
 
   return (
@@ -253,6 +260,15 @@ export default function AdminPanel({
               <button
                 key={tab.id}
                 onClick={() => {
+                  const sucio = formMostrar && JSON.stringify(form) !== JSON.stringify(formInicial);
+                  if (
+                    sucio &&
+                    !window.confirm(
+                      "Tienes cambios sin guardar. ¿Descartarlos y cambiar de pestaña?",
+                    )
+                  ) {
+                    return;
+                  }
                   setActiveTab(tab.id);
                   setFormMostrar(false);
                 }}
@@ -393,23 +409,32 @@ export default function AdminPanel({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="admin-ocasion" className={etiqueta}>
-                        Ocasión
-                      </label>
-                      <select
-                        id="admin-ocasion"
-                        value={form.ocasion}
-                        onChange={(e) =>
-                          setForm((p) => ({ ...p, ocasion: e.target.value as Ocasion }))
-                        }
-                        className={campo}
-                      >
+                      <span className={etiqueta}>Ocasiones</span>
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {OCASIONES.map((o) => (
-                          <option key={o.id} value={o.id}>
+                          <label
+                            key={o.id}
+                            htmlFor={`admin-ocasion-${o.id}`}
+                            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 text-[11px] font-medium text-stone-700 has-[:checked]:border-oro-500 has-[:checked]:bg-oro-500/10"
+                          >
+                            <input
+                              id={`admin-ocasion-${o.id}`}
+                              type="checkbox"
+                              checked={form.ocasion.includes(o.id)}
+                              onChange={(e) =>
+                                setForm((p) => ({
+                                  ...p,
+                                  ocasion: e.target.checked
+                                    ? [...p.ocasion, o.id]
+                                    : p.ocasion.filter((x) => x !== o.id),
+                                }))
+                              }
+                              className="h-3.5 w-3.5 accent-[#D4AF37]"
+                            />
                             {o.label}
-                          </option>
+                          </label>
                         ))}
-                      </select>
+                      </div>
                     </div>
                   </div>
 
@@ -515,6 +540,7 @@ export default function AdminPanel({
                     <button
                       onClick={() => {
                         setForm(FORM_VACIO);
+                        setFormInicial(FORM_VACIO);
                         setFormMostrar(true);
                         setErrores([]);
                       }}

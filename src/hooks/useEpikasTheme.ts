@@ -51,6 +51,13 @@ function applyCSSVariables(cfg: SiteConfigMap, palette?: ThemePreset["palette"])
   root.style.setProperty("--font-sans", cfg.font_body);
 }
 
+export function mergeSiteConfig(
+  remoto: SiteConfigMap | null,
+  local: SiteConfigMap | null,
+): SiteConfigMap {
+  return { ...DEFAULT_SITE_CONFIG, ...(local ?? {}), ...(remoto ?? {}) };
+}
+
 export function useEpikasTheme() {
   const [config, setConfig] = useState<SiteConfigMap>(DEFAULT_SITE_CONFIG);
   const [loading, setLoading] = useState(true);
@@ -59,7 +66,7 @@ export function useEpikasTheme() {
     void (async () => {
       try {
         const remoto = await leerConfig<SiteConfigMap>("site_config");
-        const cfg = { ...DEFAULT_SITE_CONFIG, ...remoto, ...(loadLocal() ?? {}) };
+        const cfg = mergeSiteConfig(remoto, loadLocal());
         setConfig(cfg);
         saveLocal(cfg);
         const preset = THEME_PRESETS.find((p) => p.id === cfg.active_theme_id);

@@ -42,6 +42,56 @@ describe("formulario del panel de administración", () => {
     expect(screen.getByText(/agrega una imagen antes de guardar/i)).not.toBeNull();
   });
 
+  it("avisa antes de descartar cambios al cambiar de pestaña", () => {
+    const confirmar = vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+    fireEvent.change(screen.getByLabelText(/nombre \*/i), {
+      target: { value: "Rosario sin guardar" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /secciones/i }));
+
+    expect(confirmar).toHaveBeenCalled();
+    expect(screen.getByText("Nuevo producto")).not.toBeNull();
+    confirmar.mockRestore();
+  });
+
+  it("conserva todas las ocasiones al editar una pieza", () => {
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={{
+          id: "p-2",
+          nombre: "Pulsera",
+          categoria: "pulseras",
+          precio: 329,
+          material: "Perlas",
+          descripcion: "Para bautizo y boda.",
+          imagen: "/img.webp",
+          stock: 3,
+          ocasion: ["bautizo", "boda"],
+        }}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        siteConfig={DEFAULT_SITE_CONFIG}
+        onSiteConfigSave={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    expect((screen.getByLabelText("Bautizo") as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByLabelText("Bodas y aniversarios") as HTMLInputElement).checked).toBe(true);
+  });
+
   it("muestra vista previa en vivo del nombre y del estado por stock", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));

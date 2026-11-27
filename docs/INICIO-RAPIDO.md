@@ -42,7 +42,7 @@ Mientras editas verás una **vista previa en vivo** con la foto, el nombre, el m
 - Formatos: JPG, PNG o WebP. Máximo **5 MB**.
 - Usa luz cálida, fondo limpio y sin texto incrustado.
 - Arrastra el archivo al recuadro o haz clic para seleccionarlo.
-- El sistema la convierte a WebP, la guarda en Tigris y rellena la URL automáticamente: **no pegues enlaces a mano**.
+- El sistema la guarda en Tigris en su formato original (JPG, PNG o WebP) y rellena la URL automáticamente: **no pegues enlaces a mano**. La conversión a WebP se usa solo en la imagen de ejemplo inicial.
 - Para cambiarla: **Cambiar imagen**. Para quitarla: **Eliminar**.
 
 ## 5. Guardar y verificar

@@ -39,6 +39,25 @@ describe("/api/sign-upload", () => {
     expect(status).toHaveBeenCalledWith(401);
   });
 
+  it("rechaza tipos de archivo que no son imagen", async () => {
+    vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
+    const { res, status } = crearRespuesta();
+    await handler(
+      {
+        method: "POST",
+        headers: { authorization: "Bearer token" },
+        body: {
+          productoId: "p-1",
+          fileName: "pieza.html",
+          contentType: "text/html",
+          size: 1024,
+        },
+      },
+      res,
+    );
+    expect(status).toHaveBeenCalledWith(400);
+  });
+
   it("firma la subida para un administrador", async () => {
     vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
     vi.stubEnv("TIGRIS_ENDPOINT", "https://t3.storage.dev");

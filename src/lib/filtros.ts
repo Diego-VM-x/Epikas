@@ -1,3 +1,4 @@
+import { MATERIAL_GRUPOS, OCASIONES } from "../types";
 import type { MaterialGrupo, Ocasion, Producto } from "../types";
 
 /** Normaliza el texto libre de `material` a uno de los grupos del filtro. */
@@ -28,11 +29,19 @@ export interface FiltrosCatalogo {
 export function coincideFiltros(p: Producto, filtros: FiltrosCatalogo): boolean {
   const grupo = p.materialGrupo ?? normalizarMaterialGrupo(p.material);
   const ocasiones = p.ocasion ?? inferirOcasion(p.descripcion);
-  const porMaterial = filtros.materialGrupo === "todos" || grupo === filtros.materialGrupo;
-  const porOcasion = filtros.ocasion === "todos" || ocasiones.includes(filtros.ocasion);
+  const material = MATERIAL_GRUPOS.some((m) => m.id === filtros.materialGrupo)
+    ? filtros.materialGrupo
+    : "todos";
+  const ocasion = OCASIONES.some((o) => o.id === filtros.ocasion) ? filtros.ocasion : "todos";
+  const porMaterial = material === "todos" || grupo === material;
+  const porOcasion = ocasion === "todos" || ocasiones.includes(ocasion);
   return porMaterial && porOcasion;
 }
 
 export function estaDisponible(p: Producto): boolean {
   return p.stock > 0;
+}
+
+export function cantidadValida(cantidad: number, stock: number): number {
+  return Math.max(1, Math.min(cantidad, Math.max(1, stock)));
 }

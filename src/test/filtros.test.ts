@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { coincideFiltros, inferirOcasion, normalizarMaterialGrupo } from "../lib/filtros";
+import {
+  cantidadValida,
+  coincideFiltros,
+  inferirOcasion,
+  normalizarMaterialGrupo,
+} from "../lib/filtros";
 import type { Producto } from "../types";
 
 const producto: Producto = {
@@ -24,6 +29,20 @@ describe("filtros del catálogo", () => {
   it("devuelve null para un material desconocido sin ocultar la pieza", () => {
     expect(normalizarMaterialGrupo("material inventado")).toBeNull();
     expect(coincideFiltros(producto, { materialGrupo: "todos", ocasion: "todos" })).toBe(true);
+  });
+
+  it("un valor de filtro desconocido se trata como todos", () => {
+    expect(
+      coincideFiltros(producto, {
+        materialGrupo: "inventado" as never,
+        ocasion: "inventada" as never,
+      }),
+    ).toBe(true);
+  });
+
+  it("limita la cantidad al stock disponible", () => {
+    expect(cantidadValida(10, 2)).toBe(2);
+    expect(cantidadValida(3, 6)).toBe(3);
   });
 
   it("infiere la ocasión desde la descripción", () => {

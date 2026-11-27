@@ -15,6 +15,7 @@ import Toast, { type AvisoToast } from "./components/Toast";
 import EpikasDynamicPage from "./components/EpikasDynamicPage";
 import { useProductos } from "./hooks/useProductos";
 import { useFavoritosSupabase } from "./hooks/useFavoritosSupabase";
+import { useCartSupabase } from "./hooks/useCartSupabase";
 import { useEpikasTheme } from "./hooks/useEpikasTheme";
 import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
@@ -38,6 +39,7 @@ function AppContent() {
     refetch,
   } = useProductos();
   const { favoritos, toggle: toggleFavorito, esFavorito } = useFavoritosSupabase();
+  useCartSupabase();
   const { config: siteConfig, updateConfig: updateSiteConfig } = useEpikasTheme();
   const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
 

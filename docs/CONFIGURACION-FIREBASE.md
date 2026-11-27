@@ -69,7 +69,8 @@ Estas claves son públicas por diseño. **La service account nunca va en `VITE_*
 2. Crea un bucket llamado `epikas-catalogo` (Standard).
 3. En **Access Keys**, crea una clave y guarda el `Access Key ID` y el `Secret Access Key`.
 4. Habilita el acceso público al bucket y copia la URL pública base (`https://...t3.storage.dev`).
-5. Completa en `.env`: `TIGRIS_ENDPOINT`, `TIGRIS_BUCKET`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`, `TIGRIS_PUBLIC_BASE_URL`.
+5. Configura CORS en el bucket para permitir `PUT` desde `https://epikas.vercel.app` (y `http://localhost:3000` en desarrollo). Sin esta regla, el navegador bloqueará la subida aunque la URL firmada sea válida. El CSP de `vercel.json` ya incluye `https://t3.storage.dev`.
+6. Completa en `.env`: `TIGRIS_ENDPOINT`, `TIGRIS_BUCKET`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`, `TIGRIS_PUBLIC_BASE_URL`.
 
 Límites gratis Tigris: **5 GB** de storage, **10.000** peticiones de escritura y **100.000** de lectura al mes, egress $0. Con 9–50 fotos en WebP estás muy por debajo.
 
