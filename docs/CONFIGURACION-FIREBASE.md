@@ -95,7 +95,19 @@ Esto crea **una sola pieza**, sin migrar el catálogo antiguo.
 
 El seed crea **una sola pieza** («Rosario Luz de María») con `stock: 6`, `materialGrupo: "oro-18k"` y `ocasion: ["devocion"]`. No migra los productos antiguos.
 
-## 9. Verificación
+## 9. Gestión de imágenes desde la web
+
+El panel de administración tiene la pestaña **Imágenes**:
+
+- **Subir imagen**: selecciona un JPG/PNG/WebP de hasta 5 MB. Se guarda en Tigris mediante la función `/api/sign-upload`.
+- **Listar**: muestra todas las fotos del bucket con miniatura, tamaño y fecha.
+- **Copiar URL**: la URL pública se copia al portapapeles para pegarla en un producto o en el banner del inicio.
+- **Eliminar**: borra el objeto de Tigris mediante `/api/images` (solo administradores).
+- **Banner del inicio**: en _Secciones → Portada_, pega la URL copiada en el campo **Imagen de fondo del inicio** (`banner_url`) para cambiar el fondo del hero.
+
+Ambas funciones verifican el token de Firebase y el rol `admin` en `perfiles/{uid}`. Un usuario normal no puede subir ni borrar imágenes.
+
+## 10. Verificación
 
 - [ ] Entrar con `mjsdiegoverde@gmail.com` y ver el botón **Panel**.
 - [ ] Crear una pieza desde el panel con foto; comprobar que aparece en el catálogo.
@@ -104,7 +116,7 @@ El seed crea **una sola pieza** («Rosario Luz de María») con `stock: 6`, `mat
 - [ ] Probar los filtros de material y ocasión.
 - [ ] `npm run typecheck && npm run lint && npm test && npm run build` en verde.
 
-## 10. Límites y avisos
+## 11. Límites y avisos
 
 - Firestore Spark: **1 GiB**, **50.000 lecturas/día**, **20.000 escrituras/día**. Si se supera una cuota, el producto se apaga hasta fin de mes.
 - Firebase Auth: **50.000 usuarios activos/mes** sin coste.

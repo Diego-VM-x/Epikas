@@ -1,4 +1,5 @@
 import { auth } from "./firebase";
+import { borrarImagen } from "./galeria";
 
 /** Sube una imagen a Tigris usando una URL prefirmada por /api/sign-upload. */
 export async function subirImagen(archivo: File, productoId: string): Promise<string | null> {
@@ -40,7 +41,7 @@ export function extraerRutaStorage(url: string): string | null {
   }
 }
 
-/** Elimina una imagen de Tigris (pendiente de endpoint de borrado; no bloquea la edición). */
-export async function eliminarImagen(_ruta: string): Promise<void> {
-  return;
+/** Elimina una imagen de Tigris desde el panel. */
+export async function eliminarImagen(ruta: string): Promise<void> {
+  await borrarImagen(ruta);
 }

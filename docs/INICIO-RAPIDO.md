@@ -15,6 +15,7 @@ Guía para el dueño del atelier: cómo entrar, crear piezas, subir fotos y envi
 El panel tiene tres pestañas:
 
 - **Productos** — crear, editar y borrar piezas.
+- **Imágenes** — subir, copiar URL y borrar fotos del catálogo.
 - **Tema Visual** — colores, tipografías y radios.
 - **Secciones** — activar/desactivar y reordenar el contenido de la portada.
 

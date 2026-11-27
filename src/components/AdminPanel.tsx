@@ -13,8 +13,9 @@ import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./ic
 import ImageUpload from "./ImageUpload";
 import ThemeEditor from "./ThemeEditor";
 import SectionManager from "./SectionManager";
+import GaleriaAdmin from "./GaleriaAdmin";
 
-type TabId = "productos" | "tema" | "secciones";
+type TabId = "productos" | "tema" | "secciones" | "imagenes";
 
 interface AdminPanelProps {
   abierto: boolean;
@@ -72,6 +73,7 @@ const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: "productos", label: "Productos", icon: "✦" },
   { id: "tema", label: "Tema Visual", icon: "◆" },
   { id: "secciones", label: "Secciones", icon: "☰" },
+  { id: "imagenes", label: "Imágenes", icon: "▣" },
 ];
 
 export default function AdminPanel({
@@ -727,6 +729,8 @@ export default function AdminPanel({
               onClose={() => {}}
             />
           )}
+
+          {activeTab === "imagenes" && <GaleriaAdmin />}
         </div>
 
         {guardado && (

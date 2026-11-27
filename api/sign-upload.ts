@@ -1,57 +1,28 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { verificarAdmin, type RespuestaAPI, type SolicitudAPI } from "../lib/api/adminAuth";
 
-interface Solicitud {
-  method?: string;
-  headers: Record<string, string | string[] | undefined>;
-  body: {
-    productoId?: string;
-    fileName?: string;
-    contentType?: string;
-    size?: number;
-  };
-}
-
-interface Respuesta {
-  status(code: number): Respuesta;
-  json(body: unknown): void;
+interface Cuerpo {
+  productoId?: string;
+  fileName?: string;
+  contentType?: string;
+  size?: number;
 }
 
 const MAXIMO = 5 * 1024 * 1024;
 const TIPOS_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export default async function handler(req: Solicitud, res: Respuesta): Promise<void> {
+export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Promise<void> {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Método no permitido" });
     return;
   }
 
-  const authorization = req.headers.authorization;
-  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Sin token" });
-    return;
-  }
-
   try {
-    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if (!serviceAccount) {
-      res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
-      return;
-    }
+    const uid = await verificarAdmin(req, res);
+    if (!uid) return;
 
-    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
-    const token = authorization.slice("Bearer ".length);
-    const decoded = await getAuth(app).verifyIdToken(token);
-    const perfil = await getFirestore(app).collection("perfiles").doc(decoded.uid).get();
-    if (perfil.data()?.role !== "admin") {
-      res.status(403).json({ error: "Solo administradores" });
-      return;
-    }
-
-    const { productoId, fileName, contentType, size } = req.body ?? {};
+    const { productoId, fileName, contentType, size } = (req.body ?? {}) as Cuerpo;
     if (
       !productoId ||
       !fileName ||
