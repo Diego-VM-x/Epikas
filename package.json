@@ -66,5 +66,10 @@
     "typescript-eslint": "^8.73.0",
     "vite": "^6.3.5",
     "vitest": "^5.0.0"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "protobufjs": false,
+    "@firebase/util": false
   }
 }
