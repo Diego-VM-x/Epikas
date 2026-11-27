@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
-import { usarFirebase } from "../lib/env";
 import { guardarConfig, leerConfig } from "../lib/firestore/config";
 import type { SiteConfigMap, ThemePreset } from "../types";
 import { DEFAULT_SITE_CONFIG, THEME_PRESETS } from "../types";
@@ -56,85 +54,27 @@ function applyCSSVariables(cfg: SiteConfigMap, palette?: ThemePreset["palette"])
 export function useEpikasTheme() {
   const [config, setConfig] = useState<SiteConfigMap>(DEFAULT_SITE_CONFIG);
   const [loading, setLoading] = useState(true);
-  const usaFirebase = usarFirebase("config");
 
   useEffect(() => {
-    if (usaFirebase) {
-      void (async () => {
-        try {
-          const remoto = await leerConfig<SiteConfigMap>("site_config");
-          const cfg = { ...DEFAULT_SITE_CONFIG, ...remoto, ...(loadLocal() ?? {}) };
-          setConfig(cfg);
-          saveLocal(cfg);
-          const preset = THEME_PRESETS.find((p) => p.id === cfg.active_theme_id);
-          applyCSSVariables(cfg, preset?.palette);
-        } catch {
-          const local = loadLocal();
-          if (local) {
-            setConfig(local);
-            applyCSSVariables(local);
-          }
-        } finally {
-          setLoading(false);
-        }
-      })();
-      return;
-    }
-
-    (async () => {
+    void (async () => {
       try {
-        const { data, error } = await supabase.from("epikas_site_config").select("key, value");
-
-        if (!error && data && data.length > 0) {
-          const remote = { ...DEFAULT_SITE_CONFIG };
-          for (const row of data) {
-            const val = row.value;
-            if (typeof val === "string") {
-              try {
-                (remote as Record<string, unknown>)[row.key] = JSON.parse(val);
-              } catch {
-                (remote as Record<string, unknown>)[row.key] = val;
-              }
-            } else {
-              (remote as Record<string, unknown>)[row.key] = val;
-            }
-          }
-          const local = loadLocal();
-          const merged = local ? { ...remote, ...local } : remote;
-          setConfig(merged);
-          saveLocal(merged);
-          const remotePreset = THEME_PRESETS.find((p) => p.id === merged.active_theme_id);
-          applyCSSVariables(merged, remotePreset?.palette);
-        } else {
-          const local = loadLocal();
-          if (local) {
-            setConfig(local);
-            const localPreset = THEME_PRESETS.find((p) => p.id === local.active_theme_id);
-            applyCSSVariables(local, localPreset?.palette);
-          } else {
-            const defaultPreset = THEME_PRESETS.find(
-              (p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id,
-            );
-            applyCSSVariables(DEFAULT_SITE_CONFIG, defaultPreset?.palette);
-          }
-        }
+        const remoto = await leerConfig<SiteConfigMap>("site_config");
+        const cfg = { ...DEFAULT_SITE_CONFIG, ...remoto, ...(loadLocal() ?? {}) };
+        setConfig(cfg);
+        saveLocal(cfg);
+        const preset = THEME_PRESETS.find((p) => p.id === cfg.active_theme_id);
+        applyCSSVariables(cfg, preset?.palette);
       } catch {
         const local = loadLocal();
         if (local) {
           setConfig(local);
-          const localPreset = THEME_PRESETS.find((p) => p.id === local.active_theme_id);
-          applyCSSVariables(local, localPreset?.palette);
-        } else {
-          const defaultPreset = THEME_PRESETS.find(
-            (p) => p.id === DEFAULT_SITE_CONFIG.active_theme_id,
-          );
-          applyCSSVariables(DEFAULT_SITE_CONFIG, defaultPreset?.palette);
+          applyCSSVariables(local);
         }
       } finally {
         setLoading(false);
       }
     })();
-  }, [usaFirebase]);
+  }, []);
 
   const updateConfig = useCallback(
     async (updates: Partial<SiteConfigMap>) => {
@@ -144,41 +84,20 @@ export function useEpikasTheme() {
 
       if (updates.active_theme_id) {
         const newPreset = THEME_PRESETS.find((p) => p.id === updates.active_theme_id);
-        if (newPreset) {
-          Object.assign(next, newPreset.config);
-        }
+        if (newPreset) Object.assign(next, newPreset.config);
       }
 
       setConfig(next);
       saveLocal(next);
       applyCSSVariables(next, preset?.palette);
 
-      if (usaFirebase) {
-        try {
-          await guardarConfig("site_config", next);
-        } catch (e) {
-          console.warn("Firestore save failed:", e);
-        }
-        return;
-      }
-
       try {
-        for (const [key, value] of Object.entries(updates)) {
-          const { error } = await supabase
-            .from("epikas_site_config")
-            .upsert(
-              { key, value: JSON.stringify(value), category: "branding" },
-              { onConflict: "key" },
-            );
-          if (error) {
-            console.warn("Supabase save failed for key:", key, error.message);
-          }
-        }
+        await guardarConfig("site_config", next);
       } catch (e) {
-        console.warn("Supabase save failed (CORS or network):", e);
+        console.warn("Firestore save failed:", e);
       }
     },
-    [config, usaFirebase],
+    [config],
   );
 
   return { config, loading, updateConfig, defaults: DEFAULT_SITE_CONFIG };

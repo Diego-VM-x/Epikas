@@ -19,7 +19,14 @@ export default defineConfig({
       output: {
         inlineDynamicImports: false,
         manualChunks: {
-          vendor: ["react", "react-dom", "lucide-react", "@supabase/supabase-js"],
+          vendor: [
+            "react",
+            "react-dom",
+            "lucide-react",
+            "firebase/app",
+            "firebase/auth",
+            "firebase/firestore",
+          ],
           chart: ["recharts", "d3-shape", "d3-scale", "d3-timer"],
           motion: ["framer-motion", "motion", "@dnd-kit/core", "@dnd-kit/sortable"],
           admin: ["src/components/AdminPanel.tsx"],

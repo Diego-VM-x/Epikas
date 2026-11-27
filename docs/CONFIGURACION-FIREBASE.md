@@ -80,30 +80,17 @@ Límites gratis Tigris: **5 GB** de storage, **10.000** peticiones de escritura 
 3. En Vercel, crea la variable `FIREBASE_SERVICE_ACCOUNT_JSON` con el JSON **en una sola línea**.
 4. También crea en Vercel todas las variables `VITE_*` de los pasos 4 y 5.
 
-## 7. Activar Firebase por dominios
+## 7. Producto de ejemplo
 
-Al principio conviene migrar de a dominios. En `.env` (y en Vercel):
-
-```
-VITE_BACKEND=firebase
-VITE_USE_FIREBASE_AUTH=true
-VITE_USE_FIREBASE_PRODUCTOS=false
-VITE_USE_FIREBASE_FAVORITOS=false
-VITE_USE_FIREBASE_CARRITO=false
-VITE_USE_FIREBASE_CONFIG=false
-VITE_USE_FIREBASE_SECCIONES=false
-```
-
-Cambia un flag a `true` solo después de verificar el dominio anterior. Si algo falla, vuelve a `false` y sigue funcionando con Supabase.
-
-## 8. Crear el producto de ejemplo
-
-Cuando los flags estén en `firebase`:
+La web ya no usa Supabase: todos los dominios (auth, productos, favoritos, carrito, configuración y secciones) usan Firebase. Para crear la pieza de demostración:
 
 ```bash
-node scripts/subir-imagen-ejemplo.mjs
-node scripts/seed-firestore.mjs
+node --env-file=.env scripts/subir-imagen-ejemplo.mjs
+# copia la URL que imprime en IMAGEN_EJEMPLO_URL de .env
+node --env-file=.env scripts/seed-firestore.mjs
 ```
+
+Esto crea **una sola pieza**, sin migrar el catálogo antiguo.
 
 El seed crea **una sola pieza** («Rosario Luz de María») con `stock: 6`, `materialGrupo: "oro-18k"` y `ocasion: ["devocion"]`. No migra los productos antiguos.
 

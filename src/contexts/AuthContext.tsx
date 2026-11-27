@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { User } from "@supabase/supabase-js";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
@@ -10,8 +9,6 @@ import {
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../lib/firebase";
-import { usarFirebase } from "../lib/env";
-import { supabase } from "../lib/supabase";
 import type { UsuarioApp } from "../types";
 
 interface Perfil {
@@ -23,7 +20,7 @@ interface Perfil {
 }
 
 interface AuthContextType {
-  user: UsuarioApp | User | null;
+  user: UsuarioApp | null;
   perfil: Perfil | null;
   loading: boolean;
   signUp: (email: string, password: string, nombre: string) => Promise<{ error: Error | null }>;
@@ -43,7 +40,7 @@ function aUsuarioApp(u: {
   return { id: u.uid, uid: u.uid, email: u.email, nombre: u.displayName ?? null };
 }
 
-async function fetchPerfilFirebase(uid: string): Promise<Perfil | null> {
+async function fetchPerfil(uid: string): Promise<Perfil | null> {
   const snap = await getDoc(doc(db, "perfiles", uid));
   if (!snap.exists()) return null;
   const data = snap.data();
@@ -57,103 +54,56 @@ async function fetchPerfilFirebase(uid: string): Promise<Perfil | null> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<UsuarioApp | User | null>(null);
+  const [user, setUser] = useState<UsuarioApp | null>(null);
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [loading, setLoading] = useState(true);
-  const usaFirebase = usarFirebase("auth");
 
   const isAdmin = perfil?.role === "admin";
 
-  useEffect(() => {
-    if (usaFirebase) {
-      return onAuthStateChanged(auth, async (fbUser) => {
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, async (fbUser) => {
         if (fbUser) {
           setUser(aUsuarioApp(fbUser));
-          setPerfil(await fetchPerfilFirebase(fbUser.uid));
+          setPerfil(await fetchPerfil(fbUser.uid));
         } else {
           setUser(null);
           setPerfil(null);
         }
         setLoading(false);
-      });
+      }),
+    [],
+  );
+
+  async function signUp(email: string, password: string, _nombre: string) {
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      return { error: null };
+    } catch (e) {
+      return { error: e as Error };
     }
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        void supabase
-          .from("perfiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .single()
-          .then(({ data }) => setPerfil(data as Perfil | null));
-      }
-      setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setPerfil(null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [usaFirebase]);
-
-  async function signUp(email: string, password: string, nombre: string) {
-    if (usaFirebase) {
-      try {
-        await createUserWithEmailAndPassword(auth, email, password);
-        return { error: null };
-      } catch (e) {
-        return { error: e as Error };
-      }
-    }
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { nombre } },
-    });
-    return { error };
   }
 
   async function signIn(email: string, password: string) {
-    if (usaFirebase) {
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        return { error: null };
-      } catch (e) {
-        return { error: e as Error };
-      }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      return { error: null };
+    } catch (e) {
+      return { error: e as Error };
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
   }
 
   async function signInWithGoogle() {
-    if (usaFirebase) {
-      try {
-        await signInWithPopup(auth, new GoogleAuthProvider());
-        return { error: null };
-      } catch (e) {
-        return { error: e as Error };
-      }
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      return { error: null };
+    } catch (e) {
+      return { error: e as Error };
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
-    return { error };
   }
 
   async function signOut() {
-    if (usaFirebase) {
-      await firebaseSignOut(auth);
-    } else {
-      await supabase.auth.signOut();
-    }
+    await firebaseSignOut(auth);
     setUser(null);
     setPerfil(null);
   }

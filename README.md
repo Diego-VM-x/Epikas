@@ -2,6 +2,9 @@
 
 Catálogo web de bisutería católica artesanal (rosarios, medallas, collares, anillos y pulseras) con panel de administración, autenticación de usuarios, favoritos por usuario y pedido por WhatsApp.
 
+> **Backend actual (2026):** Firebase Auth + Cloud Firestore (plan Spark, gratis y sin tarjeta) e imágenes en Tigris (5 GB gratis, sin tarjeta). Supabase ya no se usa.
+> Guías: `docs/CONFIGURACION-FIREBASE.md` (crear base de datos y bucket) y `docs/INICIO-RAPIDO.md` (uso del panel). ADN de marca: `docs/ADN-de-marca.md`.
+
 > **Repositorio:** [github.com/Diego-VM-x/Epikas](https://github.com/Diego-VM-x/Epikas)
 
 ## ✨ Características
@@ -21,7 +24,8 @@ Catálogo web de bisutería católica artesanal (rosarios, medallas, collares, a
 - **React 18** + **TypeScript**
 - **Vite 6** (build y dev server)
 - **Tailwind CSS 4** (estilos)
-- **Supabase** (base de datos, autenticación y Row Level Security)
+- **Firebase Auth + Firestore** (autenticación, base de datos y reglas de seguridad)
+- **Tigris** (object storage para las imágenes del catálogo)
 - **React Router** (rutas públicas)
 - **Vitest** + **ESLint** + **Prettier** + **Husky**
 
@@ -29,7 +33,7 @@ Catálogo web de bisutería católica artesanal (rosarios, medallas, collares, a
 
 - **Node.js 20 o superior** (ver `.nvmrc`)
 - **npm 9 o superior**
-- **Cuenta de Supabase** (gratuita en [supabase.com](https://supabase.com))
+- **Cuenta de Firebase** (plan Spark gratis) y **cuenta de Tigris** (plan gratuito) — ver `docs/CONFIGURACION-FIREBASE.md`
 
 ## 🚀 Instalación
 
@@ -43,20 +47,15 @@ npm ci
 
 # 3. Configurar variables de entorno
 cp .env.example .env
-# Edita .env con VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY y VITE_SITE_URL
+# Completa VITE_FIREBASE_* y TIGRIS_* según docs/CONFIGURACION-FIREBASE.md
 
-# 4. Base de datos
-#    Ejecuta supabase/schema.sql en el SQL Editor de Supabase.
-#    Si solo necesitas las tablas de configuración, ejecuta también
-#    supabase/schema_site_config.sql (ambos son idempotentes).
-
-# 5. Iniciar servidor de desarrollo
+# 4. Iniciar servidor de desarrollo
 npm run dev
 ```
 
 La aplicación estará disponible en `http://localhost:3000`.
 
-> ⚠️ La **anon key** es pública por diseño, pero la **service_role key** nunca debe aparecer en el frontend ni en `.env`. Si algún `client_secret` de Google llegó a subirse a un repositorio, **rótalo en Google Cloud Console** antes de seguir.
+> ⚠️ Las claves del frontend (`VITE_FIREBASE_*`) son públicas por diseño. La **service account** de Firebase (`FIREBASE_SERVICE_ACCOUNT_JSON`) y las claves de Tigris solo deben existir en Vercel, nunca en el frontend.
 
 ## 📜 Scripts disponibles
 
@@ -75,17 +74,12 @@ El hook de pre-commit ejecuta `lint-staged` (ESLint + Prettier en los archivos m
 
 ## 🔐 Acceso de administrador
 
-El rol **ya no se define por emails hardcodeados en el frontend**. En la tabla `perfiles` de Supabase hay una columna `role` (`user` | `admin`) que es inmutable desde el cliente:
+El rol se guarda en el documento `perfiles/{uid}` de Firestore (`role: "user" | "admin"`) y las reglas de `firestore.rules` impiden que un cliente lo modifique. Los administradores son:
 
-```sql
--- Ver admins
-SELECT email, role FROM public.perfiles WHERE role = 'admin';
+- `mjsdiegoverde@gmail.com`
+- `scmontesnorelys@gmail.com`
 
--- Promover a un usuario (ejecutar en el SQL Editor de Supabase)
-UPDATE public.perfiles SET role = 'admin' WHERE email = 'usuario@ejemplo.com';
-```
-
-`supabase/schema.sql` crea la columna, migra los correos anteriores a `admin`, define `public.is_admin()` y añade un trigger que impide cambiar `email`/`role` desde la app. Todas las políticas RLS usan ese helper.
+Para dar de alta a un admin: crea el usuario en Firebase Authentication y añade su UID como documento en `perfiles` con `role: "admin"`. Ver `docs/CONFIGURACION-FIREBASE.md`, paso 3.
 
 ## 🌐 Rutas públicas
 
@@ -108,7 +102,8 @@ El dominio canónico por defecto es `https://epikas.vercel.app`. cámbialo con `
 ├── .prettierrc.json           # Configuración Prettier
 ├── .env.example               # Plantilla de variables de entorno
 ├── scripts/generate-assets.mjs# Generación de OG image y logo
-├── supabase/
+├── firestore.rules             # Reglas de seguridad de Firestore
+├── scripts/                    # Subida de imagen de ejemplo y seed
 │   ├── schema.sql             # Esquema + RLS + roles
 │   └── schema_site_config.sql # Tablas de configuración del sitio
 ├── public/
@@ -120,7 +115,8 @@ El dominio canónico por defecto es `https://epikas.vercel.app`. cámbialo con `
 └── src/
     ├── lib/
     │   ├── config.ts          # SITE_URL, SITE_NAME, WhatsApp
-    │   ├── supabase.ts        # Cliente Supabase (env vars)
+    │   ├── firebase.ts        # Cliente Firebase (env vars)
+    │   ├── firestore/         # Repositorios de productos, favoritos, carrito y config
     │   └── utils.ts           # Ordenamiento y generación de slug
     ├── components/
     │   ├── PageMeta.tsx       # title/description/canonical por ruta
@@ -134,7 +130,7 @@ El dominio canónico por defecto es `https://epikas.vercel.app`. cámbialo con `
 ### Vercel
 
 1. Conectar el repositorio en [vercel.com](https://vercel.com)
-2. Agregar las variables de entorno `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_SITE_URL`
+2. Agregar las variables `VITE_FIREBASE_*`, `TIGRIS_*`, `FIREBASE_SERVICE_ACCOUNT_JSON` e `IMAGEN_EJEMPLO_URL` (ver `.env.example`)
 3. Agregar los secrets de GitHub `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` y las mismas `VITE_*`
 4. Deploy automático en push a `master` (producción) y `test` (preview) mediante la Vercel CLI oficial
 

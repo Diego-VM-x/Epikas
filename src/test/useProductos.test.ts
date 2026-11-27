@@ -1,91 +1,48 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-
-vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
-
-vi.mock("../lib/supabase", () => {
-  const mockSupabase = {
-    channel: vi.fn().mockReturnThis(),
-    on: vi.fn().mockReturnThis(),
-    subscribe: vi.fn().mockReturnThis(),
-    removeChannel: vi.fn(),
-    from: vi.fn().mockReturnThis(),
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockReturnThis(),
-    update: vi.fn().mockReturnThis(),
-  };
-  return { supabase: mockSupabase };
-});
-
-import { supabase } from "../lib/supabase";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
+import { guardarProducto, suscribirProductos } from "../lib/firestore/productos";
+import { useProductos } from "../hooks/useProductos";
 import type { Producto } from "../types";
 
-const mockSupabase = vi.mocked(supabase);
+vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
+vi.mock("../lib/firestore/productos", () => ({
+  suscribirProductos: vi.fn(),
+  guardarProducto: vi.fn(async () => undefined),
+  eliminarProducto: vi.fn(async () => undefined),
+}));
 
-function createMockProducto(overrides: Partial<Producto> = {}): Producto {
-  return {
-    id: "test-id",
-    nombre: "Test Product",
-    categoria: "rosarios",
-    precio: 500,
-    material: "Plata",
-    descripcion: "Test description",
-    imagen: "test.jpg",
-    stock: 4,
-    nuevo: false,
-    favorito: false,
-    ...overrides,
-  };
-}
+const producto: Producto = {
+  id: "p-1",
+  nombre: "Rosario Luz",
+  categoria: "rosarios",
+  precio: 549,
+  material: "Oro laminado",
+  descripcion: "Rosario artesanal",
+  imagen: "/img.webp",
+  stock: 4,
+};
 
-describe("useProductos - Supabase operations", () => {
+describe("useProductos con Firestore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  describe("agregarProducto", () => {
-    it("should call supabase insert with correct data", async () => {
-      const mockData = createMockProducto();
-      const selectChain = {
-        select: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValue({ data: mockData, error: null }),
-      };
-      mockSupabase.from.mockReturnValue({
-        insert: vi.fn().mockReturnValue(selectChain),
-      } as any);
-
-      const producto = createMockProducto({ id: undefined as any });
-      const result = await import("../hooks/useProductos");
-
-      expect(mockSupabase.from).toBeDefined();
+    vi.mocked(suscribirProductos).mockImplementation((cb) => {
+      cb([producto]);
+      return vi.fn();
     });
   });
 
-  describe("eliminarProducto", () => {
-    it("should call supabase update to soft-delete", async () => {
-      const updateChain = {
-        update: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockResolvedValue({ error: null }),
-      };
-      mockSupabase.from.mockReturnValue(updateChain as any);
-
-      // Note: This is a unit test of the Supabase mock behavior
-      expect(mockSupabase.from).toBeDefined();
-    });
-  });
-});
-
-describe("Supabase client mock", () => {
-  it("should have channel method", () => {
-    expect(mockSupabase.channel).toBeDefined();
+  it("carga los productos de la suscripción", async () => {
+    const { result } = renderHook(() => useProductos());
+    await waitFor(() => expect(result.current.productos).toEqual([producto]));
   });
 
-  it("should have from method", () => {
-    expect(mockSupabase.from).toBeDefined();
-  });
-
-  it("should have removeChannel method", () => {
-    expect(mockSupabase.removeChannel).toBeDefined();
+  it("guarda un producto nuevo en Firestore", async () => {
+    const { result } = renderHook(() => useProductos());
+    const { id: _id, ...sinId } = producto;
+    await result.current.agregarProducto(sinId);
+    expect(guardarProducto).toHaveBeenCalledTimes(1);
+    expect(guardarProducto).toHaveBeenCalledWith(
+      expect.objectContaining({ nombre: producto.nombre }),
+    );
   });
 });

@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AdminPanel from "../components/AdminPanel";
 import { DEFAULT_SITE_CONFIG, type Producto } from "../types";
