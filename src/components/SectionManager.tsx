@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import type { PageSection, SectionComponentName } from "../types";
 import { SECTION_LABELS } from "../types";
-import { IconoCerrar, IconoEditar, IconoMas } from "./icons";
+import { IconoCerrar, IconoEditar, IconoMas, IconoSubir } from "./icons";
+import { subirImagenAGaleria } from "../lib/galeria";
 
 interface SectionManagerProps {
   sections: PageSection[];
@@ -19,6 +20,15 @@ const ALL_COMPONENTS: SectionComponentName[] = [
   "Sacramentos",
   "Nosotros",
 ];
+
+const ICONOS_SECCION: Record<string, string> = {
+  Portada: "✦",
+  Cinta: "✧",
+  Colecciones: "◈",
+  Catalogo: "▦",
+  Sacramentos: "✍",
+  Nosotros: "♡",
+};
 
 const CONFIG_FIELDS: Record<
   SectionComponentName,
@@ -197,6 +207,8 @@ export default function SectionManager({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<Record<string, unknown>>({});
   const [showAddMenu, setShowAddMenu] = useState(false);
+  const [subiendoBanner, setSubiendoBanner] = useState(false);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   useEffect(() => {
     setList([...sections].sort((a, b) => a.order_index - b.order_index));
@@ -253,6 +265,28 @@ export default function SectionManager({
     setEditingId(id);
     const defaults = SECTION_DEFAULTS[componentName] ?? {};
     setEditForm({ ...defaults, ...config });
+  }
+
+  async function subirBanner(archivo: File) {
+    if (!archivo.type.startsWith("image/")) {
+      setErrorBanner("Solo se aceptan imágenes");
+      return;
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+      setErrorBanner("La imagen debe ser menor a 5 MB");
+      return;
+    }
+    setErrorBanner(null);
+    setSubiendoBanner(true);
+    try {
+      const url = await subirImagenAGaleria(archivo);
+      if (!url) throw new Error("No se pudo subir la imagen");
+      setEditForm((prev) => ({ ...prev, banner_url: url }));
+    } catch (e) {
+      setErrorBanner(e instanceof Error ? e.message : "No se pudo subir");
+    } finally {
+      setSubiendoBanner(false);
+    }
   }
 
   function handleSaveConfig() {
@@ -342,11 +376,27 @@ export default function SectionManager({
               </div>
 
               {/* Section info */}
-              <div className="flex-1">
-                <p className="font-medium text-marfil-50">
-                  {SECTION_LABELS[section.component_name] ?? section.component_name}
-                </p>
-                <p className="text-xs text-marfil-100/40">{section.component_name}</p>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-oro-400/15 text-base text-oro-300">
+                  {ICONOS_SECCION[section.component_name] ?? "•"}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-marfil-50">
+                    {SECTION_LABELS[section.component_name] ?? section.component_name}
+                  </p>
+                  <div className="mt-0.5 flex items-center gap-2">
+                    <p className="truncate text-xs text-marfil-100/40">{section.component_name}</p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                        section.is_active
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-stone-600/30 text-marfil-100/50"
+                      }`}
+                    >
+                      {section.is_active ? "Visible" : "Oculta"}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Visibility toggle */}
@@ -401,7 +451,42 @@ export default function SectionManager({
                     <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-marfil-100/50">
                       {field.label}
                     </label>
-                    {field.type === "textarea" ? (
+                    {field.key === "banner_url" ? (
+                      <div>
+                        {String(editForm[field.key] ?? "") && (
+                          <img
+                            src={String(editForm[field.key])}
+                            alt="Vista previa del banner"
+                            className="mt-2 h-28 w-full rounded-lg object-cover"
+                          />
+                        )}
+                        <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-oro-400/50 bg-vino-950/60 px-4 py-3 text-xs font-semibold text-oro-300 transition hover:bg-oro-400/10">
+                          <IconoSubir className="h-4 w-4" />
+                          {subiendoBanner ? "Subiendo…" : "Subir imagen desde el equipo"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            disabled={subiendoBanner}
+                            onChange={(e) => {
+                              const archivo = e.target.files?.[0];
+                              if (archivo) void subirBanner(archivo);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {errorBanner && <p className="mt-2 text-xs text-red-400">{errorBanner}</p>}
+                        <input
+                          type="text"
+                          value={String(editForm[field.key] ?? "")}
+                          onChange={(e) =>
+                            setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                          }
+                          placeholder={field.placeholder}
+                          className="mt-2 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
+                        />
+                      </div>
+                    ) : field.type === "textarea" ? (
                       <textarea
                         value={String(editForm[field.key] ?? "")}
                         onChange={(e) =>

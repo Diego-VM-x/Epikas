@@ -40,9 +40,9 @@ npx vercel env add VITE_FIREBASE_API_KEY production < .env
 
 Repetir para cada nombre. Para development/preview cambia `production` por `development`/`preview`.
 
-## Permisos de la clave de Tigris (pendiente)
+## Permisos de la clave de Tigris
 
-La clave `tid_...` actualmente responde **AccessDenied** para `ListObjects`, `PutObject` y `DeleteObject` en `epikas-catalogo`. En Tigris → Access Keys, edita la política para permitir:
+Los permisos de la clave y la política CORS del bucket ya fueron aplicados con el service account de Firebase. Si vuelves a crear la clave, repite esta política y el CORS:
 
 ```json
 {

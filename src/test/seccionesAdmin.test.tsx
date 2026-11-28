@@ -1,0 +1,47 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
+vi.mock("../lib/galeria", () => ({
+  subirImagenAGaleria: vi.fn(async () => "https://tigris.example/banner.webp"),
+}));
+
+import SectionManager from "../components/SectionManager";
+import type { PageSection } from "../types";
+
+const secciones: PageSection[] = [
+  {
+    id: "p",
+    component_name: "Portada",
+    is_active: true,
+    order_index: 0,
+    config_data: {},
+  },
+  {
+    id: "c",
+    component_name: "Colecciones",
+    is_active: true,
+    order_index: 1,
+    config_data: {},
+  },
+];
+
+afterEach(cleanup);
+
+describe("administrador de secciones", () => {
+  it("permite subir el banner desde la configuración de Portada", () => {
+    render(
+      <SectionManager
+        sections={secciones}
+        onToggle={vi.fn()}
+        onReorder={vi.fn()}
+        onUpdateConfig={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByTitle("Configurar")[0]);
+
+    expect(screen.getByText(/subir imagen desde el equipo/i)).not.toBeNull();
+    expect(screen.getAllByText(/visible/i).length).toBeGreaterThan(0);
+  });
+});

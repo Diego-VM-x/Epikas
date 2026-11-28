@@ -24,8 +24,10 @@ export function usePageSections() {
 
   useEffect(() => {
     return suscribirSecciones((remotas) => {
-      const validas = remotas.filter((s) => esSeccionValida(s.component_name));
-      const resultado = validas.length ? validas : (loadLocal() ?? DEFAULT_SECTIONS);
+      const limpiar = (lista: PageSection[]) =>
+        lista.filter((s) => esSeccionValida(s.component_name));
+      const validas = limpiar(remotas);
+      const resultado = validas.length ? validas : limpiar(loadLocal() ?? DEFAULT_SECTIONS);
       setSections(resultado);
       saveLocal(resultado);
       setLoading(false);
