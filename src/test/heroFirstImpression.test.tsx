@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 const config = {
   titulo_linea1: "TU FE,",
@@ -46,23 +46,15 @@ const producto: Producto = {
   stock: 6,
 };
 
-/** Las seis frases de la franja de beneficios que deben desaparecer del hero. */
-const BENEFICIOS_ELIMINADOS = [
-  "Bendecida en el taller",
-  "Cada pieza, consagrada en oración",
-  "Plata .925 y oro 18k",
-  "Materiales nobles, sin excepciones",
-  "Envío a todo Venezuela",
-  "Rastreable, hasta tu puerta",
+/** Catálogo de prueba: la portada debe recibirlo pero no renderizar ninguna pieza. */
+const productos: Producto[] = [
+  producto,
+  { ...producto, id: "p-2", nombre: "Medalla Elegida" },
+  { ...producto, id: "p-3", nombre: "Anillo de Promesa" },
 ];
 
-function muchasPiezas(total: number): Producto[] {
-  return Array.from({ length: total }, (_, i) => ({
-    ...producto,
-    id: `p-${i + 1}`,
-    nombre: `Pieza ${i + 1}`,
-  }));
-}
+/** Detecta emojis pictográficos (sin tocar acentos ni signos tipográficos). */
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]|\uFE0F/u;
 
 afterEach(() => {
   cleanup();
@@ -70,205 +62,185 @@ afterEach(() => {
   config.producto_destacado_id = null;
 });
 
-describe("primera impresión del inicio (wireframe centrado)", () => {
-  it("usa solo el banner configurable como fondo y centra titular y descripción", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+describe("primera impresión del inicio (hero centrado sin marca ni destacados)", () => {
+  it("usa solo el banner configurable como fondo, con cover", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
 
     const hero = screen.getByTestId("hero-copia").closest("section");
     expect(hero?.getAttribute("style")).toContain("hero-banner.png");
     expect(hero?.getAttribute("style")).toContain("background-size: cover");
+    expect(hero?.getAttribute("style")).toContain("background-position: center");
+  });
+
+  it("muestra el titular centrado y conserva el texto configurable", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
 
     const titular = screen.getByRole("heading", { level: 1 });
     expect(titular.textContent).toContain("TU FE,");
     expect(titular.textContent).toContain("HECHA");
     expect(titular.textContent).toContain("joya");
     expect(titular.className).toContain("text-center");
-
-    const descripcion = screen.getByTestId("hero-descripcion");
-    expect(descripcion.className).toContain("text-center");
-    expect(screen.getByText("Piezas hechas a mano.").className).toContain("text-center");
-    expect(descripcion.parentElement?.className).toContain("items-center");
+    expect(titular.className).toContain("mx-auto");
   });
 
-  it("elimina por completo la vitrina de arco de catedral", () => {
-    config.producto_destacado_id = "p-1";
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+  it("apila todo en una sola columna centrada sin rejilla de dos columnas", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
 
-    expect(screen.queryByTestId("hero-vitrina")).toBeNull();
-    expect(screen.queryByText(/Pieza Maestra del Mes/i)).toBeNull();
-    expect(screen.queryByText(/Cambiar pieza/i)).toBeNull();
-    expect(screen.queryByText(/Garantía de por vida/i)).toBeNull();
-    expect(screen.queryByText(/Pedir por WhatsApp/i)).toBeNull();
-    // El id antiguo ya no controla ninguna pieza: solo queda el banner de fondo.
-    expect(screen.getByTestId("hero-copia").closest("section")?.style.backgroundImage).toContain(
-      "hero-banner.png",
-    );
-  });
+    const copia = screen.getByTestId("hero-copia");
+    expect(copia.className).toContain("flex-col");
+    expect(copia.className).toContain("items-center");
+    expect(copia.className).toContain("justify-center");
+    expect(copia.className).toContain("text-center");
+    expect(copia.className).toContain("mx-auto");
+    expect(copia.className).not.toContain("grid-cols-2");
 
-  it("integra el logotipo y el wordmark de la marca en la zona superior", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+    const titular = screen.getByRole("heading", { level: 1 });
+    expect(copia.contains(titular)).toBe(true);
 
-    const marca = screen.getByTestId("hero-marca");
-    const logo = screen.getByTestId("hero-logo") as HTMLImageElement;
-    expect(logo.getAttribute("src")).toContain("logo-nuevo");
-    expect(logo.getAttribute("alt")).toBe("Epikas");
-    expect(marca.contains(logo)).toBe(true);
-    expect(screen.getByText("EPIKAS")).not.toBeNull();
-    expect(screen.getByText(/tu fe, hecha joya/i)).not.toBeNull();
-    expect(marca.className).toContain("text-center");
-  });
-
-  it("no muestra ninguna de las seis frases de los antiguos beneficios", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
-
-    const texto = document.body.textContent ?? "";
-    for (const frase of BENEFICIOS_ELIMINADOS) {
-      expect(texto).not.toContain(frase);
-    }
-    expect(screen.queryByTestId("hero-beneficios")).toBeNull();
-  });
-
-  it("muestra piezas reales con precio y acceso directo", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
-
-    const destacados = screen.getByTestId("hero-destacado");
-    expect(destacados).not.toBeNull();
-    expect(screen.getByTestId("piezas-que-enamoran").textContent).toContain(
-      "Piezas que enamoran hoy",
-    );
-    expect(screen.getAllByText(/Rosario Luz de María/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/ver pieza/i).length).toBeGreaterThan(0);
-    expect(destacados.querySelectorAll("a svg").length).toBeGreaterThan(0);
-  });
-
-  it("usa solo las piezas elegidas por el administrador", () => {
-    config.destacados_ids = ["p-2"];
-    const otra: Producto = { ...producto, id: "p-2", nombre: "Medalla Elegida" };
-    render(<Portada onExplorar={vi.fn()} productos={[producto, otra]} esAdmin={false} />);
-
-    const destacados = screen.getByTestId("hero-destacado");
-    const tarjetas = destacados.querySelectorAll("a");
-    expect(tarjetas).toHaveLength(1);
-    expect(destacados.textContent).toContain("Medalla Elegida");
-    expect(destacados.textContent).not.toContain("Rosario Luz de María");
-  });
-
-  it("muestra como máximo cinco piezas destacadas y conserva los dos CTA", () => {
-    const piezas = muchasPiezas(8);
-    render(<Portada onExplorar={vi.fn()} productos={piezas} esAdmin={false} />);
-
-    const destacados = screen.getByTestId("hero-destacado");
-    expect(destacados.querySelectorAll("a")).toHaveLength(5);
-    expect(destacados.querySelectorAll("a")[0].textContent).toContain("Pieza 1");
-    expect(destacados.querySelectorAll("a")[4].textContent).toContain("Pieza 5");
-    expect(destacados.textContent).not.toContain("Pieza 6");
-    expect(screen.getByRole("button", { name: /explorar catálogo/i })).not.toBeNull();
-    expect(screen.getByRole("link", { name: /encargo personalizado/i })).not.toBeNull();
-
-    // Aunque el panel guarde más de cinco ids, el límite se respeta.
-    cleanup();
-    config.destacados_ids = piezas.map((p) => p.id);
-    render(<Portada onExplorar={vi.fn()} productos={piezas} esAdmin={false} />);
-    expect(screen.getByTestId("hero-destacado").querySelectorAll("a")).toHaveLength(5);
-  });
-
-  it("muestra los dos CTA centrados con iconos SVG y sin emoji", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
-
-    const explorar = screen.getByRole("button", { name: /explorar catálogo/i });
-    const whatsapp = screen.getByRole("link", { name: /encargo personalizado/i });
-    expect(explorar).not.toBeNull();
-    expect(whatsapp).not.toBeNull();
-    expect(whatsapp.getAttribute("href")).toContain("wa.me");
+    const insignias = screen.getByText(config.badge1).closest(".flex-wrap");
+    expect(insignias?.className).toContain("justify-center");
+    expect(insignias?.className).toContain("items-center");
 
     const cta = screen.getByTestId("hero-cta");
     expect(cta.className).toContain("justify-center");
-    expect(cta.contains(explorar)).toBe(true);
-    expect(cta.contains(whatsapp)).toBe(true);
+    expect(cta.className).toContain("items-center");
+    expect(cta.className).toContain("text-center");
+  });
+
+  it("elimina por completo el logo, el wordmark y la línea de marca", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const section = screen.getByTestId("hero-copia").closest("section") as HTMLElement;
+    expect(screen.queryByTestId("hero-marca")).toBeNull();
+    expect(screen.queryByTestId("hero-logo")).toBeNull();
+    expect(section.innerHTML).not.toContain("logo-nuevo");
+    expect(screen.queryByText("EPIKAS")).toBeNull();
+    expect(screen.queryByText(/tu fe, hecha joya/i)).toBeNull();
+    expect(section.querySelector("img")).toBeNull();
+  });
+
+  it("restaura el texto descriptivo centrado con sus campos", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const descripcion = screen.getByTestId("hero-descripcion");
+    expect(descripcion.className).toContain("text-center");
+    expect(descripcion.className).toContain("items-center");
+    expect(descripcion.className).toContain("mx-auto");
+    expect(descripcion.className).toContain("max-w-3xl");
+    expect(descripcion.className).toContain("flex-col");
+
+    expect(screen.getByText("Piezas hechas a mano.").className).toContain("text-center");
+    expect(screen.getByText("Piezas hechas a mano.").className).toContain("text-marfil-100");
+    expect(screen.getByText(/Yo soy la luz del mundo/i).className).toContain("text-center");
+    expect(screen.getByText("— San Juan 8, 12").className).toContain("text-oro-400");
+    expect(screen.getByText("Taller activo")).not.toBeNull();
+    expect(screen.getByText(/Artesanía Mexicana de Fe/i)).not.toBeNull();
+    expect(descripcion.querySelector(".animate-pulse.bg-emerald-400")).not.toBeNull();
+    expect(screen.queryByTestId("hero-beneficios")).toBeNull();
+  });
+
+  it("no renderiza piezas destacadas aunque reciba productos", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    expect(productos.length).toBeGreaterThan(0);
+    expect(screen.queryByTestId("hero-destacado")).toBeNull();
+    expect(screen.queryByTestId("piezas-que-enamoran")).toBeNull();
+    expect(screen.queryByText(/Piezas que enamoran hoy/i)).toBeNull();
+    expect(screen.queryByText(producto.nombre)).toBeNull();
+    expect(screen.queryByText(/Ver pieza/i)).toBeNull();
+
+    const section = screen.getByTestId("hero-copia").closest("section") as HTMLElement;
+    // El único enlace del hero es el CTA de WhatsApp, nunca una ficha de producto.
+    const enlaces = Array.from(section.querySelectorAll("a"));
+    expect(enlaces).toHaveLength(1);
+    expect(enlaces[0].getAttribute("href")).toContain("wa.me");
+  });
+
+  it("anima los bloques con Reveal escalonado (insignias, titular, texto y CTA)", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const revelarInsignias = screen.getByText(config.badge1).closest(".revelar");
+    const revelarTitular = screen.getByRole("heading", { level: 1 }).closest(".revelar");
+    const revelarTexto = screen.getByTestId("hero-descripcion").closest(".revelar");
+    const revelarCta = screen.getByTestId("hero-cta").closest(".revelar");
+
+    for (const bloque of [revelarInsignias, revelarTitular, revelarTexto, revelarCta]) {
+      expect(bloque).not.toBeNull();
+      expect(bloque?.className).toContain("revelar");
+    }
+
+    // Cada bloque visible tiene su propio wrapper (no comparten el mismo).
+    expect(revelarInsignias).not.toBe(revelarTitular);
+    expect(revelarTitular).not.toBe(revelarTexto);
+    expect(revelarTexto).not.toBe(revelarCta);
+  });
+
+  it("muestra los dos CTA centrados con iconos SVG y sin emoji", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const explorar = screen.getByRole("button", { name: /explorar catálogo/i });
+    const whatsapp = screen.getByRole("link", { name: /encargo personalizado/i });
+
     expect(explorar.querySelector("svg")).not.toBeNull();
     expect(whatsapp.querySelector("svg")).not.toBeNull();
     expect(whatsapp.querySelector("svg")?.getAttribute("class")).toContain("emerald-400");
-    expect(document.body.textContent).not.toMatch(/✨|💬|🔗|🇲🇽|🛡️/);
-  });
+    expect(whatsapp.getAttribute("href")).toContain("wa.me");
 
-  it("deja el bloque de piezas destacadas a ancho completo, fuera del contenedor centrado", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
-
-    const destacados = screen.getByTestId("hero-destacado");
-    const contenedor = screen.getByTestId("hero-descripcion").closest(".flex-1");
-
-    expect(destacados.className).toContain("w-full");
-    expect(destacados.className).not.toContain("max-w");
-    expect(destacados.parentElement).toBe(contenedor?.parentElement);
-    expect(contenedor?.contains(destacados)).toBe(false);
-    expect(contenedor?.className).toContain("px-4");
-    expect(destacados.parentElement?.className).not.toContain("px-4");
-    expect(destacados.contains(screen.getByTestId("piezas-que-enamoran"))).toBe(true);
-    expect(destacados.querySelector("div.grid")?.className).toContain("grid-cols-1");
-    expect(destacados.querySelector("div.grid")?.className).toContain("xl:grid-cols-5");
-  });
-
-  it("coloca la foto a la izquierda y el resumen a la derecha en cada tarjeta", () => {
-    const conGalería: Producto = {
-      ...producto,
-      id: "p-galeria",
-      nombre: "Medalla con galería",
-      imagenes: ["/primera.webp", "/segunda.webp"],
-    };
-    render(<Portada onExplorar={vi.fn()} productos={[conGalería]} esAdmin={false} />);
-
-    const tarjetas = screen.getByTestId("hero-destacado").querySelectorAll("a");
-    expect(tarjetas).toHaveLength(1);
-
-    const tarjeta = tarjetas[0];
-    expect(tarjeta.className).toContain("grid-cols-[1.05fr_1fr]");
-    const columnaImagen = tarjeta.children[0] as HTMLElement;
-    const columnaInfo = tarjeta.children[1] as HTMLElement;
-    expect(columnaImagen.className).toContain("justify-center");
-
-    const imagen = columnaImagen.querySelector("img");
-    expect(imagen).not.toBeNull();
-    expect(imagen?.getAttribute("src")).toBe("/primera.webp");
-    expect(imagen?.className).toContain("object-contain");
-    expect(imagen?.getAttribute("loading")).toBe("lazy");
-
-    expect(columnaInfo.textContent).toContain("Medalla con galería");
-    expect(columnaInfo.textContent).not.toContain(producto.descripcion);
-    expect(columnaInfo.textContent).toContain("Ver pieza");
-    expect(columnaInfo.querySelector("svg")).not.toBeNull();
-  });
-
-  it("apila los cuatro bloques en orden, sin hueco vacío ni solape", () => {
-    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
-
-    const copia = screen.getByTestId("hero-copia");
-    const marca = screen.getByTestId("hero-marca");
-    const descripcion = screen.getByTestId("hero-descripcion");
     const cta = screen.getByTestId("hero-cta");
-    const destacados = screen.getByTestId("hero-destacado");
-    const siguiente = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(cta.contains(explorar)).toBe(true);
+    expect(cta.contains(whatsapp)).toBe(true);
 
-    // Un único contenedor centrado para la copia, fuera queda el bloque full-bleed.
-    const contenedor = descripcion.closest(".flex-1");
-    expect(contenedor?.contains(copia)).toBe(true);
-    expect(contenedor?.contains(marca)).toBe(true);
-    expect(contenedor?.contains(cta)).toBe(true);
-    expect(contenedor?.contains(destacados)).toBe(false);
-    expect(destacados.parentElement).toBe(contenedor?.parentElement);
-    expect(contenedor?.className).toContain("flex-col");
-    expect(contenedor?.className).toContain("items-center");
+    // Movimiento sutil y respetuoso con reduced motion.
+    for (const control of [explorar, whatsapp]) {
+      expect(control.className).toContain("transition-all");
+      expect(control.className).toContain("duration-300");
+      expect(control.className).toContain("hover:-translate-y-0.5");
+      expect(control.className).toContain("active:translate-y-0");
+      expect(control.className).toContain("motion-reduce:transition-none");
+      expect(control.className).toContain("motion-reduce:hover:translate-y-0");
+      expect(control.className).toMatch(/hover:shadow-/);
+    }
 
-    // Orden móvil = orden de escritorio: titular → marca → descripción → CTA → destacadas.
-    expect(copia.compareDocumentPosition(marca) & siguiente).toBeTruthy();
-    expect(marca.compareDocumentPosition(descripcion) & siguiente).toBeTruthy();
-    expect(descripcion.compareDocumentPosition(cta) & siguiente).toBeTruthy();
-    expect(cta.compareDocumentPosition(destacados) & siguiente).toBeTruthy();
+    const texto = document.body.textContent ?? "";
+    expect(EMOJI.test(texto)).toBe(false);
+  });
 
-    // Sin vitrina flotante ni franja de beneficios; rejilla adaptable hasta 5 columnas.
-    expect(screen.queryByTestId("hero-vitrina")).toBeNull();
-    expect(screen.queryByTestId("hero-beneficios")).toBeNull();
-    expect(destacados.className).toContain("border-t");
-    expect(destacados.querySelector("div.grid")?.className).toContain("grid-cols-1");
-    expect(destacados.querySelector("div.grid")?.className).toContain("xl:grid-cols-5");
+  it("conserva los editores de insignias, titular y texto descriptivo", () => {
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin />);
+
+    const botonesEditar = screen.getAllByTitle("Editar");
+    expect(botonesEditar.length).toBe(6);
+
+    // Insignia 1
+    fireEvent.click(botonesEditar[0]);
+    expect(screen.getByDisplayValue(config.badge1)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+
+    // Insignia 2
+    fireEvent.click(screen.getAllByTitle("Editar")[1]);
+    expect(screen.getByDisplayValue(config.badge2)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+
+    // Titular: edita línea 1, línea 2 y la palabra destacada
+    fireEvent.click(screen.getAllByTitle("Editar")[2]);
+    expect(screen.getByDisplayValue(config.titulo_linea1)).not.toBeNull();
+    expect(screen.getByDisplayValue(config.titulo_linea2)).not.toBeNull();
+    expect(screen.getByDisplayValue(config.titulo_joya)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /listo/i }));
+
+    // Subtítulo
+    fireEvent.click(screen.getAllByTitle("Editar")[3]);
+    expect(screen.getByDisplayValue(config.subtitulo)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /cancelar/i }));
+
+    // Escritura + referencia
+    fireEvent.click(screen.getAllByTitle("Editar")[4]);
+    expect(screen.getByDisplayValue(config.escritura)).not.toBeNull();
+    expect(screen.getByDisplayValue(config.referencia)).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /listo/i }));
+
+    // Taller
+    fireEvent.click(screen.getAllByTitle("Editar")[5]);
+    expect(screen.getByDisplayValue(config.taller_texto)).not.toBeNull();
   });
 });

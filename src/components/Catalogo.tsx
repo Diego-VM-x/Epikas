@@ -240,9 +240,10 @@ export default function Catalogo({
                 </span>
                 <button
                   onClick={() => onCategoria("todos")}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  aria-pressed={categoria === "todos"}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition duration-300 active:scale-95 ${
                     categoria === "todos"
-                      ? "bg-vino-900 text-white shadow-sm"
+                      ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                       : "bg-stone-100 text-stone-700 hover:bg-stone-200"
                   }`}
                 >
@@ -252,9 +253,10 @@ export default function Catalogo({
                   <button
                     key={c.id}
                     onClick={() => onCategoria(c.id)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                    aria-pressed={categoria === c.id}
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition duration-300 active:scale-95 ${
                       categoria === c.id
-                        ? "bg-vino-900 text-white shadow-sm"
+                        ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                         : "bg-stone-100 text-stone-700 hover:bg-stone-200"
                     }`}
                   >

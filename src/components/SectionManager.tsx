@@ -11,12 +11,12 @@ import {
   IconoFlecha,
   IconoGema,
   IconoMas,
-  IconoMenos,
   IconoRombo,
   IconoSubir,
-  IconoWhatsApp,
 } from "./icons";
 import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
+import { leerColecciones, serializarColecciones } from "../lib/colecciones";
+import ColeccionesEditor from "./ColeccionesEditor";
 import { guardarConfig, leerConfig } from "../lib/firestore/config";
 import { EVENTO_CONFIG_PORTADA } from "../hooks/usePortadaConfig";
 
@@ -52,7 +52,7 @@ const CONFIG_FIELDS: Record<
   {
     key: string;
     label: string;
-    type: "text" | "textarea" | "number" | "productos";
+    type: "text" | "textarea" | "number";
     placeholder?: string;
     help?: string;
   }[]
@@ -103,12 +103,6 @@ const CONFIG_FIELDS: Record<
       type: "text",
       placeholder: "/hero-banner.png o https://...",
       help: "Se aplica a la portada pública y se guarda junto al resto de su configuración.",
-    },
-    {
-      key: "destacados_ids",
-      label: "Piezas que enamoran hoy",
-      type: "productos",
-      help: "Marca las piezas que aparecerán en el inicio. Si no eliges ninguna, se muestran las tres primeras del catálogo.",
     },
   ],
   Colecciones: [
@@ -200,7 +194,6 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     badge1: "Colección Sacra 2026",
     badge2: "Hecho a mano",
     banner_url: "/hero-banner.png",
-    destacados_ids: [],
   },
   Colecciones: {
     eyebrow: "Explora por Devoción y Tipo",
@@ -232,11 +225,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
   },
 };
 
-function idsSeleccionados(valor: unknown): string[] {
-  return Array.isArray(valor) ? valor.filter((id): id is string => typeof id === "string") : [];
-}
-
-/** La portada espera un arreglo de IDs y una URL: nunca guardamos null por accidente. */
+/** La portada espera una URL de banner válida: nunca guardamos null por accidente. */
 function conValoresSeguros(
   componentName: SectionComponentName | undefined,
   datos: Record<string, unknown>,
@@ -245,7 +234,6 @@ function conValoresSeguros(
   return {
     ...datos,
     banner_url: typeof datos.banner_url === "string" ? datos.banner_url : "",
-    destacados_ids: idsSeleccionados(datos.destacados_ids),
   };
 }
 
@@ -262,7 +250,6 @@ const BOTON_SECUNDARIO =
 
 export default function SectionManager({
   sections,
-  productos,
   onToggle,
   onReorder,
   onUpdateConfig,
@@ -339,7 +326,14 @@ export default function SectionManager({
     setErrorBanner(null);
     setErrorConfig(null);
     const defaults = SECTION_DEFAULTS[componentName] ?? {};
-    setEditForm(conValoresSeguros(componentName, { ...defaults, ...config }));
+    const base = conValoresSeguros(componentName, { ...defaults, ...config });
+    // Las colecciones se normalizan al abrir para que el editor muestre
+    // siempre las cinco tarjetas, incluso si Firestore no las tiene.
+    setEditForm(
+      componentName === "Colecciones"
+        ? { ...base, colecciones: serializarColecciones(leerColecciones(base)) }
+        : base,
+    );
 
     // Portada se sirve desde `portada_config/main`, no desde `config_data`.
     // Cargamos esa colección para que el panel muestre lo que el visitante ve.
@@ -625,9 +619,7 @@ export default function SectionManager({
                   <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
                     {CONFIG_FIELDS[section.component_name]?.map((field) => {
                       const ancho =
-                        field.type === "textarea" ||
-                        field.type === "productos" ||
-                        field.key === "banner_url"
+                        field.type === "textarea" || field.key === "banner_url"
                           ? "sm:col-span-2"
                           : "";
                       const inputId = `config-${section.id}-${field.key}`;
@@ -640,89 +632,10 @@ export default function SectionManager({
                       );
                       return (
                         <div key={field.key} className={ancho}>
-                          {field.type === "productos" ? (
-                            <span className={CLASE_ETIQUETA}>{etiqueta}</span>
-                          ) : (
-                            <label htmlFor={inputId} className={CLASE_ETIQUETA}>
-                              {etiqueta}
-                            </label>
-                          )}
-                          {field.type === "productos" ? (
-                            <div className="mt-3">
-                              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                <span className="rounded-full bg-oro-400/10 px-3 py-1 text-[11px] font-semibold text-oro-300">
-                                  {idsSeleccionados(valor).length} seleccionada(s)
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setEditForm((prev) => ({ ...prev, [field.key]: [] }))
-                                  }
-                                  disabled={idsSeleccionados(valor).length === 0}
-                                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-oro-400/30 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition-all duration-200 hover:border-oro-400 hover:bg-oro-400/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                  <IconoMenos className="h-3.5 w-3.5" />
-                                  Quitar todos
-                                </button>
-                              </div>
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                {productos.map((p) => {
-                                  const seleccionados = idsSeleccionados(valor);
-                                  const activo = seleccionados.includes(p.id);
-                                  const idProducto = `config-${section.id}-producto-${p.id}`;
-                                  return (
-                                    <label
-                                      key={p.id}
-                                      htmlFor={idProducto}
-                                      className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-xs transition-all duration-200 motion-reduce:transition-none ${
-                                        activo
-                                          ? "border-oro-400 bg-oro-400/15 text-marfil-50"
-                                          : "border-oro-400/20 text-marfil-100/60 hover:border-oro-400/50"
-                                      }`}
-                                    >
-                                      <input
-                                        id={idProducto}
-                                        type="checkbox"
-                                        checked={activo}
-                                        onChange={(e) =>
-                                          setEditForm((prev) => {
-                                            const actuales = idsSeleccionados(prev[field.key]);
-                                            return {
-                                              ...prev,
-                                              [field.key]: e.target.checked
-                                                ? [...actuales, p.id]
-                                                : actuales.filter((id) => id !== p.id),
-                                            };
-                                          })
-                                        }
-                                        className="h-4 w-4 shrink-0 accent-[#D4AF37]"
-                                      />
-                                      {p.imagen && (
-                                        <img
-                                          src={urlImagen(p.imagen)}
-                                          alt=""
-                                          className="h-10 w-10 shrink-0 rounded object-cover"
-                                        />
-                                      )}
-                                      <span className="truncate">{p.nombre}</span>
-                                    </label>
-                                  );
-                                })}
-                                {productos.length === 0 && (
-                                  <div className="col-span-full rounded-lg border border-dashed border-oro-400/25 px-4 py-8 text-center">
-                                    <IconoCaja className="mx-auto h-7 w-7 text-oro-400/50" />
-                                    <p className="mt-2 text-xs text-marfil-100/50">
-                                      Aún no hay productos en el catálogo.
-                                    </p>
-                                  </div>
-                                )}
-                              </div>
-                              <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-[11px] font-medium text-emerald-300">
-                                <IconoWhatsApp className="h-4 w-4 shrink-0 text-emerald-300" />
-                                Estas piezas se ofrecen por WhatsApp desde el inicio.
-                              </div>
-                            </div>
-                          ) : field.key === "banner_url" ? (
+                          <label htmlFor={inputId} className={CLASE_ETIQUETA}>
+                            {etiqueta}
+                          </label>
+                          {field.key === "banner_url" ? (
                             <div>
                               {typeof valor === "string" && valor && (
                                 <img
@@ -805,6 +718,20 @@ export default function SectionManager({
                       );
                     })}
                   </div>
+
+                  {section.component_name === "Colecciones" && (
+                    <div className="mt-5 border-t border-oro-400/15 pt-5">
+                      <ColeccionesEditor
+                        colecciones={leerColecciones(editForm)}
+                        onChange={(lista) =>
+                          setEditForm((prev) => ({
+                            ...prev,
+                            colecciones: serializarColecciones(lista),
+                          }))
+                        }
+                      />
+                    </div>
+                  )}
 
                   {errorConfig && (
                     <p role="alert" className="mt-4 text-xs text-red-400">

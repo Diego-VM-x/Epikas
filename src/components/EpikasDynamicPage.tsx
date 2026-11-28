@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { PageSection, SectionComponentName, Categoria, Producto } from "../types";
 import Portada from "./Portada";
 import Colecciones from "./Colecciones";
+import Reveal from "./Reveal";
 import Catalogo from "./Catalogo";
 import Sacramentos from "./Sacramentos";
 import Nosotros from "./Nosotros";
@@ -88,7 +89,9 @@ export default function EpikasDynamicPage(props: DynamicPageProps) {
   return (
     <>
       {sorted.map((section) => (
-        <section key={section.id}>{renderSection(section.component_name, props, section)}</section>
+        <section key={section.id}>
+          <Reveal>{renderSection(section.component_name, props, section)}</Reveal>
+        </section>
       ))}
     </>
   );

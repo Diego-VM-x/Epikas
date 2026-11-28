@@ -174,14 +174,50 @@ body {
 /* ---------- Scroll Reveal ---------- */
 .revelar {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.6s ease-out,
-    transform 0.6s ease-out;
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 .revelar.visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+/* ---------- Micro-interacciones ---------- */
+@keyframes seleccion-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.seleccion-activa {
+  animation: seleccion-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elevar {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease-out,
+    border-color 0.3s ease-out;
+}
+.elevar:hover {
+  transform: translate3d(0, -3px, 0);
+}
+.elevar:active {
+  transform: translate3d(0, 0, 0) scale(0.985);
+}
+
+::selection {
+  background: #d4af37;
+  color: #14050b;
 }
 
 /* ---------- Soft-edged rectangle (formerly cathedral arch) ---------- */
