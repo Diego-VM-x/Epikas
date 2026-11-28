@@ -221,6 +221,7 @@ function AppContent() {
           setDetalle(null);
           if (slugRuta) navigate("/", { replace: true });
         }}
+        onAuthClick={() => setAuthModalAbierto(true)}
       />
 
       <Suspense fallback={null}>

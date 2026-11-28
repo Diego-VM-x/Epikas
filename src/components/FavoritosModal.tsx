@@ -31,9 +31,10 @@ export default function FavoritosModal({
     <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
       <button
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
+        tabIndex={-1}
+        className="animar-fondo absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
       />
-      <div className="relative max-h-[85vh] w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="animar-panel relative max-h-[85vh] w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-oro-400/15 px-6 py-5">
           <div className="flex items-center gap-3">
             <IconoCorazonFill className="h-5 w-5 text-oro-500" />
@@ -44,7 +45,8 @@ export default function FavoritosModal({
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-oro-400 hover:text-oro-600"
+            aria-label="Cerrar favoritos"
+            className="control-suave foco-oro flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 hover:border-oro-400 hover:text-oro-600"
           >
             <IconoCerrar className="h-4 w-4" />
           </button>
@@ -52,7 +54,7 @@ export default function FavoritosModal({
 
         <div className="overflow-y-auto px-4 pb-4 pt-3" style={{ maxHeight: "calc(85vh - 80px)" }}>
           {favoritosProductos.length === 0 ? (
-            <div className="py-14 text-center">
+            <div className="animar-entrada py-14 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-oro-400/10">
                 <IconoCorazonFill className="h-8 w-8 text-oro-400/60" />
               </div>
@@ -64,7 +66,7 @@ export default function FavoritosModal({
               </p>
               <button
                 onClick={onClose}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-vino-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 transition hover:bg-vino-800"
+                className="control-suave foco-oro mt-6 inline-flex items-center gap-2 rounded-full bg-vino-900 px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 hover:bg-vino-800"
               >
                 <IconoExplorar className="h-4 w-4" />
                 Explorar catálogo
@@ -72,20 +74,21 @@ export default function FavoritosModal({
             </div>
           ) : (
             <ul className="space-y-3">
-              {favoritosProductos.map((p) => (
+              {favoritosProductos.map((p, i) => (
                 <li
                   key={p.id}
-                  className="flex items-center gap-4 rounded-xl border border-stone-200 bg-white p-3 transition hover:border-oro-400/30"
+                  className="animar-entrada elevar flex items-center gap-4 rounded-lg border border-stone-200 bg-white p-3 hover:border-oro-400/30 hover:shadow-md"
+                  style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
                 >
                   <button
                     onClick={() => onVerDetalle(p)}
-                    className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg"
+                    className="foco-oro group h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg"
                   >
                     {p.imagen ? (
                       <img
                         src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
                         alt={p.nombre}
-                        className="h-full w-full object-cover transition hover:scale-105"
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transform-none"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-stone-100 text-stone-300">
@@ -97,7 +100,7 @@ export default function FavoritosModal({
                   <div className="min-w-0 flex-1">
                     <button
                       onClick={() => onVerDetalle(p)}
-                      className="block text-left font-display text-sm font-semibold text-vino-900 transition hover:text-oro-600"
+                      className="control-suave foco-oro block text-left font-display text-sm font-semibold text-vino-900 hover:text-oro-600"
                     >
                       {p.nombre}
                     </button>
@@ -106,7 +109,7 @@ export default function FavoritosModal({
 
                   <button
                     onClick={() => onToggle(p.id)}
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-400 transition hover:border-red-400 hover:text-red-500"
+                    className="control-suave foco-oro flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-400 hover:border-red-400 hover:text-red-500"
                     title="Quitar de favoritos"
                   >
                     <IconoCorazonOutline className="h-4 w-4" />

@@ -13,9 +13,14 @@ vi.mock("../lib/firestore/config", () => ({
 
 import Colecciones from "../components/Colecciones";
 import SectionManager from "../components/SectionManager";
-import { CATEGORIAS_COLECCION, COLECCIONES_DEFAULT, leerColecciones } from "../lib/colecciones";
+import {
+  CATEGORIAS_COLECCION,
+  COLECCIONES_DEFAULT,
+  leerColecciones,
+  serializarColecciones,
+} from "../lib/colecciones";
 import { subirImagenAGaleria } from "../lib/galeria";
-import type { PageSection, Producto } from "../types";
+import type { Categoria, PageSection, Producto } from "../types";
 
 const secciones: PageSection[] = [
   {
@@ -84,6 +89,52 @@ describe("colecciones editables", () => {
     expect(lista.find((c) => c.id === "medallas")!.nombre).toBe(
       COLECCIONES_DEFAULT.find((c) => c.id === "medallas")!.nombre,
     );
+  });
+
+  it("normaliza un tipo de prenda ausente o inválido al id de la colección", () => {
+    const lista = leerColecciones({
+      colecciones: [
+        { id: "rosarios", nombre: "Sin tipo guardado" },
+        { id: "medallas", tipo_prenda: "no-existe" },
+        { id: "anillos", tipo_prenda: null },
+        { id: "pulseras", tipo_prenda: "collares" },
+        { id: "collares", tipo_prenda: 42 },
+      ],
+    });
+
+    expect(lista).toHaveLength(5);
+    expect(lista.map((c) => c.id)).toEqual(CATEGORIAS_COLECCION);
+    expect(lista.map((c) => c.tipo_prenda)).toEqual([
+      "rosarios",
+      "medallas",
+      "anillos",
+      "collares",
+      "collares",
+    ]);
+    expect(COLECCIONES_DEFAULT.every((c) => c.tipo_prenda === c.id)).toBe(true);
+  });
+
+  it("serializarColecciones conserva el tipo de prenda válido y corrige los inválidos", () => {
+    const editadas = COLECCIONES_DEFAULT.map((c, i) => ({
+      ...c,
+      tipo_prenda: (i === 0 ? "collares" : c.id) as Categoria,
+    }));
+    const guardadas = serializarColecciones(editadas);
+
+    expect(guardadas.map((c) => c.id)).toEqual(CATEGORIAS_COLECCION);
+    expect(guardadas.map((c) => c.tipo_prenda)).toEqual([
+      "collares",
+      "medallas",
+      "anillos",
+      "pulseras",
+      "collares",
+    ]);
+
+    const conInvalido = serializarColecciones([
+      { ...editadas[0], tipo_prenda: "fantasma" as Categoria },
+      ...editadas.slice(1),
+    ]);
+    expect(conInvalido[0].tipo_prenda).toBe("rosarios");
   });
 
   it("renderiza nombre, subtítulo, descripción e imagen configurados en la portada", () => {
@@ -166,6 +217,68 @@ describe("colecciones editables", () => {
               descripcion: "Descripción editada por el administrador.",
               imagen: "https://cdn.example/editada.webp",
             }),
+          ]) as unknown[],
+        }),
+      ),
+    );
+
+    const [, config] = vi.mocked(onUpdateConfig).mock.calls[0];
+    const lista = config.colecciones as Array<Record<string, unknown>>;
+    expect(lista).toHaveLength(5);
+    expect(lista.map((c) => c.id)).toEqual(CATEGORIAS_COLECCION);
+  });
+
+  it("filtra por el tipo de prenda configurado al pulsar una tarjeta", () => {
+    const onCategoria = vi.fn();
+    const irA = vi.fn();
+    render(
+      <Colecciones
+        onCategoria={onCategoria}
+        irA={irA}
+        config_data={{
+          colecciones: [{ id: "rosarios", tipo_prenda: "collares" }],
+        }}
+      />,
+    );
+
+    const tarjetas = document.querySelectorAll("button");
+    expect(tarjetas.length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText("Collares").length).toBeGreaterThan(0);
+
+    fireEvent.click(tarjetas[0]);
+    expect(onCategoria).toHaveBeenCalledWith("collares");
+    expect(irA).toHaveBeenCalledWith("catalogo");
+  });
+
+  it("guarda desde el administrador el tipo de prenda seleccionado", async () => {
+    const onUpdateConfig = vi.fn();
+    render(
+      <SectionManager
+        sections={secciones}
+        productos={productos}
+        onToggle={vi.fn()}
+        onReorder={vi.fn()}
+        onUpdateConfig={onUpdateConfig}
+      />,
+    );
+
+    fireEvent.click(screen.getByTitle("Configurar"));
+
+    const tipos = screen.getAllByLabelText("Tipo de prenda") as HTMLSelectElement[];
+    expect(tipos).toHaveLength(5);
+    expect(tipos[0].value).toBe("rosarios");
+
+    fireEvent.change(tipos[0], { target: { value: "medallas" } });
+    expect(tipos[0].value).toBe("medallas");
+
+    fireEvent.click(screen.getByRole("button", { name: /^guardar$/i }));
+
+    await waitFor(() =>
+      expect(onUpdateConfig).toHaveBeenCalledWith(
+        "sec-colecciones",
+        expect.objectContaining({
+          colecciones: expect.arrayContaining([
+            expect.objectContaining({ id: "rosarios", tipo_prenda: "medallas" }),
           ]) as unknown[],
         }),
       ),

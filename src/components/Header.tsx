@@ -45,7 +45,7 @@ function FilaMovil({ etiqueta, icono, onClick, badge, disabled = false }: FilaMo
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-oro-400/25 bg-vino-900/60 px-3 py-2.5 text-left text-base font-semibold text-marfil-100 transition hover:border-oro-400/60 hover:bg-vino-900 disabled:opacity-50"
+      className="control-suave foco-oro flex min-h-12 w-full items-center gap-3 rounded-lg border border-oro-400/25 bg-vino-900/60 px-3 py-2.5 text-left text-base font-semibold text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900 disabled:opacity-50"
     >
       <span
         aria-hidden="true"
@@ -86,12 +86,44 @@ export default function Header({
   const { moneda, toggle, cargando } = useCurrency();
   const [scroll, setScroll] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [seccionActiva, setSeccionActiva] = useState("inicio");
 
   useEffect(() => {
-    const alBajar = () => setScroll(window.scrollY > 40);
+    let cuadro = 0;
+    const alBajar = () => {
+      setScroll(window.scrollY > 40);
+      if (typeof window.requestAnimationFrame !== "function") {
+        actualizarSeccion();
+        return;
+      }
+      if (cuadro) return;
+      cuadro = window.requestAnimationFrame(() => {
+        cuadro = 0;
+        actualizarSeccion();
+      });
+    };
+    const actualizarSeccion = () => {
+      let activa = "inicio";
+      let mejorTop = Number.NEGATIVE_INFINITY;
+      for (const id of ["inicio", ...ENLACES.map((e) => e.id)]) {
+        const seccion = document.getElementById(id);
+        if (!seccion) continue;
+        const top = seccion.getBoundingClientRect().top;
+        if (top <= window.innerHeight * 0.4 && top > mejorTop) {
+          mejorTop = top;
+          activa = id;
+        }
+      }
+      setSeccionActiva(activa);
+    };
     alBajar();
     window.addEventListener("scroll", alBajar, { passive: true });
-    return () => window.removeEventListener("scroll", alBajar);
+    return () => {
+      window.removeEventListener("scroll", alBajar);
+      if (cuadro && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(cuadro);
+      }
+    };
   }, []);
 
   // El desplegable tiene su propio scroll; bloquear el body evita saltos en móvil.
@@ -124,7 +156,7 @@ export default function Header({
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`border-b border-oro-400/25 transition-all duration-500 ${
+        className={`border-b border-oro-400/25 transition-[background-color,box-shadow] duration-500 motion-reduce:transition-none ${
           scroll ? "bg-vino-900/95 shadow-xl backdrop-blur-md" : "bg-vino-900/80 backdrop-blur-sm"
         }`}
       >
@@ -137,7 +169,7 @@ export default function Header({
             type="button"
             onClick={() => navegar("inicio")}
             data-testid="header-marca"
-            className="group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-1 2xl:min-w-0"
+            className="control-suave foco-oro group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-1 2xl:min-w-0"
             aria-label="Epikas, ir al inicio"
           >
             <img
@@ -163,7 +195,8 @@ export default function Header({
                 key={e.id}
                 type="button"
                 onClick={() => navegar(e.id)}
-                className="min-h-11 whitespace-nowrap px-1 text-center transition hover:text-oro-300"
+                aria-current={seccionActiva === e.id ? "page" : undefined}
+                className="enlace-nav foco-oro min-h-11 whitespace-nowrap px-1 text-center text-marfil-100 transition-colors duration-300 hover:text-oro-300 aria-[current=page]:text-oro-300 motion-reduce:transition-none"
               >
                 {e.nombre}
               </button>
@@ -182,7 +215,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => navegar("catalogo")}
-                className="flex min-h-11 items-center space-x-2 text-sm font-medium transition hover:text-oro-400"
+                className="control-suave foco-oro flex min-h-11 items-center space-x-2 text-sm font-medium hover:text-oro-400"
                 aria-label="Buscar en catálogo"
               >
                 <IconoBuscar className="h-[18px] w-[18px]" />
@@ -191,7 +224,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={onFavoritosClick}
-                className="relative flex min-h-11 items-center space-x-2 p-1 transition hover:text-oro-400"
+                className="control-suave foco-oro relative flex min-h-11 items-center space-x-2 p-1 hover:text-oro-400"
                 aria-label="Favoritos"
               >
                 {favoritos.length > 0 ? (
@@ -213,7 +246,7 @@ export default function Header({
                 disabled={cargando}
                 aria-label="Cambiar moneda"
                 title="Cambiar moneda entre USD y bolívares"
-                className="flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-1.5 text-sm font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
+                className="control-suave foco-oro flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-1.5 text-sm font-semibold text-oro-300 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
               >
                 <IconoMoneda className="h-4 w-4" />
                 <span>{monedaActual}</span>
@@ -237,7 +270,7 @@ export default function Header({
                   onClick={onAdmin}
                   aria-label="Panel de administración"
                   title="Panel de administración"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoLlave className="h-4 w-4" />
                   Panel
@@ -248,7 +281,7 @@ export default function Header({
                     type="button"
                     onClick={onAuthClick}
                     aria-label="Mi cuenta"
-                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
                   >
                     <IconoUsuario className="h-4 w-4" />
                     <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
@@ -256,7 +289,7 @@ export default function Header({
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-1.5 text-xs font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
+                    className="control-suave foco-oro flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-1.5 text-xs font-medium text-marfil-100/50 hover:border-red-400 hover:text-red-400"
                     aria-label="Cerrar sesión"
                     title="Cerrar sesión"
                   >
@@ -268,7 +301,7 @@ export default function Header({
                   type="button"
                   onClick={onAuthClick}
                   aria-label="Ingresar"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoUsuario className="h-4 w-4" />
                   Ingresar
@@ -286,7 +319,7 @@ export default function Header({
                 setMenu(false);
               }}
               aria-label="Contacta por WhatsApp"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
+              className="control-suave foco-oro inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
             >
               <IconoWhatsApp className="h-5 w-5" />
               <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>
@@ -299,7 +332,7 @@ export default function Header({
               onClick={onCarritoClick}
               aria-label="Carrito de compras"
               title="Carrito de compras"
-              className="relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-1.5 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 transition hover:bg-oro-300 lg:inline-flex"
+              className="control-suave foco-oro relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-1.5 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 hover:-translate-y-0.5 hover:bg-oro-300 lg:inline-flex"
             >
               <IconoBolsa className="h-5 w-5" />
               <span className="sr-only">Carrito</span>
@@ -314,7 +347,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950 2xl:hidden"
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={menu}
               aria-controls="menu-movil"
@@ -344,7 +377,7 @@ export default function Header({
         <div
           id="menu-movil"
           data-testid="menu-movil"
-          className="max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 2xl:hidden"
+          className="animar-panel max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 2xl:hidden"
         >
           <nav aria-label="Navegación del sitio" className="flex flex-col gap-2">
             {ENLACES.map((e) => (

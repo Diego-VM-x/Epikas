@@ -241,7 +241,7 @@ export default function Catalogo({
                 <button
                   onClick={() => onCategoria("todos")}
                   aria-pressed={categoria === "todos"}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition duration-300 active:scale-95 ${
+                  className={`transicion-suave foco-oro rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
                     categoria === "todos"
                       ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                       : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -254,7 +254,7 @@ export default function Catalogo({
                     key={c.id}
                     onClick={() => onCategoria(c.id)}
                     aria-pressed={categoria === c.id}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition duration-300 active:scale-95 ${
+                    className={`transicion-suave foco-oro rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
                       categoria === c.id
                         ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                         : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -277,7 +277,7 @@ export default function Catalogo({
 
         {/* Products Grid */}
         {visibles.length === 0 ? (
-          <div className="mt-16 flex flex-col items-center rounded-xl border border-dashed border-oro-500/40 bg-white/50 px-6 py-20 text-center">
+          <div className="animar-entrada mt-16 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-20 text-center">
             <IconoBuscar className="h-12 w-12 text-oro-500/50" />
             <p className="mt-5 font-display text-xl font-semibold text-stone-900">
               No encontramos piezas con ese criterio
@@ -290,7 +290,7 @@ export default function Catalogo({
                 onBusqueda("");
                 onCategoria("todos");
               }}
-              className="mt-7 rounded-full bg-vino-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-oro-200 transition hover:bg-vino-800"
+              className="control-suave foco-oro mt-7 rounded-full bg-vino-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-oro-200 hover:bg-vino-800"
             >
               Ver todo el catálogo
             </button>
@@ -332,7 +332,7 @@ export default function Catalogo({
                   <button
                     onClick={() => setPagina((p) => Math.max(1, p - 1))}
                     disabled={paginaActual <= 1}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
                       paginaActual <= 1
                         ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
                         : "border border-stone-200 text-stone-600 hover:border-oro-400"
@@ -346,7 +346,7 @@ export default function Catalogo({
                   <button
                     onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
                     disabled={paginaActual >= totalPaginas}
-                    className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                    className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
                       paginaActual >= totalPaginas
                         ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
                         : "border border-stone-200 text-stone-600 hover:border-oro-400"
@@ -378,7 +378,7 @@ export default function Catalogo({
                       <button
                         key={n}
                         onClick={() => setPagina(n)}
-                        className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                        className={`foco-oro flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
                           n === paginaActual
                             ? "bg-oro-400 text-vino-950"
                             : "border border-stone-200 text-stone-600 hover:border-oro-400"
@@ -428,7 +428,7 @@ export default function Catalogo({
               rel="noopener noreferrer"
               aria-label="Personalizar obsequio"
               title="Personalizar obsequio"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-emerald-700"
+              className="control-suave foco-oro inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-700"
             >
               <IconoRegalo className="h-5 w-5 shrink-0" />
               <span>Personalizar obsequio</span>
@@ -472,7 +472,7 @@ function Tarjeta({
   const cantidad = cantidadValida(cantidadSeleccionada, producto.stock);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)]">
+    <article className="transicion-suave group flex h-full flex-col overflow-hidden rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)] motion-reduce:transform-none">
       {/* Imagen: cuadrado, a sangre, sin marco de arco ni borde pesado. */}
       <div
         className="relative aspect-square w-full cursor-pointer overflow-hidden bg-vino-950"
@@ -520,7 +520,7 @@ function Tarjeta({
           }}
           aria-label={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
           title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
-          className={`absolute right-3 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition-all ${
+          className={`transicion-suave foco-oro absolute right-3 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-lg active:scale-95 motion-reduce:active:scale-100 ${
             favorito
               ? "bg-oro-400 text-vino-950"
               : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
@@ -539,7 +539,7 @@ function Tarjeta({
             <button
               onClick={onEditar}
               title="Editar pieza"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-900 shadow-md transition hover:bg-oro-400"
+              className="control-suave foco-oro flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-900 shadow-md hover:bg-oro-400"
             >
               <IconoEditar className="h-4 w-4" />
             </button>
@@ -549,7 +549,7 @@ function Tarjeta({
                   setConfirmando(false);
                   onEliminar();
                 }}
-                className="rounded-full bg-vino-600 px-3 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-vino-500"
+                className="control-suave foco-oro rounded-full bg-vino-600 px-3 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md hover:bg-vino-500"
               >
                 ¿Borrar?
               </button>
@@ -557,7 +557,7 @@ function Tarjeta({
               <button
                 onClick={() => setConfirmando(true)}
                 title="Eliminar pieza"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-700 shadow-md transition hover:bg-vino-600 hover:text-white"
+                className="control-suave foco-oro flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-700 shadow-md hover:bg-vino-600 hover:text-white"
               >
                 <IconoBorrar className="h-4 w-4" />
               </button>
@@ -587,7 +587,7 @@ function Tarjeta({
             onClick={onVer}
             aria-label="Ver"
             title="Ver detalles"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+            className="control-suave foco-oro inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
           >
             <IconoOjo className="h-4 w-4 shrink-0" />
             <span>Ver</span>
@@ -649,7 +649,7 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-600 text-white transition hover:bg-emerald-700 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
+                className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-600 text-white hover:-translate-y-0.5 hover:bg-emerald-700 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
               >
                 {/* Móvil: círculo verde de 44 px, solo el icono. El texto se oculta. */}
                 <span
@@ -672,7 +672,7 @@ function Tarjeta({
               }}
               aria-label="Agregar al carrito"
               title="Agregar al carrito"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-oro-400/60 bg-vino-950 px-1.5 text-xs font-semibold uppercase tracking-wide text-oro-200 transition hover:bg-oro-400 hover:text-vino-950 disabled:cursor-not-allowed disabled:opacity-40"
+              className="control-suave foco-oro inline-flex h-11 items-center justify-center rounded-lg border border-oro-400/60 bg-vino-950 px-1.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:bg-oro-400 hover:text-vino-950 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {/* Móvil: únicamente el SVG del carrito (sin texto). */}
               <span className="flex items-center justify-center sm:hidden" aria-hidden="true">

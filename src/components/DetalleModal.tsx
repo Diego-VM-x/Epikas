@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "../contexts/CartContext";
-import type { Producto } from "../types";
+import { useAuth } from "../contexts/AuthContext";
+import type { Producto, Valoracion } from "../types";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
+import { guardarValoracion, listarValoraciones, type ValoracionRemota } from "../lib/valoraciones";
 import PrecioDual from "./PrecioDual";
 import {
   IconoBendicion,
@@ -21,6 +23,7 @@ import {
 interface DetalleModalProps {
   producto: Producto | null;
   onClose: () => void;
+  onAuthClick?: () => void;
 }
 
 /** Estrella SVG (sin emoji) para las valoraciones. */
@@ -39,15 +42,45 @@ function Estrella({ llena, className = "" }: { llena: boolean; className?: strin
   );
 }
 
-export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
+export default function DetalleModal({ producto, onClose, onAuthClick }: DetalleModalProps) {
   const { addItem } = useCart();
+  const { user } = useAuth();
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
   const [indiceImagen, setIndiceImagen] = useState(0);
+  const [valoracionesRemotas, setValoracionesRemotas] = useState<ValoracionRemota[]>([]);
+  const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(0);
+  const [hoverEstrellas, setHoverEstrellas] = useState(0);
+  const [autor, setAutor] = useState("");
+  const [comentario, setComentario] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  const [exito, setExito] = useState(false);
 
   useEffect(() => {
     setCantidad(1);
     setIndiceImagen(0);
+    setEstrellasSeleccionadas(0);
+    setHoverEstrellas(0);
+    setAutor("");
+    setComentario("");
+    setError("");
+    setExito(false);
+    setEnviando(false);
+  }, [producto?.id]);
+
+  useEffect(() => {
+    let cancelado = false;
+    if (!producto?.id) {
+      setValoracionesRemotas([]);
+      return;
+    }
+    listarValoraciones(producto.id).then((lista) => {
+      if (!cancelado) setValoracionesRemotas(lista);
+    });
+    return () => {
+      cancelado = true;
+    };
   }, [producto?.id]);
 
   useEffect(() => {
@@ -69,9 +102,24 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
     return galeria.length ? galeria : producto.imagen ? [producto.imagen] : [];
   }, [producto]);
 
-  const valoraciones = producto?.valoraciones ?? [];
-  const promedio = valoraciones.length
-    ? valoraciones.reduce((suma, v) => suma + (Number(v.estrellas) || 0), 0) / valoraciones.length
+  // Las valoraciones incrustadas (legado) se combinan con las del servidor.
+  const valoraciones = useMemo<(Valoracion | ValoracionRemota)[]>(() => {
+    const combinadas: (Valoracion | ValoracionRemota)[] = [];
+    const vistas = new Set<string>();
+    const clave = (v: Valoracion | ValoracionRemota) =>
+      `${v.autor.trim().toLowerCase()}|${(v.comentario ?? "").trim().toLowerCase()}`;
+    for (const v of [...(producto?.valoraciones ?? []), ...valoracionesRemotas]) {
+      const k = clave(v);
+      if (vistas.has(k)) continue;
+      vistas.add(k);
+      combinadas.push(v);
+    }
+    return combinadas;
+  }, [producto?.valoraciones, valoracionesRemotas]);
+
+  const cantidadValoraciones = valoraciones.length;
+  const promedio = cantidadValoraciones
+    ? valoraciones.reduce((suma, v) => suma + (Number(v.estrellas) || 0), 0) / cantidadValoraciones
     : 0;
 
   if (!producto) return null;
@@ -82,18 +130,44 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
     setIndiceImagen((i) => (i + paso + imagenes.length) % imagenes.length);
   };
 
+  async function publicarValoracion() {
+    if (!producto || !user || enviando) return;
+    if (estrellasSeleccionadas < 1 || estrellasSeleccionadas > 5) {
+      setError("Selecciona de 1 a 5 estrellas");
+      return;
+    }
+    setEnviando(true);
+    setError("");
+    try {
+      const creada = await guardarValoracion(producto.id, {
+        autor: autor.trim() || user.nombre || user.email || "Anónimo",
+        estrellas: estrellasSeleccionadas,
+        comentario: comentario.trim() || undefined,
+      });
+      setValoracionesRemotas((prev) => [...prev, creada]);
+      setExito(true);
+      setEstrellasSeleccionadas(0);
+      setHoverEstrellas(0);
+      setComentario("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo guardar la valoración");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-8">
       <button
         aria-label="Cerrar detalle"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
+        className="animar-modal absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
       />
 
       {/* Misma superficie vino oscuro y bordes suaves que la tarjeta del catálogo. */}
       <div
         data-testid="detalle-modal"
-        className="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_24px_70px_rgba(10,3,7,0.6)] md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]"
+        className="animar-panel relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_24px_70px_rgba(10,3,7,0.6)] md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]"
       >
         {/* Galería */}
         <div className="patron-cruces relative flex flex-col items-center justify-center gap-4 bg-vino-950 p-4 sm:p-6">
@@ -259,6 +333,104 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
               </ul>
             </section>
           )}
+
+          <section
+            className="mt-4 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4"
+            data-testid="tu-valoracion"
+            aria-label="Tu valoración"
+          >
+            <h4 className="text-[10px] font-bold uppercase tracking-[0.22em] text-oro-300/80">
+              Tu valoración
+            </h4>
+
+            {user ? (
+              <div className="mt-3 space-y-3">
+                <div
+                  className="flex items-center gap-1"
+                  role="group"
+                  aria-label="Selector de estrellas"
+                  data-testid="selector-estrellas"
+                  onMouseLeave={() => setHoverEstrellas(0)}
+                >
+                  {Array.from({ length: 5 }, (_, i) => {
+                    const n = i + 1;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-label={`Valorar con ${n} estrellas`}
+                        aria-pressed={estrellasSeleccionadas === n}
+                        onClick={() => {
+                          setEstrellasSeleccionadas(n);
+                          setExito(false);
+                        }}
+                        onMouseEnter={() => setHoverEstrellas(n)}
+                        className="transicion-suave rounded-lg p-1 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transform-none motion-reduce:transition-none"
+                      >
+                        <Estrella
+                          llena={n <= (hoverEstrellas || estrellasSeleccionadas)}
+                          className="h-6 w-6"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    aria-label="Tu nombre"
+                    value={autor}
+                    maxLength={60}
+                    placeholder="Tu nombre"
+                    onChange={(e) => setAutor(e.target.value)}
+                    className="transicion-suave w-full rounded-lg border border-oro-400/30 bg-vino-950/60 px-3 py-2 text-sm text-white placeholder:text-pearl/40 focus:border-oro-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transition-none"
+                  />
+                  <textarea
+                    aria-label="Tu comentario"
+                    value={comentario}
+                    maxLength={500}
+                    rows={2}
+                    placeholder="Cuéntanos qué te pareció"
+                    onChange={(e) => setComentario(e.target.value)}
+                    className="transicion-suave w-full resize-none rounded-lg border border-oro-400/30 bg-vino-950/60 px-3 py-2 text-sm text-white placeholder:text-pearl/40 focus:border-oro-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transition-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  aria-label="Publicar valoración"
+                  disabled={enviando}
+                  onClick={publicarValoracion}
+                  className="transicion-suave rounded-lg bg-oro-400 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-vino-950 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                >
+                  Publicar valoración
+                </button>
+
+                {exito && (
+                  <p role="status" className="text-xs font-semibold text-emerald-400">
+                    ¡Gracias por tu valoración!
+                  </p>
+                )}
+                {error && (
+                  <p role="alert" className="text-xs font-semibold text-red-300">
+                    {error}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <p className="text-xs text-pearl/70">Inicia sesión para valorar</p>
+                <button
+                  type="button"
+                  onClick={onAuthClick}
+                  className="transicion-suave rounded-lg border border-oro-400/40 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-oro-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transition-none"
+                >
+                  Iniciar sesión
+                </button>
+              </div>
+            )}
+          </section>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <div className="flex items-center overflow-hidden rounded-lg border border-oro-400/40 bg-vino-950/60">

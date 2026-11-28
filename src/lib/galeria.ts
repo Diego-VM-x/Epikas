@@ -6,6 +6,17 @@ export function urlImagen(url: string): string {
   return coincidencia ? `/api/image?key=${encodeURIComponent(coincidencia[1])}` : url;
 }
 
+/**
+ * Fuerza una clave de caché nueva cuando cambia la URL configurada: el service
+ * worker y el CDN deben pedir la imagen otra vez en vez de servir la anterior.
+ */
+export function urlImagenConVersion(url: string): string {
+  const resuelta = urlImagen(url);
+  const separador = resuelta.includes("?") ? "&" : "?";
+  const version = encodeURIComponent(url).replace(/'/g, "%27");
+  return `${resuelta}${separador}v=${version}`;
+}
+
 export interface ImagenGaleria {
   key: string;
   url: string;

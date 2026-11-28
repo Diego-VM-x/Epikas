@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from "react";
 import type { Categoria } from "../types";
-import { nombreCategoria } from "../types";
+import { CATEGORIAS, nombreCategoria } from "../types";
 import type { ColeccionConfig } from "../lib/colecciones";
 import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
 import {
@@ -69,8 +69,8 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
   return (
     <div className="space-y-4">
       <p className="text-[11px] leading-relaxed text-marfil-100/50">
-        Edita el nombre, subtítulo, descripción e imagen de cada colección. Los cambios se publican
-        al guardar la sección.
+        Edita el nombre, subtítulo, descripción, tipo de prenda e imagen de cada colección. Los
+        cambios se publican al guardar la sección.
       </p>
 
       {colecciones.map((c) => {
@@ -91,10 +91,10 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-marfil-50">
-                  {c.nombre || nombreCategoria(c.id)}
+                  {c.nombre || nombreCategoria(c.tipo_prenda)}
                 </p>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-marfil-100/40">
-                  {nombreCategoria(c.id)}
+                  {nombreCategoria(c.tipo_prenda)}
                 </p>
               </div>
             </div>
@@ -126,6 +126,24 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
                   placeholder="Cristal Checo & Oro"
                   className={CLASE_CAMPO}
                 />
+              </div>
+
+              <div>
+                <label htmlFor={`${idBase}-tipo`} className={CLASE_ETIQUETA}>
+                  Tipo de prenda
+                </label>
+                <select
+                  id={`${idBase}-tipo`}
+                  value={c.tipo_prenda}
+                  onChange={(e) => actualizar(c.id, "tipo_prenda", e.target.value)}
+                  className={CLASE_CAMPO}
+                >
+                  {CATEGORIAS.map((categoria) => (
+                    <option key={categoria.id} value={categoria.id}>
+                      {nombreCategoria(categoria.id)}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="sm:col-span-2">

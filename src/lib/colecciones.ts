@@ -3,6 +3,7 @@ import { SEMILLA } from "../data/seed";
 
 export interface ColeccionConfig {
   id: Categoria;
+  tipo_prenda: Categoria;
   nombre: string;
   subtitulo: string;
   descripcion: string;
@@ -21,6 +22,7 @@ export const CATEGORIAS_COLECCION: Categoria[] = [
 export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
   {
     id: "rosarios",
+    tipo_prenda: "rosarios",
     nombre: "Rosarios de Gala",
     subtitulo: "Cristal Checo & Oro",
     descripcion:
@@ -29,6 +31,7 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
   },
   {
     id: "medallas",
+    tipo_prenda: "medallas",
     nombre: "Medallas Sacras",
     subtitulo: "Milagrosa y San Benito",
     descripcion:
@@ -37,6 +40,7 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
   },
   {
     id: "anillos",
+    tipo_prenda: "anillos",
     nombre: "Plata .925 Fina",
     subtitulo: "Anillos y Cruces",
     descripcion:
@@ -45,6 +49,7 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
   },
   {
     id: "pulseras",
+    tipo_prenda: "pulseras",
     nombre: "Perlas de Río",
     subtitulo: "Nazaret & Comunión",
     descripcion:
@@ -53,6 +58,7 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
   },
   {
     id: "collares",
+    tipo_prenda: "collares",
     nombre: "Collares de Fe",
     subtitulo: "Sagrado Corazón",
     descripcion:
@@ -62,6 +68,10 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
 ];
 
 const IDS_VALIDOS = new Set<string>(CATEGORIAS_COLECCION);
+
+function categoriaValida(valor: unknown): valor is Categoria {
+  return typeof valor === "string" && IDS_VALIDOS.has(valor);
+}
 
 function texto(valor: unknown, porDefecto: string): string {
   if (typeof valor !== "string") return porDefecto;
@@ -94,6 +104,7 @@ export function leerColecciones(config_data?: Record<string, unknown>): Coleccio
     if (!guardada) return { ...defecto };
     return {
       id: defecto.id,
+      tipo_prenda: categoriaValida(guardada.tipo_prenda) ? guardada.tipo_prenda : defecto.id,
       nombre: texto(guardada.nombre, defecto.nombre),
       subtitulo: texto(guardada.subtitulo, defecto.subtitulo),
       descripcion: texto(guardada.descripcion, defecto.descripcion),
@@ -107,8 +118,10 @@ export function serializarColecciones(lista: ColeccionConfig[]): ColeccionConfig
   return CATEGORIAS_COLECCION.map((id) => {
     const defecto = COLECCIONES_DEFAULT.find((c) => c.id === id)!;
     const actual = lista.find((c) => c.id === id);
+    const tipo = actual?.tipo_prenda;
     return {
       id,
+      tipo_prenda: categoriaValida(tipo) ? tipo : id,
       nombre: texto(actual?.nombre, defecto.nombre),
       subtitulo: texto(actual?.subtitulo, defecto.subtitulo),
       descripcion: texto(actual?.descripcion, defecto.descripcion),

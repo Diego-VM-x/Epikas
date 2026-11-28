@@ -1,5 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+/** Estado mutable del hook simulado: por defecto la config ya cargó. */
+const estadoHero = { cargando: false };
 
 const config = {
   titulo_linea1: "TU FE,",
@@ -17,7 +20,12 @@ const config = {
 };
 
 vi.mock("../hooks/usePortadaConfig", () => ({
-  usePortadaConfig: () => ({ config, loading: false, updateField: vi.fn(), defaults: config }),
+  usePortadaConfig: () => ({
+    config,
+    loading: estadoHero.cargando,
+    updateField: vi.fn(),
+    defaults: config,
+  }),
 }));
 vi.mock("../contexts/CurrencyContext", () => ({
   useCurrency: () => ({
@@ -33,6 +41,7 @@ vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
 
 import Portada from "../components/Portada";
+import { urlImagenConVersion } from "../lib/galeria";
 import type { Producto } from "../types";
 
 const producto: Producto = {
@@ -56,10 +65,15 @@ const productos: Producto[] = [
 /** Detecta emojis pictográficos (sin tocar acentos ni signos tipográficos). */
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]|\uFE0F/u;
 
+beforeEach(() => {
+  estadoHero.cargando = false;
+});
+
 afterEach(() => {
   cleanup();
   config.destacados_ids = [];
   config.producto_destacado_id = null;
+  estadoHero.cargando = false;
 });
 
 describe("primera impresión del inicio (hero centrado sin marca ni destacados)", () => {
@@ -70,6 +84,39 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     expect(hero?.getAttribute("style")).toContain("hero-banner.png");
     expect(hero?.getAttribute("style")).toContain("background-size: cover");
     expect(hero?.getAttribute("style")).toContain("background-position: center");
+  });
+
+  it("mientras carga no pinta el banner por defecto y mantiene el fondo vino", () => {
+    estadoHero.cargando = true;
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const hero = screen.getByTestId("hero-copia").closest("section") as HTMLElement;
+    const estilo = hero.getAttribute("style") ?? "";
+    expect(hero.className).toContain("bg-vino-950");
+    expect(estilo).not.toContain("background-image");
+    expect(estilo).not.toContain("hero-banner.png");
+  });
+
+  it("al cargar usa la URL configurada con un parámetro v que invalida la caché", () => {
+    estadoHero.cargando = false;
+    render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
+
+    const hero = screen.getByTestId("hero-copia").closest("section") as HTMLElement;
+    const estilo = hero.getAttribute("style") ?? "";
+    expect(estilo).toContain("background-image");
+    expect(estilo).toContain(config.banner_url);
+    expect(estilo).toContain("v=");
+    expect(estilo).toContain(urlImagenConVersion(config.banner_url));
+  });
+
+  it("urlImagenConVersion es determinista y respeta una query existente", () => {
+    expect(urlImagenConVersion("/hero-banner.png")).toBe("/hero-banner.png?v=%2Fhero-banner.png");
+
+    const tigris = "https://epikas-catalogo.t3.storage.dev/catalogo/banner.png";
+    expect(urlImagenConVersion(tigris)).toBe(
+      `/api/image?key=catalogo%2Fbanner.png&v=${encodeURIComponent(tigris)}`,
+    );
+    expect(urlImagenConVersion(tigris)).toBe(urlImagenConVersion(tigris));
   });
 
   it("muestra el titular centrado y conserva el texto configurable", () => {

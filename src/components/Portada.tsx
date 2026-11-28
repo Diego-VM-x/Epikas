@@ -2,6 +2,7 @@ import { useState } from "react";
 import { enlaceWhatsApp, type Producto } from "../types";
 
 import { trackEvent } from "../lib/analytics";
+import { urlImagenConVersion } from "../lib/galeria";
 import { usePortadaConfig } from "../hooks/usePortadaConfig";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
 import { IconoDestello, IconoExplorar, IconoWhatsApp } from "./icons";
@@ -103,8 +104,18 @@ function InlineEdit({
  * Cada bloque visible entra con un Reveal escalonado (0 / 80 / 140 / 200 ms).
  */
 export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
-  const { config, updateField } = usePortadaConfig();
+  const { config, loading, updateField } = usePortadaConfig();
   const [editing, setEditing] = useState<string | null>(null);
+
+  // Mientras carga la configuración no se pinta el banner por defecto: se ve
+  // el fondo vino oscuro y el velo, sin la foto vieja "parpadeando".
+  const estiloFondo = loading
+    ? undefined
+    : {
+        backgroundImage: `url('${urlImagenConVersion(config.banner_url || "/hero-banner.png")}')`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      };
 
   function handleSave(field: string, value: string) {
     updateField(field as keyof import("../hooks/usePortadaConfig").PortadaConfig, value);
@@ -115,12 +126,8 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
     <section
       id="inicio"
       aria-label="Portada de Epikas"
-      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 pb-10 pt-24 text-white sm:pt-28 lg:pb-12 lg:pt-32"
-      style={{
-        backgroundImage: `url('${config.banner_url || "/hero-banner.png"}')`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 bg-vino-950 pb-10 pt-24 text-white sm:pt-28 lg:pb-12 lg:pt-32"
+      style={estiloFondo}
     >
       {/* Velo de lectura: garantiza contraste sobre cualquier banner elegido */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-vino-950/90 via-vino-950/75 to-vino-950/95" />

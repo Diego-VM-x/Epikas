@@ -6,6 +6,9 @@ interface RevealProps {
   className?: string;
 }
 
+/** Margen de seguridad: si el observer no responde, el contenido nunca queda oculto. */
+const TIEMPO_SEGURIDAD = 1500;
+
 export default function Reveal({ children, delay = 0, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -19,7 +22,19 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
         ? window.matchMedia("(prefers-reduced-motion: reduce)")
         : null;
 
-    const mostrar = () => setVisible(true);
+    let temporizador: number | undefined;
+
+    const cancelarSeguridad = () => {
+      if (temporizador !== undefined) {
+        window.clearTimeout(temporizador);
+        temporizador = undefined;
+      }
+    };
+
+    const mostrar = () => {
+      cancelarSeguridad();
+      setVisible(true);
+    };
 
     // Sin animación (o sin IntersectionObserver): se muestra de inmediato.
     if (mq?.matches || typeof IntersectionObserver === "undefined") {
@@ -27,17 +42,36 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
       return;
     }
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          mostrar();
-          io.unobserve(el);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
-    );
-    io.observe(el);
+    // Ya pintado dentro del viewport: revelar en el primer frame, sin esperar al observer.
+    // El guarde de dimensiones evita falsos positivos en entornos sin layout (jsdom).
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+      mostrar();
+      return;
+    }
+
+    let io: IntersectionObserver;
+    try {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          // El observer respondió (aunque sea "no intersecta"): funciona, fuera respaldo.
+          cancelarSeguridad();
+          if (entry.isIntersecting) {
+            mostrar();
+            io.unobserve(el);
+            io.disconnect();
+          }
+        },
+        { threshold: 0.05, rootMargin: "0px 0px -40px 0px" },
+      );
+      io.observe(el);
+    } catch {
+      mostrar();
+      return;
+    }
+
+    // Si el observer nunca notifica (fallo de implementación), el contenido aparece igual.
+    temporizador = window.setTimeout(mostrar, TIEMPO_SEGURIDAD);
 
     // Si el usuario activa "reducir movimiento" mientras la página está abierta.
     const alCambiar = (evento: MediaQueryListEvent) => {
@@ -50,6 +84,7 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
 
     return () => {
       mq?.removeEventListener?.("change", alCambiar);
+      cancelarSeguridad();
       io.unobserve(el);
       io.disconnect();
     };

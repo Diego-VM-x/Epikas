@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+vi.mock("../lib/uploadImage", () => ({
+  subirImagen: vi.fn(async (archivo: File) => `/subidas/${archivo.name}`),
+  eliminarImagen: vi.fn(async () => undefined),
+  extraerRutaStorage: vi.fn(() => null),
+}));
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { subirImagen } from "../lib/uploadImage";
 import AdminPanel from "../components/AdminPanel";
 
 afterEach(cleanup);
@@ -148,7 +154,7 @@ describe("formulario del panel de administración", () => {
     expect(tieneEmoji).toBe(false);
   });
 
-  it("permite añadir y quitar URLs de imagen y valoraciones antes de guardar", () => {
+  it("permite añadir y quitar URLs de imagen; el admin ya no crea valoraciones", () => {
     const onSave = vi.fn();
     render(
       <AdminPanel
@@ -174,7 +180,6 @@ describe("formulario del panel de administración", () => {
     });
     fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: "549" } });
 
-    // Dos imágenes: la primera se convierte en portada; quitamos la segunda.
     const inputImagen = screen.getByLabelText("Añadir imagen");
     fireEvent.change(inputImagen, { target: { value: "https://img.example/portada.webp" } });
     fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
@@ -186,38 +191,65 @@ describe("formulario del panel de administración", () => {
     expect(screen.queryByText("https://img.example/detalle.webp")).toBeNull();
     expect(screen.getByText("https://img.example/portada.webp")).not.toBeNull();
 
-    // Dos valoraciones: quitamos la segunda y guardamos la primera.
-    fireEvent.change(screen.getByLabelText("Autor de la valoración"), {
-      target: { value: "Ana" },
-    });
-    fireEvent.change(screen.getByLabelText("Estrellas de la valoración"), {
-      target: { value: "4" },
-    });
-    fireEvent.change(screen.getByLabelText("Comentario de la valoración"), {
-      target: { value: "Muy bonito" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Añadir valoración" }));
-
-    fireEvent.change(screen.getByLabelText("Autor de la valoración"), {
-      target: { value: "Luis" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Añadir valoración" }));
-    expect(screen.getAllByTestId("valoracion-form")).toHaveLength(2);
-
-    fireEvent.click(screen.getByRole("button", { name: "Quitar valoración de Luis" }));
-    expect(screen.getAllByTestId("valoracion-form")).toHaveLength(1);
-    expect(screen.queryByText("Luis")).toBeNull();
+    expect(screen.queryByLabelText("Autor de la valoración")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Añadir valoración" })).toBeNull();
+    expect(screen.getByText(/los clientes desde el detalle/i)).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
     const guardado = onSave.mock.calls[0][0];
     expect(guardado.imagen).toBe("https://img.example/portada.webp");
     expect(guardado.imagenes).toEqual(["https://img.example/portada.webp"]);
-    expect(guardado.valoraciones).toHaveLength(1);
-    expect(guardado.valoraciones[0]).toMatchObject({
-      autor: "Ana",
-      estrellas: 4,
-      comentario: "Muy bonito",
+    expect(guardado.valoraciones).toEqual([]);
+  });
+
+  it("añade varias fotos a la misma pieza sin borrar las anteriores", async () => {
+    const onSave = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={onSave}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+    fireEvent.change(screen.getByLabelText(/nombre \*/i), {
+      target: { value: "Rosario con galería" },
     });
+    fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: "549" } });
+
+    const inputUrl = screen.getByLabelText("Añadir imagen");
+    fireEvent.change(inputUrl, { target: { value: "https://img.example/portada.webp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
+
+    const inputFotos = document.getElementById("admin-fotos-galeria") as HTMLInputElement;
+    const uno = new File(["a"], "uno.webp", { type: "image/webp" });
+    const dos = new File(["b"], "dos.webp", { type: "image/webp" });
+    Object.defineProperty(inputFotos, "files", { value: [uno, dos], configurable: true });
+    fireEvent.change(inputFotos);
+
+    await waitFor(() => expect(screen.getByText("/subidas/dos.webp")).not.toBeNull());
+    expect(subirImagen).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("https://img.example/portada.webp")).not.toBeNull();
+    expect(screen.getByText("/subidas/uno.webp")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
+    const guardado = onSave.mock.calls[0][0];
+    expect(guardado.imagenes).toEqual([
+      "https://img.example/portada.webp",
+      "/subidas/uno.webp",
+      "/subidas/dos.webp",
+    ]);
   });
 });

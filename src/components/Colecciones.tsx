@@ -1,4 +1,4 @@
-import type { Categoria } from "../types";
+import { nombreCategoria, type Categoria } from "../types";
 import { urlImagen } from "../lib/galeria";
 import { leerColecciones } from "../lib/colecciones";
 import Reveal from "./Reveal";
@@ -35,7 +35,7 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
             <Reveal key={c.id} delay={i * 80}>
               <button
                 onClick={() => {
-                  onCategoria(c.id);
+                  onCategoria(c.tipo_prenda);
                   irA("catalogo");
                 }}
                 className="group flex h-full w-full flex-col items-center rounded-lg border border-oro-500/15 bg-vino-900/40 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:bg-vino-900/80 hover:shadow-xl hover:shadow-oro-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400/60 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none"
@@ -52,6 +52,9 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
                   {c.nombre}
                 </span>
                 <span className="font-serif text-[10px] italic text-stone-400">{c.subtitulo}</span>
+                <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-oro-300/80">
+                  {nombreCategoria(c.tipo_prenda)}
+                </span>
                 <span className="mt-1.5 line-clamp-2 font-serif text-[10px] leading-relaxed text-stone-400/90">
                   {c.descripcion}
                 </span>

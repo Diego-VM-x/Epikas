@@ -102,28 +102,22 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto rounded-lg bg-vino-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg animate-[slideDown_0.25s_ease-out]"
+            className="animar-toast-item pointer-events-auto rounded-lg bg-vino-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg"
           >
             {t.mensaje}
           </div>
         ))}
       </div>
 
-      <style>{`
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-
       {/* Backdrop */}
       <button
         onClick={onClose}
-        className="absolute inset-0 z-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
+        tabIndex={-1}
+        className="animar-fondo absolute inset-0 z-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
       />
 
       {/* Panel */}
-      <div className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <div className="animar-panel relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-2xl">
         {/* Header */}
         <div className="flex flex-shrink-0 items-center justify-between border-b border-stone-200 bg-vino-900 px-6 py-5">
           <div className="flex items-center gap-3">
@@ -135,7 +129,8 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
           </div>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-vino-700 text-marfil-100/70 transition hover:border-oro-400 hover:text-oro-400"
+            aria-label="Cerrar carrito"
+            className="control-suave foco-oro flex h-9 w-9 items-center justify-center rounded-full border border-vino-700 text-marfil-100/70 hover:border-oro-400 hover:text-oro-400"
           >
             <IconoCerrar className="h-4 w-4" />
           </button>
@@ -155,7 +150,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
               </p>
               <button
                 onClick={onClose}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-vino-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 transition hover:bg-vino-800"
+                className="control-suave foco-oro mt-8 inline-flex items-center gap-2 rounded-full bg-vino-900 px-8 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 hover:bg-vino-800"
               >
                 <IconoExplorar className="h-4 w-4" />
                 Explorar catálogo
@@ -166,8 +161,12 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
               {/* Cart Items */}
               <div className="px-5 pt-4">
                 <ul className="divide-y divide-stone-200">
-                  {items.map((item) => (
-                    <li key={item.producto.id} className="py-4 first:pt-0 last:pb-0">
+                  {items.map((item, i) => (
+                    <li
+                      key={item.producto.id}
+                      className="animar-entrada transicion-suave rounded-lg py-4 first:pt-0 last:pb-0 hover:bg-marfil-50/70"
+                      style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
+                    >
                       <div className="flex gap-4">
                         {/* Product Image */}
                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
@@ -241,7 +240,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                                 onClick={() =>
                                   handleMoveToSaved(item.producto.nombre, item.producto.id)
                                 }
-                                className="rounded-full border border-vino-900/20 px-3 py-1.5 text-[11px] font-semibold text-vino-800 transition hover:border-oro-500 hover:bg-oro-500/10"
+                                className="control-suave foco-oro rounded-full border border-vino-900/20 px-3 py-1.5 text-[11px] font-semibold text-vino-800 hover:border-oro-500 hover:bg-oro-500/10"
                               >
                                 Guardar para después
                               </button>
@@ -262,7 +261,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                           {/* Remove */}
                           <button
                             onClick={() => handleRemove(item.producto.nombre, item.producto.id)}
-                            className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vino-700 transition hover:text-red-600"
+                            className="control-suave foco-oro mt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vino-700 hover:text-red-600"
                           >
                             Eliminar
                           </button>
@@ -290,7 +289,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                   href={enlaceWhatsApp(mensajeWhatsApp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700"
+                  className="control-suave foco-oro mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 hover:bg-emerald-700"
                 >
                   <IconoWhatsApp className="h-5 w-5 shrink-0" />
                   Pedir por WhatsApp
@@ -320,8 +319,12 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
               </h4>
 
               <ul className="mt-3 divide-y divide-stone-100">
-                {saved.map((s) => (
-                  <li key={s.producto.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                {saved.map((s, i) => (
+                  <li
+                    key={s.producto.id}
+                    className="animar-entrada transicion-suave flex gap-3 rounded-lg py-3 first:pt-0 last:pb-0 hover:bg-marfil-50/70"
+                    style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
+                  >
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       {s.producto.imagen ? (
                         <img
@@ -349,13 +352,13 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                       <div className="mt-1.5 flex items-center gap-3">
                         <button
                           onClick={() => handleMoveToCart(s.producto.nombre, s.producto.id)}
-                          className="rounded-lg bg-oro-400/10 px-2.5 py-1 text-[11px] font-semibold text-vino-900 transition hover:bg-oro-400/20"
+                          className="control-suave foco-oro rounded-lg bg-oro-400/10 px-2.5 py-1 text-[11px] font-semibold text-vino-900 hover:bg-oro-400/20"
                         >
                           Mover al carrito
                         </button>
                         <button
                           onClick={() => handleDeleteSaved(s.producto.nombre, s.producto.id)}
-                          className="text-[11px] font-medium text-stone-400 transition hover:text-red-500"
+                          className="control-suave foco-oro text-[11px] font-medium text-stone-400 hover:text-red-500"
                         >
                           Eliminar
                         </button>

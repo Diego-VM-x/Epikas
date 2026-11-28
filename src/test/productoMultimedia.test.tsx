@@ -3,6 +3,22 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
+vi.mock("../lib/valoraciones", () => ({
+  listarValoraciones: vi.fn(async () => []),
+  guardarValoracion: vi.fn(async () => ({
+    id: "v-nueva",
+    uid: "u-1",
+    autor: "Marta",
+    estrellas: 4,
+    comentario: "Preciosa",
+    fecha: "2026-02-01",
+  })),
+}));
+vi.mock("../contexts/AuthContext", () => ({
+  useAuth: () => ({
+    user: { id: "u-1", uid: "u-1", email: "marta@example.com", nombre: "Marta" },
+  }),
+}));
 vi.mock("../contexts/CurrencyContext", () => ({
   useCurrency: () => ({
     moneda: "USD",
@@ -27,11 +43,14 @@ vi.mock("firebase/firestore", () => ({
 import DetalleModal from "../components/DetalleModal";
 import type { Producto } from "../types";
 import { guardarProducto, mapearProducto } from "../lib/firestore/productos";
+import { guardarValoracion, listarValoraciones } from "../lib/valoraciones";
 import { setDoc } from "firebase/firestore";
 
 afterEach(() => {
   cleanup();
   vi.mocked(setDoc).mockClear();
+  vi.mocked(guardarValoracion).mockClear();
+  vi.mocked(listarValoraciones).mockClear();
 });
 
 const producto: Producto = {
@@ -107,6 +126,52 @@ describe("detalle multimodal", () => {
     expect(whatsapp.className).toContain("bg-emerald-600");
     expect(whatsapp.querySelector("svg")).not.toBeNull();
     expect(whatsapp.querySelector('path[d^="M20.5 11.5"]')).not.toBeNull();
+  });
+
+  it("permite al usuario elegir 4 estrellas y publicar su valoración", async () => {
+    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Valorar con 4 estrellas" }));
+    expect(
+      screen.getByRole("button", { name: "Valorar con 4 estrellas" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    fireEvent.change(screen.getByLabelText("Tu nombre"), { target: { value: "Marta" } });
+    fireEvent.change(screen.getByLabelText("Tu comentario"), { target: { value: "Preciosa" } });
+    fireEvent.click(screen.getByRole("button", { name: "Publicar valoración" }));
+
+    expect(await screen.findByText("¡Gracias por tu valoración!")).not.toBeNull();
+    expect(guardarValoracion).toHaveBeenCalledWith(
+      "p-1",
+      expect.objectContaining({ autor: "Marta", estrellas: 4, comentario: "Preciosa" }),
+    );
+  });
+
+  it("incorpora las valoraciones remotas al promedio y a la cantidad", async () => {
+    vi.mocked(listarValoraciones).mockResolvedValueOnce([
+      {
+        id: "v-remota",
+        uid: "u-9",
+        autor: "Remote",
+        estrellas: 3,
+        comentario: "Desde el servidor",
+        fecha: "2026-02-01",
+      },
+    ]);
+
+    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+
+    expect(await screen.findByText("Remote")).not.toBeNull();
+    expect(screen.getByTestId("promedio-valoraciones").textContent).toBe("4.0");
+    expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("3 valoraciones");
+    expect(screen.getAllByTestId("valoracion")).toHaveLength(3);
+  });
+
+  it("usa estrellas SVG con data-testid y nunca emojis", () => {
+    const { container } = render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+    const estrellas = screen.getAllByTestId("estrella");
+    expect(estrellas.length).toBeGreaterThan(0);
+    expect(estrellas.every((e) => e.tagName.toLowerCase() === "svg")).toBe(true);
+    expect(container.textContent).not.toMatch(/[★⭐]/);
   });
 });
 

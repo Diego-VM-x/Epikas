@@ -88,9 +88,11 @@ export default function EpikasDynamicPage(props: DynamicPageProps) {
 
   return (
     <>
-      {sorted.map((section) => (
+      {sorted.map((section, i) => (
         <section key={section.id}>
-          <Reveal>{renderSection(section.component_name, props, section)}</Reveal>
+          <Reveal delay={Math.min(i, 3) * 70}>
+            {renderSection(section.component_name, props, section)}
+          </Reveal>
         </section>
       ))}
     </>

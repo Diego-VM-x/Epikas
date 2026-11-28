@@ -51,7 +51,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     const tipo = objeto.ContentType ?? TIPOS[extension] ?? "application/octet-stream";
 
     res.setHeader?.("Content-Type", tipo);
-    res.setHeader?.("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader?.("Cache-Control", "public, max-age=0, must-revalidate");
     const bytes = await objeto.Body?.transformToByteArray();
     if (!bytes) {
       res.status(404).json({ error: "Sin contenido" });
