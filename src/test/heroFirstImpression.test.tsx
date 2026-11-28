@@ -99,4 +99,45 @@ describe("primera impresión del inicio", () => {
     expect(screen.getAllByText(/Cruz Elegida/i).length).toBeGreaterThan(0);
     config.producto_destacado_id = null;
   });
+
+  it("llena el hueco central con tres beneficios e iconos SVG, sin emojis", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    const beneficios = screen.getByTestId("hero-beneficios");
+    expect(beneficios).not.toBeNull();
+    expect(beneficios.textContent).toContain("Bendecida en el taller");
+    expect(beneficios.textContent).toContain("Plata .925 y oro 18k");
+    expect(beneficios.textContent).toContain("Envío a todo Venezuela");
+    expect(beneficios.querySelectorAll("svg")).toHaveLength(3);
+    expect(beneficios.textContent).not.toMatch(/✨|💬|🔗|🇲🇽|🛡️/);
+  });
+
+  it("sitúa la franja de beneficios entre la copia/CTA y la vitrina, sin hueco vacío", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    const beneficios = screen.getByTestId("hero-beneficios");
+    const copia = screen.getByTestId("hero-copia");
+    const cta = screen.getByRole("button", { name: /explorar catálogo/i });
+    const vitrina = screen.getByTestId("hero-vitrina");
+    const destacados = screen.getByTestId("hero-destacado");
+    const siguiente = Node.DOCUMENT_POSITION_FOLLOWING;
+
+    // Todas las zonas comparten el mismo grid del hero.
+    const grid = beneficios.parentElement;
+    expect(grid?.contains(copia)).toBe(true);
+    expect(grid?.contains(vitrina)).toBe(true);
+    expect(grid?.classList.contains("lg:grid-cols-12")).toBe(true);
+
+    // En móvil los beneficios van justo bajo el CTA y antes de la firma y la vitrina;
+    // en escritorio la columna central separa la copia de la pieza destacada.
+    expect(copia.compareDocumentPosition(beneficios) & siguiente).toBeTruthy();
+    expect(cta.compareDocumentPosition(beneficios) & siguiente).toBeTruthy();
+    expect(beneficios.compareDocumentPosition(destacados) & siguiente).toBeTruthy();
+    expect(beneficios.compareDocumentPosition(vitrina) & siguiente).toBeTruthy();
+
+    // La franja es compacta en móvil (3 en fila) y columna vertical en lg+.
+    expect(beneficios.className).toContain("grid-cols-3");
+    expect(beneficios.className).toContain("lg:grid-cols-1");
+    expect(beneficios.className).toContain("lg:row-span-2");
+  });
 });

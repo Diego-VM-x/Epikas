@@ -13,8 +13,10 @@ import {
   IconoBorrar,
   IconoCaja,
   IconoCerrar,
+  IconoCheck,
   IconoCruz,
   IconoEditar,
+  IconoEscudo,
   IconoGema,
   IconoMas,
   IconoOrdenar,
@@ -73,8 +75,16 @@ const FORM_VACIO: Formulario = {
 };
 
 const campo =
-  "mt-1.5 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20";
-const etiqueta = "mt-4 block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
+  "mt-1.5 min-h-11 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition-all duration-200 placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20 motion-reduce:transition-none";
+const etiqueta = "block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
+
+/** Mismo ancho para las tres pestañas: evita saltos de layout al cambiar de sección. */
+const ANCHO_CONTENIDO = "mx-auto w-full max-w-5xl";
+
+const BOTON_PRIMARIO =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-oro-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/40 active:translate-y-0 motion-reduce:transition-none sm:px-8 sm:text-sm";
+const BOTON_SECUNDARIO =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-stone-600 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stone-300/40 motion-reduce:transition-none sm:px-8 sm:text-sm";
 
 const TABS: {
   id: TabId;
@@ -186,7 +196,7 @@ export default function AdminPanel({
           </p>
           <button
             onClick={onClose}
-            className="mt-6 w-full rounded-full bg-vino-900 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200"
+            className="mt-6 min-h-11 w-full rounded-full bg-vino-900 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 transition-all duration-200 hover:bg-vino-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-900/30 motion-reduce:transition-none"
           >
             Cerrar
           </button>
@@ -264,7 +274,7 @@ export default function AdminPanel({
     <div className="fixed inset-0 z-[90] overflow-y-auto bg-vino-950/97 backdrop-blur-sm">
       <div className="mx-auto flex min-h-full w-full max-w-[1700px] flex-col lg:flex-row">
         {/* Menú lateral */}
-        <aside className="shrink-0 border-b border-oro-400/20 bg-vino-900/60 px-5 py-6 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-10">
+        <aside className="flex shrink-0 flex-col border-b border-oro-400/20 bg-vino-900/60 px-5 py-6 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-10">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-oro-400">
@@ -275,7 +285,7 @@ export default function AdminPanel({
             <button
               onClick={onClose}
               aria-label="Cerrar panel"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
             >
               <IconoCerrar className="h-5 w-5" />
             </button>
@@ -306,7 +316,7 @@ export default function AdminPanel({
                     setFormMostrar(false);
                   }}
                   aria-current={activeTab === tab.id ? "page" : undefined}
-                  className={`min-w-max rounded-xl border px-4 py-3 text-left transition lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
+                  className={`min-h-11 min-w-max rounded-xl border px-4 py-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
                     activeTab === tab.id
                       ? "border-oro-400 bg-oro-400 text-vino-950 shadow-lg"
                       : "border-oro-400/20 text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900"
@@ -328,17 +338,20 @@ export default function AdminPanel({
             })}
           </nav>
 
-          <div className="mt-8 hidden rounded-xl border border-oro-400/20 bg-vino-950/60 p-4 lg:block">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
-              Acceso seguro
-            </p>
+          <div className="mt-6 rounded-xl border border-oro-400/20 bg-vino-950/60 p-4 lg:mt-auto">
+            <div className="flex items-center gap-2">
+              <IconoEscudo className="h-4 w-4 shrink-0 text-oro-400" />
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
+                Acceso seguro
+              </p>
+            </div>
             <p className="mt-2 text-[11px] leading-relaxed text-marfil-100/60">
               Solo los correos autorizados pueden entrar aquí. Las imágenes y los datos están
               protegidos por reglas de Firebase.
             </p>
             <button
               onClick={onLogout}
-              className="mt-4 w-full rounded-full border border-oro-400/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+              className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-oro-400/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-oro-300 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
             >
               Cerrar sesión
             </button>
@@ -347,7 +360,7 @@ export default function AdminPanel({
 
         {/* Contenido */}
         <main className="min-w-0 flex-1 px-5 py-6 lg:px-10 lg:py-10">
-          <div className="mb-7 border-b border-oro-400/15 pb-6">
+          <div className={`${ANCHO_CONTENIDO} mb-7 border-b border-oro-400/15 pb-6`}>
             <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-oro-400">
               Administración
             </p>
@@ -359,18 +372,21 @@ export default function AdminPanel({
 
           {/* Tab Content */}
           {activeTab === "productos" && (
-            <>
+            <div className={ANCHO_CONTENIDO}>
               {formMostrar ? (
                 <form
                   onSubmit={manejarEnvio}
-                  className="max-w-3xl rounded-xl border border-stone-200 bg-white p-5 sm:p-8"
+                  className="w-full rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8"
                 >
                   <h3 className="font-display text-xl font-bold text-vino-900">
                     {form.id ? "Editar producto" : "Nuevo producto"}
                   </h3>
 
                   {errores.length > 0 && (
-                    <div className="mt-4 rounded-lg bg-red-50 p-4">
+                    <div
+                      role="alert"
+                      className="mt-5 space-y-1 rounded-lg border border-red-200 bg-red-50 p-4"
+                    >
                       {errores.map((err, i) => (
                         <p key={i} className="text-sm text-red-600">
                           {err}
@@ -382,7 +398,7 @@ export default function AdminPanel({
                   <p className="mt-7 border-b border-stone-200 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
                     Datos de la pieza
                   </p>
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
                     <div>
                       <label htmlFor="admin-nombre" className={etiqueta}>
                         Nombre *
@@ -514,7 +530,7 @@ export default function AdminPanel({
                     </div>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-6">
                     <label htmlFor="admin-descripcion" className={etiqueta}>
                       Descripción
                     </label>
@@ -530,7 +546,7 @@ export default function AdminPanel({
                     </p>
                   </div>
 
-                  <div className="mt-5 rounded-xl border border-oro-500/30 bg-vino-950 p-4 text-marfil-100">
+                  <div className="mt-6 rounded-xl border border-oro-500/30 bg-vino-950 p-4 text-marfil-100 sm:p-5">
                     <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-oro-300">
                       Vista previa en vivo
                     </p>
@@ -563,7 +579,7 @@ export default function AdminPanel({
                     </div>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-6">
                     <label className={etiqueta}>Imagen</label>
                     <ImageUpload
                       productoId={form.id || "nuevo-" + Date.now()}
@@ -573,7 +589,7 @@ export default function AdminPanel({
                     />
                   </div>
 
-                  <div className="mt-5 flex flex-wrap gap-6">
+                  <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
                     <label className="flex cursor-pointer items-center gap-2 text-sm text-tinta/70">
                       <input
                         type="checkbox"
@@ -594,17 +610,14 @@ export default function AdminPanel({
                     </label>
                   </div>
 
-                  <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:gap-4">
-                    <button
-                      type="submit"
-                      className="rounded-full bg-oro-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-oro-300 sm:px-8 sm:text-sm"
-                    >
+                  <div className="mt-6 flex flex-col gap-3 border-t border-stone-200 pt-6 sm:mt-8 sm:flex-row sm:gap-4">
+                    <button type="submit" className={`${BOTON_PRIMARIO} w-full sm:w-auto`}>
                       {form.id ? "Guardar cambios" : "Agregar producto"}
                     </button>
                     <button
                       type="button"
                       onClick={cancelarEdicion}
-                      className="rounded-full border border-stone-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 transition hover:border-stone-400 sm:px-8 sm:text-sm"
+                      className={`${BOTON_SECUNDARIO} w-full sm:w-auto`}
                     >
                       Cancelar
                     </button>
@@ -620,7 +633,7 @@ export default function AdminPanel({
                         setFormMostrar(true);
                         setErrores([]);
                       }}
-                      className="flex items-center gap-2 rounded-full bg-oro-400 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-vino-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-oro-300 sm:px-6 sm:py-3 sm:text-sm sm:tracking-[0.16em]"
+                      className={BOTON_PRIMARIO}
                     >
                       <IconoMas className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       Nuevo producto
@@ -712,9 +725,11 @@ export default function AdminPanel({
                       </tbody>
                     </table>
                     {productos.length === 0 && (
-                      <div className="py-16 text-center">
-                        <p className="text-stone-500">
-                          Aún no hay piezas. Crea la primera para probar el catálogo.
+                      <div className="px-5 py-16 text-center">
+                        <IconoCaja className="mx-auto h-9 w-9 text-stone-300" />
+                        <p className="mt-3 font-medium text-vino-900">Aún no hay piezas</p>
+                        <p className="mt-1 text-sm text-stone-500">
+                          Crea la primera para probar el catálogo.
                         </p>
                       </div>
                     )}
@@ -723,19 +738,22 @@ export default function AdminPanel({
                   {/* Mobile cards */}
                   <div className="space-y-3 sm:hidden">
                     {productos.map((p) => (
-                      <div key={p.id} className="rounded-xl border border-stone-200 bg-white p-4">
+                      <div
+                        key={p.id}
+                        className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
+                      >
                         <div className="flex items-start gap-3">
                           {p.imagen && (
                             <img
                               src={urlImagen(p.imagen)}
                               alt={p.nombre}
-                              className="h-14 w-14 rounded-lg object-cover"
+                              className="h-14 w-14 shrink-0 rounded-lg object-cover"
                             />
                           )}
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-vino-900 truncate">{p.nombre}</p>
-                            <p className="text-xs text-stone-500">{p.material}</p>
-                            <div className="mt-1 flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-vino-900">{p.nombre}</p>
+                            <p className="truncate text-xs text-stone-500">{p.material}</p>
+                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                               <span className="text-sm font-semibold text-vino-800">
                                 {formatearPrecio(p.precio)}
                               </span>
@@ -743,71 +761,80 @@ export default function AdminPanel({
                                 {nombreCategoria(p.categoria)}
                               </span>
                             </div>
-                            <div className="mt-1.5 flex flex-wrap gap-1.5">
-                              {p.nuevo && (
-                                <span className="rounded-full bg-oro-400 px-2 py-0.5 text-[9px] font-bold uppercase text-vino-950">
-                                  Nuevo
-                                </span>
-                              )}
-                              {p.favorito && (
-                                <span className="rounded-full border border-oro-400/50 px-2 py-0.5 text-[9px] font-bold uppercase text-oro-600">
-                                  Favorito
-                                </span>
-                              )}
-                            </div>
                           </div>
-                          <div className="flex gap-1.5">
-                            <button
-                              onClick={() => iniciarEdicion(p)}
-                              className="flex h-9 items-center gap-1 rounded-full bg-stone-100 px-2.5 text-[10px] font-semibold text-stone-700"
-                              title="Editar"
-                            >
-                              <IconoEditar className="h-3.5 w-3.5" />
-                              Editar
-                            </button>
-                            <button
-                              onClick={() => setIdBorrando(p.id)}
-                              className="flex h-9 items-center gap-1 rounded-full border border-vino-600/30 px-2.5 text-[10px] font-semibold text-vino-700"
-                              title="Eliminar"
-                            >
-                              <IconoBorrar className="h-3.5 w-3.5" />
-                              Eliminar
-                            </button>
-                          </div>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {p.nuevo && (
+                            <span className="rounded-full bg-oro-400 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-vino-950">
+                              Nuevo
+                            </span>
+                          )}
+                          {p.favorito && (
+                            <span className="rounded-full border border-oro-400/50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-oro-600">
+                              Favorito
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-stone-100 pt-4">
+                          <button
+                            onClick={() => iniciarEdicion(p)}
+                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-stone-100 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+                            title="Editar"
+                          >
+                            <IconoEditar className="h-4 w-4" />
+                            Editar
+                          </button>
+                          <button
+                            onClick={() => setIdBorrando(p.id)}
+                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-vino-600/30 px-2 text-[11px] font-semibold text-vino-700 transition-all duration-200 hover:bg-vino-600 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-600/30 motion-reduce:transition-none"
+                            title="Eliminar"
+                          >
+                            <IconoBorrar className="h-4 w-4" />
+                            Eliminar
+                          </button>
                         </div>
                       </div>
                     ))}
                     {productos.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-stone-300 py-14 text-center">
-                        <p className="text-stone-500">
-                          Aún no hay piezas. Crea la primera para probar el catálogo.
+                      <div className="rounded-xl border border-dashed border-stone-300 px-5 py-14 text-center">
+                        <IconoCaja className="mx-auto h-9 w-9 text-stone-300" />
+                        <p className="mt-3 font-medium text-vino-900">Aún no hay piezas</p>
+                        <p className="mt-1 text-sm text-stone-500">
+                          Crea la primera para probar el catálogo.
                         </p>
                       </div>
                     )}
                   </div>
                 </>
               )}
-            </>
+            </div>
           )}
 
           {activeTab === "secciones" && (
-            <SectionManager
-              sections={sections}
-              productos={productos}
-              onToggle={onSectionToggle}
-              onReorder={onSectionReorder}
-              onUpdateConfig={onSectionUpdateConfig}
-            />
+            <div className={ANCHO_CONTENIDO}>
+              <SectionManager
+                sections={sections}
+                productos={productos}
+                onToggle={onSectionToggle}
+                onReorder={onSectionReorder}
+                onUpdateConfig={onSectionUpdateConfig}
+              />
+            </div>
           )}
 
-          {activeTab === "imagenes" && <GaleriaAdmin />}
+          {activeTab === "imagenes" && (
+            <div className={ANCHO_CONTENIDO}>
+              <GaleriaAdmin />
+            </div>
+          )}
         </main>
 
         {guardado && (
           <div
             role="status"
-            className="fixed bottom-6 left-1/2 z-[95] -translate-x-1/2 rounded-full bg-oro-400 px-6 py-3 text-xs font-bold uppercase tracking-wider text-vino-950 shadow-xl"
+            className="fixed bottom-6 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-2 rounded-full bg-oro-400 px-6 py-3 text-xs font-bold uppercase tracking-wider text-vino-950 shadow-xl"
           >
+            <IconoCheck className="h-4 w-4 shrink-0" />
             Cambios guardados
           </div>
         )}
@@ -830,10 +857,10 @@ export default function AdminPanel({
               <p className="mt-2 text-sm text-stone-500">
                 La pieza dejará de mostrarse en el catálogo. Esta acción no se puede deshacer.
               </p>
-              <div className="mt-6 flex justify-center gap-3">
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   onClick={() => setIdBorrando(null)}
-                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-600"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-600 transition-all duration-200 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stone-300/40 motion-reduce:transition-none"
                 >
                   Cancelar
                 </button>
@@ -842,7 +869,7 @@ export default function AdminPanel({
                     onDelete(idBorrando);
                     setIdBorrando(null);
                   }}
-                  className="rounded-full bg-vino-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-oro-200"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-vino-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-oro-200 transition-all duration-200 hover:bg-vino-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-900/30 motion-reduce:transition-none"
                 >
                   Eliminar pieza
                 </button>

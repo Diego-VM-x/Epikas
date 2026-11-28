@@ -72,4 +72,17 @@ describe("acciones del panel de administración", () => {
     fireEvent.click(screen.getByRole("button", { name: /eliminar pieza/i }));
     expect(onDelete).toHaveBeenCalledWith("p-1");
   });
+
+  it("coloca las acciones móviles en una grilla separada, sin solapamientos", () => {
+    const { container } = renderPanel();
+    const accionesEnGrilla = Array.from(container.querySelectorAll("div")).some(
+      (el) =>
+        typeof el.className === "string" &&
+        el.className.includes("grid-cols-2") &&
+        el.className.includes("border-t"),
+    );
+
+    expect(accionesEnGrilla).toBe(true);
+    expect(screen.getAllByLabelText("Cerrar panel")).toHaveLength(1);
+  });
 });

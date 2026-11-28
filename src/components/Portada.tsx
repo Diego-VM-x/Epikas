@@ -9,10 +9,12 @@ import { mensajeEncargo, mensajePiezaDestacada } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
 import {
   IconoBendicion,
+  IconoCamion,
   IconoCheck,
   IconoDestello,
   IconoEnlace,
   IconoExplorar,
+  IconoGema,
   IconoWhatsApp,
 } from "./icons";
 
@@ -21,6 +23,25 @@ interface PortadaProps {
   esAdmin?: boolean;
   productos?: Producto[];
 }
+
+/** Franja de conversión: ocupa el hueco central del hero en escritorio. */
+const BENEFICIOS = [
+  {
+    texto: "Bendecida en el taller",
+    detalle: "Cada pieza, consagrada en oración",
+    Icono: IconoBendicion,
+  },
+  {
+    texto: "Plata .925 y oro 18k",
+    detalle: "Materiales nobles, sin excepciones",
+    Icono: IconoGema,
+  },
+  {
+    texto: "Envío a todo Venezuela",
+    detalle: "Rastreable, hasta tu puerta",
+    Icono: IconoCamion,
+  },
+] as const;
 
 function EditButton({ onClick }: { onClick: () => void }) {
   return (
@@ -126,7 +147,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
   return (
     <section
       id="inicio"
-      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 pb-12 pt-28 text-white sm:pt-32 lg:pb-16 lg:pt-36"
+      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 pb-10 pt-24 text-white sm:pt-28 lg:pb-12 lg:pt-32"
       style={{
         backgroundImage: `url('${config.banner_url || "/hero-banner.png"}')`,
         backgroundSize: "cover",
@@ -141,9 +162,16 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
       <div className="pointer-events-none absolute -top-24 left-1/4 h-[420px] w-[420px] rounded-full bg-oro-600/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 right-10 h-80 w-80 rounded-full bg-vino-700/25 blur-3xl" />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
-        {/* Izquierda: tipografía, propuesta de valor y CTA principal */}
-        <div className="flex flex-col gap-5 text-center lg:col-span-6 lg:items-start lg:text-left">
+      {/*
+        Grid de tres zonas en escritorio: copia/CTA (6 col) · franja de valor (2 col) ·
+        vitrina (4 col). En móvil todo se apila en orden: copia → beneficios → firma → vitrina.
+      */}
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-start gap-6 px-4 sm:gap-8 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-x-10 lg:gap-y-8 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+        {/* 1 · Izquierda, fila 1: insignias, titular, propuesta y CTA principal */}
+        <div
+          data-testid="hero-copia"
+          className="flex flex-col gap-4 text-center lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:items-start lg:text-left"
+        >
           {/* Insignias */}
           <div className="group relative flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
             <span className="inline-flex items-center space-x-2 rounded-full border border-oro-500/50 bg-vino-800/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-oro-300 shadow-sm">
@@ -221,8 +249,8 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
           </div>
 
           {/* Subtítulo y Escritura */}
-          <div className="space-y-4">
-            <div className="group relative mx-auto max-w-2xl lg:mx-0">
+          <div className="space-y-3">
+            <div className="group relative mx-auto max-w-xl lg:mx-0">
               <p className="text-[clamp(1rem,1.4vw,1.2rem)] font-light leading-relaxed text-marfil-100">
                 {config.subtitulo}
               </p>
@@ -241,7 +269,9 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               )}
             </div>
             <div className="group relative mx-auto max-w-lg border-l-2 border-oro-500/50 py-0.5 pl-3 lg:mx-0">
-              <p className="font-serif text-sm italic text-stone-200">{config.escritura}</p>
+              <p className="font-serif text-sm italic leading-relaxed text-stone-200">
+                {config.escritura}
+              </p>
               <span className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-oro-400">
                 {config.referencia}
               </span>
@@ -321,7 +351,39 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               Artesanía Mexicana de Fe
             </span>
           </div>
+        </div>
 
+        {/*
+          2 · Franja de valor: en móvil aparece justo bajo el CTA (3 tiles en fila);
+          en lg+ se convierte en una columna vertical que ocupa el hueco central.
+        */}
+        <div
+          data-testid="hero-beneficios"
+          aria-label="Por qué elegir Epikas"
+          className="grid grid-cols-3 gap-2 sm:gap-3 lg:col-span-2 lg:col-start-7 lg:row-span-2 lg:grid-cols-1 lg:gap-3"
+        >
+          {BENEFICIOS.map(({ texto, detalle, Icono }) => (
+            <div
+              key={texto}
+              className="flex flex-col items-center gap-1.5 rounded-xl border border-oro-500/25 bg-vino-900/55 px-2 py-2.5 text-center backdrop-blur-sm transition hover:border-oro-400/60 hover:bg-vino-800/70 sm:py-3 lg:gap-2 lg:px-2.5 lg:py-3.5"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 bg-oro-400/10 text-oro-300 sm:h-8 sm:w-8">
+                <Icono className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-display text-[10px] font-semibold leading-snug tracking-wide text-marfil-50 sm:text-[11px] lg:text-xs">
+                  {texto}
+                </span>
+                <span className="mt-0.5 hidden font-sans text-[10px] leading-relaxed text-marfil-100/65 lg:block">
+                  {detalle}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* 3 · Izquierda, fila 2: firma de marca y miniaturas reales */}
+        <div className="flex flex-col gap-4 lg:col-span-6 lg:col-start-1 lg:row-start-2">
           {/* Firma de marca dentro del hero: logo, wordmark y tagline (no repetición del header) */}
           <div className="group relative mx-auto flex w-full max-w-md flex-col items-center gap-1.5 border-t border-oro-500/25 pt-4 lg:mx-0 lg:items-start">
             <div className="flex items-center gap-3">
@@ -385,8 +447,11 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
           )}
         </div>
 
-        {/* Derecha: vitrina de arco de catedral */}
-        <div className="relative flex justify-center lg:col-span-6 lg:justify-end">
+        {/* 4 · Derecha: vitrina de arco de catedral (ocupa las dos filas en escritorio) */}
+        <div
+          data-testid="hero-vitrina"
+          className="relative flex justify-center lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:justify-end"
+        >
           {esAdmin && (
             <div className="absolute right-0 top-0 z-20">
               <button

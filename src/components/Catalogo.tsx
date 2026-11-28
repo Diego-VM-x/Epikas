@@ -30,6 +30,7 @@ import {
   IconoEditar,
   IconoFlecha,
   IconoMedalla,
+  IconoOjo,
   IconoOrdenar,
   IconoPulsera,
   IconoRegalo,
@@ -465,130 +466,152 @@ function Tarjeta({
     return () => clearTimeout(t);
   }, [confirmando]);
 
-  const badgeIzq = producto.favorito ? "Más Devoto" : "Pieza Única";
   const agotado = !estaDisponible(producto);
+  const cantidad = cantidadValida(cantidadSeleccionada, producto.stock);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(20,5,11,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(20,5,11,0.18)] sm:p-4">
-      <div>
-        {/* Product Image */}
-        <div
-          className="relative aspect-square cursor-pointer overflow-hidden rounded-xl bg-stone-100"
-          onClick={onVer}
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)]">
+      {/* Imagen: cuadrado, a sangre, sin marco de arco ni borde pesado. */}
+      <div
+        className="relative aspect-square w-full cursor-pointer overflow-hidden bg-vino-950"
+        onClick={onVer}
+      >
+        <img
+          src={urlImagen(producto.imagen)}
+          alt={producto.nombre}
+          loading="lazy"
+          className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+        />
+        {/* Sombras interiores sutiles únicamente: nunca un marco decorativo. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-vino-950/55 via-vino-950/5 to-transparent"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_28px_rgba(20,5,11,0.55)]"
+        />
+
+        {/* Insignias doradas */}
+        <span className="absolute left-3 top-3 rounded-full border border-oro-400/50 bg-vino-950/80 px-2 py-1 text-xs font-bold uppercase tracking-wide text-oro-300 backdrop-blur-sm">
+          Pieza del mes
+        </span>
+        {producto.nuevo && (
+          <span className="absolute right-3 top-3 rounded-full bg-oro-400 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-vino-950 shadow">
+            Nuevo
+          </span>
+        )}
+        {agotado && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-vino-950/90 px-2 py-1 text-xs font-bold uppercase tracking-wide text-oro-300 backdrop-blur-sm">
+            Agotado
+          </span>
+        )}
+        <span className="absolute bottom-3 left-3 rounded bg-vino-950/75 px-2 py-1 text-xs font-medium uppercase tracking-wide text-oro-300 backdrop-blur-sm">
+          {nombreCategoria(producto.categoria)}
+        </span>
+
+        {/* Favorito */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorito();
+          }}
+          aria-label={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+          title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+          className={`absolute right-3 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition-all ${
+            favorito
+              ? "bg-oro-400 text-vino-950"
+              : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
+          }`}
         >
-          <img
-            src={urlImagen(producto.imagen)}
-            alt={producto.nombre}
-            loading="lazy"
-            className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
-          />
-
-          {/* Badges */}
-          <span className="absolute left-4 top-4 rounded-full border border-oro-500/40 bg-vino-950/80 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-oro-300 backdrop-blur-sm">
-            {badgeIzq}
-          </span>
-          {producto.nuevo && (
-            <span className="absolute right-4 top-4 rounded-full bg-oro-400 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-vino-950 shadow">
-              Nuevo
-            </span>
+          {favorito ? (
+            <IconoCorazonFill className="h-4 w-4" />
+          ) : (
+            <IconoCorazonOutline className="h-4 w-4" />
           )}
-          {agotado && (
-            <span className="absolute bottom-3 right-4 rounded-full bg-vino-950/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-oro-300 backdrop-blur-sm">
-              Agotado
-            </span>
-          )}
-          <span className="absolute bottom-3 left-4 rounded bg-black/70 px-2.5 py-1 text-[9px] font-medium uppercase tracking-[0.15em] text-oro-300 backdrop-blur-sm">
-            • {nombreCategoria(producto.categoria)}
-          </span>
+        </button>
 
-          {/* Favorite toggle */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFavorito();
-            }}
-            title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
-            className={`absolute right-4 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-lg transition-all ${
-              favorito
-                ? "bg-oro-400 text-vino-950"
-                : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
-            }`}
-          >
-            {favorito ? (
-              <IconoCorazonFill className="h-4 w-4" />
-            ) : (
-              <IconoCorazonOutline className="h-4 w-4" />
-            )}
-          </button>
-
-          {/* Admin controls */}
-          {esAdmin && (
-            <div className="absolute left-4 top-14 flex flex-col gap-2">
+        {/* Controles de administración */}
+        {esAdmin && (
+          <div className="absolute left-3 top-14 flex flex-col gap-2">
+            <button
+              onClick={onEditar}
+              title="Editar pieza"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-900 shadow-md transition hover:bg-oro-400"
+            >
+              <IconoEditar className="h-4 w-4" />
+            </button>
+            {confirmando ? (
               <button
-                onClick={onEditar}
-                title="Editar pieza"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-900 shadow-md transition hover:bg-oro-400"
+                onClick={() => {
+                  setConfirmando(false);
+                  onEliminar();
+                }}
+                className="rounded-full bg-vino-600 px-3 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-vino-500"
               >
-                <IconoEditar className="h-4 w-4" />
+                ¿Borrar?
               </button>
-              {confirmando ? (
-                <button
-                  onClick={() => {
-                    setConfirmando(false);
-                    onEliminar();
-                  }}
-                  className="rounded-full bg-vino-600 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-vino-500"
-                >
-                  ¿Borrar?
-                </button>
-              ) : (
-                <button
-                  onClick={() => setConfirmando(true)}
-                  title="Eliminar pieza"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-700 shadow-md transition hover:bg-vino-600 hover:text-white"
-                >
-                  <IconoBorrar className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Card Content */}
-        <div className="mt-4">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.15em] text-oro-600">
-            {producto.material}
-          </span>
-          <h3
-            onClick={(e) => {
-              e.stopPropagation();
-              onVer();
-            }}
-            className="font-display mt-0.5 text-base font-semibold tracking-wide text-stone-900 transition group-hover:text-oro-600 cursor-pointer"
-          >
-            {producto.nombre.toUpperCase()}
-          </h3>
-          <p className="mt-1 text-xs text-stone-500">{producto.descripcion.slice(0, 70)}...</p>
-        </div>
+            ) : (
+              <button
+                onClick={() => setConfirmando(true)}
+                title="Eliminar pieza"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-marfil-50/95 text-vino-700 shadow-md transition hover:bg-vino-600 hover:text-white"
+              >
+                <IconoBorrar className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Price & CTAs */}
-      <div className="mt-5 border-t border-stone-100 pt-3">
-        <div className="mb-2 flex items-baseline justify-between">
-          <PrecioDual precioUSD={producto.precio} className="text-stone-900" />
-          <span className="font-serif text-[10px] italic text-stone-400">Bendición incluida</span>
+      {/* Contenido: material, nombre (Cinzel) y precio. Sin descripción. */}
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <span className="block text-xs font-bold uppercase tracking-[0.15em] text-oro-300">
+              {producto.material}
+            </span>
+            <h3
+              onClick={(e) => {
+                e.stopPropagation();
+                onVer();
+              }}
+              className="font-display mt-0.5 cursor-pointer text-sm font-semibold uppercase leading-tight tracking-wide text-pearl transition group-hover:text-oro-300 sm:text-base"
+            >
+              {producto.nombre.toUpperCase()}
+            </h3>
+          </div>
+          <button
+            onClick={onVer}
+            aria-label="Ver"
+            title="Ver detalles"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+          >
+            <IconoOjo className="h-4 w-4 shrink-0" />
+            <span>Ver</span>
+          </button>
         </div>
 
-        {/* Add to Cart Section */}
-        <div className="space-y-2 pt-1">
+        <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-oro-400/20 pt-2">
+          <PrecioDual
+            precioUSD={producto.precio}
+            className="text-lg font-semibold text-oro-200 sm:text-xl"
+            classNamePequeno="text-xs!"
+          />
+          <span className="font-serif text-xs italic text-pearl/70">Bendición incluida</span>
+        </div>
+
+        {/* Cantidad y acciones */}
+        <div className="mt-3 space-y-2">
           <div className="flex items-center gap-2">
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+            <label className="text-xs font-semibold uppercase tracking-wide text-pearl/70">
               Cant:
             </label>
             <select
-              value={cantidadValida(cantidadSeleccionada, producto.stock)}
+              value={cantidad}
+              disabled={agotado}
               onChange={(e) => setCantidadSeleccionada(Number(e.target.value))}
-              className="rounded-lg border border-stone-200 bg-marfil-50 px-2 py-1.5 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+              className="rounded-lg border border-oro-400/30 bg-vino-950 px-2 py-1.5 text-xs font-medium text-pearl focus:border-oro-400 focus:ring-1 focus:ring-oro-400 disabled:opacity-40"
             >
               {Array.from({ length: Math.max(1, producto.stock) }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -596,12 +619,16 @@ function Tarjeta({
                 </option>
               ))}
             </select>
+            {!agotado && (
+              <span className="ml-auto text-xs text-pearl/60">Quedan {producto.stock}</span>
+            )}
           </div>
+
           <div className="grid grid-cols-2 gap-2">
             {agotado ? (
               <button
                 disabled
-                className="inline-flex cursor-not-allowed items-center justify-center rounded-xl border border-stone-300 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-stone-400"
+                className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-xl border border-stone-300 text-xs font-semibold uppercase tracking-wide text-stone-400"
               >
                 Agotado
               </button>
@@ -609,7 +636,7 @@ function Tarjeta({
               <a
                 href={enlaceWhatsApp(
                   mensajePedido(
-                    cantidadValida(cantidadSeleccionada, producto.stock),
+                    cantidad,
                     producto.nombre,
                     producto.material,
                     formatearPrecio(producto.precio),
@@ -620,7 +647,7 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-1.5 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-white transition hover:bg-emerald-700"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-1.5 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-white transition hover:bg-emerald-700"
               >
                 <IconoWhatsApp className="h-4 w-4 shrink-0" />
                 <span>Pedir por WhatsApp</span>
@@ -629,15 +656,21 @@ function Tarjeta({
             <button
               disabled={agotado}
               onClick={() => {
-                for (let i = 0; i < cantidadValida(cantidadSeleccionada, producto.stock); i++)
-                  addItem(producto);
+                for (let i = 0; i < cantidad; i++) addItem(producto);
               }}
               aria-label="Agregar al carrito"
               title="Agregar al carrito"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-oro-500 bg-vino-950 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-oro-400/60 bg-vino-950 px-1.5 text-xs font-semibold uppercase tracking-wide text-oro-200 transition hover:bg-oro-400 hover:text-vino-950 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <IconoBolsa className="h-4 w-4 shrink-0" />
-              <span>Agregar</span>
+              {/* Móvil: únicamente el SVG del carrito (sin texto). */}
+              <span className="flex items-center justify-center sm:hidden" aria-hidden="true">
+                <IconoBolsa className="h-5 w-5" />
+              </span>
+              {/* Escritorio: icono + texto. */}
+              <span className="hidden items-center justify-center gap-1.5 sm:flex">
+                <IconoBolsa className="h-4 w-4 shrink-0" />
+                <span>Agregar</span>
+              </span>
             </button>
           </div>
         </div>

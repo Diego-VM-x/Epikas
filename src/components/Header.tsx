@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   IconoCerrar,
   IconoLlave,
@@ -9,6 +9,7 @@ import {
   IconoBuscar,
   IconoBolsa,
   IconoMoneda,
+  IconoFlecha,
 } from "./icons";
 import { useCart } from "../contexts/CartContext";
 import { useCurrency } from "../contexts/CurrencyContext";
@@ -27,6 +28,39 @@ interface HeaderProps {
   onLogout: () => void;
   onFavoritosClick: () => void;
   onCarritoClick: () => void;
+}
+
+interface FilaMovilProps {
+  etiqueta: string;
+  icono: ReactNode;
+  onClick: () => void;
+  badge?: string;
+  disabled?: boolean;
+}
+
+/** Fila grande y inequívoca para el menú móvil: icono SVG + texto + zona táctil >= 48px. */
+function FilaMovil({ etiqueta, icono, onClick, badge, disabled = false }: FilaMovilProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-oro-400/25 bg-vino-900/60 px-3 py-2.5 text-left text-base font-semibold text-marfil-100 transition hover:border-oro-400/60 hover:bg-vino-900 disabled:opacity-50"
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-oro-400/10 text-oro-300"
+      >
+        {icono}
+      </span>
+      <span className="flex-1">{etiqueta}</span>
+      {badge && (
+        <span className="rounded-full bg-oro-400/15 px-2.5 py-1 text-xs font-bold text-oro-300">
+          {badge}
+        </span>
+      )}
+    </button>
+  );
 }
 
 const ENLACES = [
@@ -60,6 +94,21 @@ export default function Header({
     return () => window.removeEventListener("scroll", alBajar);
   }, []);
 
+  // El desplegable tiene su propio scroll; bloquear el body evita saltos en móvil.
+  useEffect(() => {
+    if (!menu) return;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const alEsc = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", alEsc);
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      window.removeEventListener("keydown", alEsc);
+    };
+  }, [menu]);
+
   const navegar = (id: string) => {
     setMenu(false);
     irA(id);
@@ -69,6 +118,8 @@ export default function Header({
     setMenu(false);
     accion();
   };
+
+  const monedaActual = moneda === "USD" ? "USD $" : "Bs.";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -84,25 +135,27 @@ export default function Header({
               <button
                 key={e.id}
                 onClick={() => navegar(e.id)}
-                className="whitespace-nowrap border-b border-transparent pb-1 transition hover:border-oro-400 hover:text-oro-300"
+                className="min-h-11 whitespace-nowrap border-b border-transparent pb-1 transition hover:border-oro-400 hover:text-oro-300"
               >
                 {e.nombre}
               </button>
             ))}
           </nav>
 
-          {/* Marca: centro exacto del header en escritorio */}
+          {/* Escudo + wordmark: compactos y centrados en móvil, centrados en escritorio */}
           <button
             onClick={() => navegar("inicio")}
-            className="group flex shrink-0 items-center justify-center gap-2.5 py-2 lg:absolute lg:left-1/2 lg:-translate-x-1/2"
+            className="group flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 py-2 min-[360px]:absolute min-[360px]:left-1/2 min-[360px]:-translate-x-1/2"
             aria-label="Epikas, ir al inicio"
           >
             <img
+              data-testid="header-logo"
               src="/logo-nuevo.png"
-              alt="Epikas"
-              className="h-14 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-16 2xl:h-20"
+              alt=""
+              aria-hidden="true"
+              className="h-11 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-14 lg:h-16 2xl:h-20"
             />
-            <span className="hidden font-display text-2xl font-medium uppercase tracking-[0.22em] text-white text-gold-shadow transition group-hover:text-oro-200 lg:inline 2xl:text-4xl">
+            <span className="font-display text-base font-medium uppercase tracking-[0.14em] text-white text-gold-shadow transition group-hover:text-oro-200 sm:text-xl lg:text-2xl 2xl:text-4xl">
               Epikas
             </span>
           </button>
@@ -116,7 +169,7 @@ export default function Header({
             >
               <button
                 onClick={() => navegar("catalogo")}
-                className="flex items-center space-x-2 text-xs font-medium transition hover:text-oro-400 2xl:text-sm"
+                className="flex min-h-11 items-center space-x-2 text-xs font-medium transition hover:text-oro-400 2xl:text-sm"
                 aria-label="Buscar en catálogo"
               >
                 <IconoBuscar className="h-[18px] w-[18px]" />
@@ -127,7 +180,7 @@ export default function Header({
 
               <button
                 onClick={onFavoritosClick}
-                className="relative flex items-center space-x-2 p-1 transition hover:text-oro-400"
+                className="relative flex min-h-11 items-center space-x-2 p-1 transition hover:text-oro-400"
                 aria-label="Favoritos"
               >
                 {favoritos.length > 0 ? (
@@ -147,7 +200,7 @@ export default function Header({
 
               <button
                 onClick={onCarritoClick}
-                className="relative flex items-center space-x-2 p-1 transition hover:text-oro-400"
+                className="relative flex min-h-11 items-center space-x-2 p-1 transition hover:text-oro-400"
                 aria-label="Carrito de compras"
               >
                 <IconoBolsa className="h-5 w-5" />
@@ -167,10 +220,10 @@ export default function Header({
                 disabled={cargando}
                 aria-label="Cambiar moneda"
                 title="Cambiar moneda entre USD y bolívares"
-                className="flex items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-2 text-xs font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50 2xl:text-sm"
+                className="flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-2 text-xs font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50 2xl:text-sm"
               >
                 <IconoMoneda className="h-4 w-4" />
-                <span>{moneda === "USD" ? "USD $" : "Bs."}</span>
+                <span>{monedaActual}</span>
                 <span className="text-[9px] text-oro-400/70" aria-hidden="true">
                   ↔
                 </span>
@@ -180,7 +233,8 @@ export default function Header({
                 <button
                   onClick={onAdmin}
                   aria-label="Panel de administración"
-                  className="inline-flex items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                  title="Panel de administración"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
                 >
                   <IconoLlave className="h-4 w-4" />
                   Panel
@@ -188,18 +242,16 @@ export default function Header({
               ) : user ? (
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={() => {
-                      /* toggle user menu */
-                    }}
+                    onClick={onAuthClick}
                     aria-label="Mi cuenta"
-                    className="flex items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
                   >
                     <IconoUsuario className="h-4 w-4" />
                     <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
                   </button>
                   <button
                     onClick={onLogout}
-                    className="rounded-full border border-oro-400/20 px-2.5 py-2 text-[11px] font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-2 text-[11px] font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
                     aria-label="Cerrar sesión"
                     title="Cerrar sesión"
                   >
@@ -210,7 +262,7 @@ export default function Header({
                 <button
                   onClick={onAuthClick}
                   aria-label="Ingresar"
-                  className="inline-flex items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
                 >
                   <IconoUsuario className="h-4 w-4" />
                   Ingresar
@@ -218,24 +270,30 @@ export default function Header({
               )}
             </div>
 
-            {/* WhatsApp: siempre visible, verde y con icono SVG */}
+            {/* WhatsApp: único acceso, siempre verde, circular en móvil y con icono SVG */}
             <a
               href={enlaceContacto()}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent("Asesor Sacro")}
+              onClick={() => {
+                trackEvent("Asesor Sacro");
+                setMenu(false);
+              }}
               aria-label="Contacta por WhatsApp"
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-3.5 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:px-5 2xl:text-sm"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5 xl:px-5"
             >
               <IconoWhatsApp className="h-5 w-5" />
-              <span className="hidden xl:inline">WhatsApp</span>
+              <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>
             </a>
 
             {/* Menú móvil */}
             <button
+              type="button"
               onClick={() => setMenu((m) => !m)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 lg:hidden"
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menu}
+              aria-controls="menu-movil"
             >
               {menu ? (
                 <IconoCerrar className="h-5 w-5" />
@@ -247,6 +305,7 @@ export default function Header({
                   stroke="currentColor"
                   strokeWidth="1.7"
                   strokeLinecap="round"
+                  aria-hidden="true"
                 >
                   <path d="M4 7h16M4 12h16M4 17h10" />
                 </svg>
@@ -256,107 +315,87 @@ export default function Header({
         </div>
       </div>
 
-      {/* Menú móvil: concentra todas las acciones que no caben en la barra */}
+      {/* Menú móvil: filas grandes y etiquetadas, sin solapes y con cierre tras cada acción */}
       {menu && (
-        <div className="max-h-[calc(100svh-5rem)] overflow-y-auto border-t border-oro-400/15 bg-vino-950/98 px-5 pb-8 pt-6 backdrop-blur-md lg:hidden">
-          <nav className="flex flex-col gap-6">
+        <div
+          id="menu-movil"
+          data-testid="menu-movil"
+          className="max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 lg:hidden"
+        >
+          <nav aria-label="Navegación del sitio" className="flex flex-col gap-2">
             {ENLACES.map((e) => (
-              <button
+              <FilaMovil
                 key={e.id}
-                onClick={() => navegar(e.id)}
-                className="text-left font-display text-xl font-medium uppercase tracking-[0.12em] text-marfil-100/85 transition hover:text-oro-300"
-              >
-                {e.nombre}
-              </button>
+                etiqueta={e.nombre}
+                icono={<IconoFlecha className="h-5 w-5" />}
+                onClick={() => cerrarY(() => irA(e.id))}
+              />
             ))}
-            <button
-              onClick={() => navegar("catalogo")}
-              className="flex items-center gap-2 text-left text-base font-medium uppercase tracking-[0.14em] text-marfil-100/85 transition hover:text-oro-300"
-            >
-              <IconoBuscar className="h-5 w-5 text-oro-300" />
-              Buscar en catálogo
-            </button>
           </nav>
 
-          <div className="mt-7 flex flex-col gap-3">
-            <a
-              href={enlaceContacto()}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("Asesor Sacro")}
-              aria-label="Contacta por WhatsApp"
-              className="flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-3.5 text-sm font-bold uppercase tracking-[0.12em] text-white shadow-lg shadow-emerald-600/30"
-            >
-              <IconoWhatsApp className="h-5 w-5" />
-              Contacta por WhatsApp
-            </a>
-            <button
-              onClick={toggle}
-              disabled={cargando}
-              aria-label="Cambiar moneda"
-              className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-            >
-              <IconoMoneda className="h-5 w-5" />
-              Moneda: {moneda === "USD" ? "USD $" : "Bs."}
-            </button>
-            <button
+          <div className="my-4 h-px bg-oro-400/20" aria-hidden="true" />
+
+          <div aria-label="Acciones de la cuenta" className="flex flex-col gap-2">
+            <FilaMovil
+              etiqueta="Buscar"
+              icono={<IconoBuscar className="h-5 w-5" />}
+              onClick={() => cerrarY(() => irA("catalogo"))}
+            />
+            <FilaMovil
+              etiqueta="Favoritos"
+              icono={
+                favoritos.length > 0 ? (
+                  <IconoCorazonFill className="h-5 w-5" />
+                ) : (
+                  <IconoCorazonOutline className="h-5 w-5" />
+                )
+              }
+              badge={favoritos.length > 0 ? String(favoritos.length) : undefined}
               onClick={() => cerrarY(onFavoritosClick)}
-              className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-            >
-              {favoritos.length > 0 ? (
-                <IconoCorazonFill className="h-5 w-5" />
-              ) : (
-                <IconoCorazonOutline className="h-5 w-5" />
-              )}
-              Favoritos {favoritos.length > 0 && `(${favoritos.length})`}
-            </button>
-            <button
+            />
+            <FilaMovil
+              etiqueta="Carrito"
+              icono={<IconoBolsa className="h-5 w-5" />}
+              badge={totalItems > 0 ? String(totalItems) : undefined}
               onClick={() => cerrarY(onCarritoClick)}
-              aria-label="Carrito de compras"
-              className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-            >
-              <IconoBolsa className="h-5 w-5" />
-              Carrito{totalItems > 0 && ` (${totalItems})`}
-            </button>
-            {!user && (
-              <button
-                onClick={() => cerrarY(onAuthClick)}
-                className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-              >
-                <IconoUsuario className="h-5 w-5" />
-                Ingresar
-              </button>
-            )}
-            {user && (
+            />
+            <FilaMovil
+              etiqueta="Moneda"
+              icono={<IconoMoneda className="h-5 w-5" />}
+              badge={monedaActual}
+              onClick={() => cerrarY(toggle)}
+              disabled={cargando}
+            />
+            {user ? (
               <>
-                <button
+                <FilaMovil
+                  etiqueta="Mi cuenta"
+                  icono={<IconoUsuario className="h-5 w-5" />}
+                  onClick={() => cerrarY(onAuthClick)}
+                />
+                <FilaMovil
+                  etiqueta="Cerrar sesión"
+                  icono={<IconoCerrar className="h-5 w-5" />}
                   onClick={() => cerrarY(onLogout)}
-                  className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-                >
-                  <IconoCerrar className="h-5 w-5" />
-                  Cerrar sesión
-                </button>
-                <button
-                  onClick={() => cerrarY(onFavoritosClick)}
-                  className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-                >
-                  <IconoUsuario className="h-5 w-5" />
-                  Mi cuenta
-                </button>
+                />
               </>
+            ) : (
+              <FilaMovil
+                etiqueta="Ingresar"
+                icono={<IconoUsuario className="h-5 w-5" />}
+                onClick={() => cerrarY(onAuthClick)}
+              />
             )}
             {esAdmin && (
-              <button
+              <FilaMovil
+                etiqueta="Panel de administración"
+                icono={<IconoLlave className="h-5 w-5" />}
                 onClick={() => cerrarY(onAdmin)}
-                className="flex items-center justify-center gap-2 rounded-full border border-oro-400/50 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
-              >
-                <IconoLlave className="h-5 w-5" />
-                Panel de administración
-              </button>
+              />
             )}
           </div>
 
-          <p className="mt-7 text-center font-quote text-sm italic text-oro-300/80">
+          <p className="mt-6 text-center font-quote text-sm italic text-oro-300/80">
             Tu fe, hecha joya
           </p>
         </div>

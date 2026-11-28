@@ -105,4 +105,46 @@ describe("formulario del panel de administración", () => {
     expect(screen.getByText("Rosario de prueba")).not.toBeNull();
     expect(screen.getByText("Agotado")).not.toBeNull();
   });
+
+  it("usa una grilla simétrica: una columna en móvil y dos en escritorio", () => {
+    const { container } = renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+
+    const grillaSimetrica = Array.from(container.querySelectorAll("div")).some(
+      (el) =>
+        typeof el.className === "string" &&
+        el.className.includes("grid-cols-1") &&
+        el.className.includes("sm:grid-cols-2"),
+    );
+    expect(grillaSimetrica).toBe(true);
+  });
+
+  it("muestra siempre los botones de guardar y cancelar", () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+
+    expect(screen.getByRole("button", { name: /agregar producto/i })).not.toBeNull();
+    expect(screen.getByRole("button", { name: /cancelar/i })).not.toBeNull();
+  });
+
+  it("no duplica el botón de cerrar el panel", () => {
+    renderPanel();
+    expect(screen.getAllByLabelText("Cerrar panel")).toHaveLength(1);
+  });
+
+  it("usa iconos SVG en lugar de glifos emoji", () => {
+    const { container } = renderPanel();
+    expect(container.querySelector("svg")).not.toBeNull();
+
+    const texto = document.body.textContent ?? "";
+    const tieneEmoji = Array.from(texto).some((caracter) => {
+      const punto = caracter.codePointAt(0) ?? 0;
+      return (
+        (punto >= 0x1f300 && punto <= 0x1faff) ||
+        (punto >= 0x2600 && punto <= 0x27bf) ||
+        punto === 0xfe0f
+      );
+    });
+    expect(tieneEmoji).toBe(false);
+  });
 });

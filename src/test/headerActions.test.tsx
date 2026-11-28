@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 vi.mock("../contexts/CartContext", () => ({
   useCart: () => ({ totalItems: 2 }),
 }));
+const { toggleMoneda } = vi.hoisted(() => ({ toggleMoneda: vi.fn() }));
 vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({ moneda: "USD", toggle: vi.fn(), cargando: false }),
+  useCurrency: () => ({ moneda: "USD", toggle: toggleMoneda, cargando: false }),
 }));
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
@@ -13,22 +14,37 @@ vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 import Header from "../components/Header";
 
 afterEach(cleanup);
+beforeEach(() => toggleMoneda.mockClear());
 
-function renderHeader(esAdmin = false) {
+interface Opciones {
+  esAdmin?: boolean;
+  user?: { email?: string | null } | null;
+}
+
+function renderHeader({ esAdmin = false, user = null }: Opciones = {}) {
+  const callbacks = {
+    onAdmin: vi.fn(),
+    irA: vi.fn(),
+    onAuthClick: vi.fn(),
+    onLogout: vi.fn(),
+    onFavoritosClick: vi.fn(),
+    onCarritoClick: vi.fn(),
+  };
   render(
     <Header
-      user={null}
+      user={user}
       esAdmin={esAdmin}
-      onAdmin={vi.fn()}
-      irA={vi.fn()}
       favoritos={["p-1"]}
       onToggleFavorito={vi.fn()}
-      onAuthClick={vi.fn()}
-      onLogout={vi.fn()}
-      onFavoritosClick={vi.fn()}
-      onCarritoClick={vi.fn()}
+      {...callbacks}
     />,
   );
+  return callbacks;
+}
+
+function abrirMenu() {
+  fireEvent.click(screen.getByRole("button", { name: /abrir menú/i }));
+  return screen.getByTestId("menu-movil");
 }
 
 describe("controles superiores de la cabecera", () => {
@@ -41,12 +57,12 @@ describe("controles superiores de la cabecera", () => {
 
   it("usa el logo nuevo en la cabecera", () => {
     renderHeader();
-    const logo = screen.getByAltText("Epikas") as HTMLImageElement;
+    const logo = screen.getByTestId("header-logo") as HTMLImageElement;
     expect(logo.getAttribute("src")).toContain("logo-nuevo");
   });
 
   it("muestra el acceso de administración de forma clara", () => {
-    renderHeader(true);
+    renderHeader({ esAdmin: true });
     expect(screen.getByRole("button", { name: /panel de administración/i })).not.toBeNull();
   });
 
@@ -54,9 +70,9 @@ describe("controles superiores de la cabecera", () => {
     renderHeader();
     const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
     expect(whatsapp.className).toContain("bg-emerald-600");
-    const logo = screen.getByAltText("Epikas") as HTMLImageElement;
+    const logo = screen.getByTestId("header-logo") as HTMLImageElement;
     expect(logo.className).toContain("drop-shadow");
-    expect(logo.className).toContain("h-14");
+    expect(logo.className).toContain("h-11");
   });
 
   it("oculta las acciones secundarias de la barra en móvil (<lg)", () => {
@@ -73,22 +89,21 @@ describe("controles superiores de la cabecera", () => {
 
   it("mueve búsqueda, favoritos, carrito y moneda al menú móvil", () => {
     renderHeader();
-    fireEvent.click(screen.getByRole("button", { name: /abrir menú/i }));
+    const menu = abrirMenu();
 
-    expect(screen.getAllByRole("button", { name: /buscar en catálogo/i }).length).toBeGreaterThan(
-      0,
-    );
-    expect(screen.getAllByRole("button", { name: /favoritos/i }).length).toBeGreaterThan(1);
-    expect(screen.getAllByRole("button", { name: /carrito/i }).length).toBeGreaterThan(1);
-    expect(screen.getAllByRole("button", { name: /cambiar moneda/i }).length).toBeGreaterThan(1);
+    expect(within(menu).getByRole("button", { name: /^buscar$/i })).not.toBeNull();
+    expect(within(menu).getByRole("button", { name: /^favoritos/i })).not.toBeNull();
+    expect(within(menu).getByRole("button", { name: /^carrito/i })).not.toBeNull();
+    expect(within(menu).getByRole("button", { name: /^moneda/i })).not.toBeNull();
 
+    // Un único acceso a WhatsApp (el circular de la barra), sin duplicados.
     const enlaces = screen.getAllByRole("link", { name: /contacta por whatsapp/i });
-    expect(enlaces.length).toBe(2);
-    expect(enlaces.every((enlace) => enlace.className.includes("bg-emerald-600"))).toBe(true);
+    expect(enlaces).toHaveLength(1);
+    expect(enlaces[0].className).toContain("bg-emerald-600");
   });
 
   it("oculta el panel de administración a usuarios normales", () => {
-    renderHeader(false);
+    renderHeader();
     expect(screen.queryByRole("button", { name: /panel de administración/i })).toBeNull();
   });
 
@@ -112,8 +127,8 @@ describe("controles superiores de la cabecera", () => {
 
   it("muestra un logo grande sin el subtítulo dorado", () => {
     renderHeader();
-    const logo = screen.getByAltText("Epikas") as HTMLImageElement;
-    expect(logo.className).toContain("h-14");
+    const logo = screen.getByTestId("header-logo") as HTMLImageElement;
+    expect(logo.className).toContain("h-11");
     expect(screen.queryByText(/atelier sacro/i)).toBeNull();
     expect(screen.getByText("Epikas")).not.toBeNull();
   });
@@ -125,5 +140,143 @@ describe("controles superiores de la cabecera", () => {
     expect(moneda.querySelector("svg")).not.toBeNull();
     const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
     expect(whatsapp.querySelector("svg")).not.toBeNull();
+  });
+
+  it("muestra el escudo y el wordmark EPIKAS en móvil", () => {
+    renderHeader();
+    const marca = screen.getByRole("button", { name: /epikas, ir al inicio/i });
+    const wordmark = within(marca).getByText("Epikas");
+
+    // El wordmark no está oculto tras un breakpoint (antes era lg:inline).
+    expect(wordmark.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    expect(within(marca).getByTestId("header-logo")).not.toBeNull();
+    expect(marca.className).toContain("min-h-11");
+  });
+
+  it("incluye todas las acciones y enlaces en el menú móvil", () => {
+    renderHeader();
+    const menu = abrirMenu();
+    const etiquetas = [
+      "Colecciones",
+      "Sobre Epikas",
+      "Pedidos personalizados",
+      "Buscar",
+      "Favoritos",
+      "Carrito",
+      "Moneda",
+      "Ingresar",
+    ];
+    etiquetas.forEach((etiqueta) => {
+      expect(
+        within(menu).getByRole("button", { name: new RegExp(`^${etiqueta}`, "i") }),
+        `falta la fila "${etiqueta}" en el menú móvil`,
+      ).not.toBeNull();
+    });
+    expect(within(menu).queryByRole("button", { name: /panel de administración/i })).toBeNull();
+  });
+
+  it("muestra Mi cuenta y Cerrar sesión en el menú móvil del usuario", () => {
+    renderHeader({ user: { email: "ana@epikas.com" } });
+    const menu = abrirMenu();
+    expect(within(menu).getByRole("button", { name: /^mi cuenta$/i })).not.toBeNull();
+    expect(within(menu).getByRole("button", { name: /^cerrar sesión$/i })).not.toBeNull();
+    expect(within(menu).queryByRole("button", { name: /^ingresar$/i })).toBeNull();
+  });
+
+  it("muestra Panel de administración en el menú móvil solo para admins", () => {
+    renderHeader({ esAdmin: true });
+    const menu = abrirMenu();
+    expect(within(menu).getByRole("button", { name: /^panel de administración$/i })).not.toBeNull();
+  });
+
+  it("garantiza objetivos táctiles de al menos 44px en móvil", () => {
+    renderHeader();
+    const marca = screen.getByRole("button", { name: /epikas, ir al inicio/i });
+    expect(marca.className).toContain("min-h-11");
+
+    const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
+    expect(whatsapp.className).toContain("h-11");
+    expect(whatsapp.className).toContain("w-11");
+
+    const hamburguesa = screen.getByRole("button", { name: /abrir menú/i });
+    expect(hamburguesa.className).toContain("h-11");
+    expect(hamburguesa.className).toContain("w-11");
+
+    const menu = abrirMenu();
+    const filas = within(menu).getAllByRole("button");
+    expect(filas.length).toBeGreaterThanOrEqual(8);
+    filas.forEach((fila) => {
+      expect(fila.className).toContain("min-h-12");
+      expect(fila.querySelector("span[aria-hidden='true']")?.className).toContain("h-11");
+    });
+  });
+
+  it("no duplica nombres accesibles en el menú móvil", () => {
+    renderHeader();
+    const menu = abrirMenu();
+    const nombres = within(menu)
+      .getAllByRole("button")
+      .map((boton) => boton.getAttribute("aria-label") ?? boton.textContent?.trim() ?? "");
+    expect(new Set(nombres).size).toBe(nombres.length);
+    expect(screen.getAllByRole("link", { name: /contacta por whatsapp/i })).toHaveLength(1);
+  });
+
+  it("cierra el menú después de ejecutar cada acción", () => {
+    const casos: Array<{ etiqueta: RegExp; accion: keyof ReturnType<typeof renderHeader> }> = [
+      { etiqueta: /^buscar$/i, accion: "irA" },
+      { etiqueta: /^favoritos/i, accion: "onFavoritosClick" },
+      { etiqueta: /^carrito/i, accion: "onCarritoClick" },
+      { etiqueta: /^ingresar$/i, accion: "onAuthClick" },
+      { etiqueta: /^colecciones$/i, accion: "irA" },
+      { etiqueta: /^panel de administración$/i, accion: "onAdmin" },
+    ];
+
+    casos.forEach(({ etiqueta, accion }) => {
+      cleanup();
+      const callbacks = renderHeader({ esAdmin: true });
+      const menu = abrirMenu();
+      fireEvent.click(within(menu).getByRole("button", { name: etiqueta }));
+
+      expect(screen.queryByTestId("menu-movil")).toBeNull();
+      if (accion === "irA") {
+        expect(callbacks.irA).toHaveBeenCalledTimes(1);
+      } else if (accion === "onAuthClick") {
+        expect(callbacks.onAuthClick).toHaveBeenCalledTimes(1);
+      } else if (accion === "onAdmin") {
+        expect(callbacks.onAdmin).toHaveBeenCalledTimes(1);
+      } else if (accion === "onFavoritosClick") {
+        expect(callbacks.onFavoritosClick).toHaveBeenCalledTimes(1);
+      } else {
+        expect(callbacks.onCarritoClick).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    // La fila de moneda ejecuta el toggle (también cierra el menú).
+    cleanup();
+    renderHeader();
+    fireEvent.click(within(abrirMenu()).getByRole("button", { name: /^moneda/i }));
+    expect(toggleMoneda).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("menu-movil")).toBeNull();
+  });
+
+  it("Mi cuenta abre la cuenta y no añade favoritos", () => {
+    const callbacks = renderHeader({ user: { email: "ana@epikas.com" } });
+    const menu = abrirMenu();
+    fireEvent.click(within(menu).getByRole("button", { name: /^mi cuenta$/i }));
+
+    expect(callbacks.onAuthClick).toHaveBeenCalledTimes(1);
+    expect(callbacks.onFavoritosClick).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("menu-movil")).toBeNull();
+  });
+
+  it("bloquea el scroll del body mientras el menú está abierto", () => {
+    renderHeader();
+    expect(document.body.style.overflow).toBe("");
+    abrirMenu();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("menu-movil")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
   });
 });
