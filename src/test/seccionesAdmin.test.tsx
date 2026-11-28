@@ -8,7 +8,7 @@ vi.mock("../lib/galeria", () => ({
 }));
 
 import SectionManager from "../components/SectionManager";
-import type { PageSection } from "../types";
+import type { PageSection, Producto } from "../types";
 
 const secciones: PageSection[] = [
   {
@@ -27,6 +27,29 @@ const secciones: PageSection[] = [
   },
 ];
 
+const productos: Producto[] = [
+  {
+    id: "p1",
+    nombre: "Rosario Luz",
+    categoria: "rosarios",
+    precio: 549,
+    material: "Oro",
+    descripcion: "Rosario",
+    imagen: "/a.webp",
+    stock: 3,
+  },
+  {
+    id: "p2",
+    nombre: "Medalla Milagrosa",
+    categoria: "medallas",
+    precio: 349,
+    material: "Oro",
+    descripcion: "Medalla",
+    imagen: "/b.webp",
+    stock: 2,
+  },
+];
+
 afterEach(cleanup);
 
 describe("administrador de secciones", () => {
@@ -34,6 +57,7 @@ describe("administrador de secciones", () => {
     render(
       <SectionManager
         sections={secciones}
+        productos={productos}
         onToggle={vi.fn()}
         onReorder={vi.fn()}
         onUpdateConfig={vi.fn()}
@@ -44,5 +68,7 @@ describe("administrador de secciones", () => {
 
     expect(screen.getByText(/subir imagen desde el equipo/i)).not.toBeNull();
     expect(screen.getAllByText(/visible/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Rosario Luz")).not.toBeNull();
+    expect(screen.getByText("Medalla Milagrosa")).not.toBeNull();
   });
 });

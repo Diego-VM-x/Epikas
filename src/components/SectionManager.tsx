@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import type { PageSection, SectionComponentName } from "../types";
+import type { PageSection, Producto, SectionComponentName } from "../types";
 import { SECTION_LABELS } from "../types";
 import { IconoCerrar, IconoEditar, IconoMas, IconoSubir } from "./icons";
 import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
 
 interface SectionManagerProps {
   sections: PageSection[];
+  productos: Producto[];
   onToggle: (id: string) => void;
   onReorder: (sections: PageSection[]) => void;
   onUpdateConfig: (id: string, config_data: Record<string, unknown>) => void;
@@ -32,7 +33,12 @@ const ICONOS_SECCION: Record<string, string> = {
 
 const CONFIG_FIELDS: Record<
   SectionComponentName,
-  { key: string; label: string; type: "text" | "textarea" | "number"; placeholder?: string }[]
+  {
+    key: string;
+    label: string;
+    type: "text" | "textarea" | "number" | "productos";
+    placeholder?: string;
+  }[]
 > = {
   Portada: [
     { key: "titulo_linea1", label: "Título Línea 1", type: "text", placeholder: "TU FE," },
@@ -58,6 +64,11 @@ const CONFIG_FIELDS: Record<
       label: "Imagen de fondo del inicio",
       type: "text",
       placeholder: "/hero-banner.png o https://...",
+    },
+    {
+      key: "destacados_ids",
+      label: "Piezas que destacan hoy (elige las que quieras)",
+      type: "productos",
     },
   ],
   Cinta: [
@@ -157,6 +168,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     badge1: "Colección Sacra 2026",
     badge2: "Bendecida en el Taller",
     banner_url: "/hero-banner.png",
+    destacados_ids: [],
   },
   Cinta: {
     frases:
@@ -194,6 +206,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
 
 export default function SectionManager({
   sections,
+  productos,
   onToggle,
   onReorder,
   onUpdateConfig,
@@ -451,7 +464,60 @@ export default function SectionManager({
                     <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-marfil-100/50">
                       {field.label}
                     </label>
-                    {field.key === "banner_url" ? (
+                    {field.type === "productos" ? (
+                      <div>
+                        <p className="mt-1 text-[11px] text-marfil-100/50">
+                          Marca las piezas que aparecerán en «Piezas que enamoran hoy».Si no eliges
+                          ninguna, se muestran las tres primeras del catálogo.
+                        </p>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {productos.map((p) => {
+                            const seleccionados = Array.isArray(editForm[field.key])
+                              ? (editForm[field.key] as string[])
+                              : [];
+                            const activo = seleccionados.includes(p.id);
+                            return (
+                              <label
+                                key={p.id}
+                                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs transition ${
+                                  activo
+                                    ? "border-oro-400 bg-oro-400/15 text-marfil-50"
+                                    : "border-oro-400/20 text-marfil-100/60 hover:border-oro-400/50"
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={activo}
+                                  onChange={(e) =>
+                                    setEditForm((prev) => {
+                                      const actuales = Array.isArray(prev[field.key])
+                                        ? (prev[field.key] as string[])
+                                        : [];
+                                      return {
+                                        ...prev,
+                                        [field.key]: e.target.checked
+                                          ? [...actuales, p.id]
+                                          : actuales.filter((id) => id !== p.id),
+                                      };
+                                    })
+                                  }
+                                  className="h-4 w-4 accent-[#D4AF37]"
+                                />
+                                <img
+                                  src={urlImagen(p.imagen)}
+                                  alt=""
+                                  className="h-9 w-9 rounded object-cover"
+                                />
+                                <span className="truncate">{p.nombre}</span>
+                              </label>
+                            );
+                          })}
+                          {productos.length === 0 && (
+                            <p className="text-xs text-marfil-100/50">Aún no hay productos.</p>
+                          )}
+                        </div>
+                      </div>
+                    ) : field.key === "banner_url" ? (
                       <div>
                         {String(editForm[field.key] ?? "") && (
                           <img

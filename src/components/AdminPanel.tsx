@@ -764,6 +764,7 @@ export default function AdminPanel({
           {activeTab === "secciones" && (
             <SectionManager
               sections={sections}
+              productos={productos}
               onToggle={onSectionToggle}
               onReorder={onSectionReorder}
               onUpdateConfig={onSectionUpdateConfig}

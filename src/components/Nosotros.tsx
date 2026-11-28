@@ -66,15 +66,15 @@ export default function Nosotros({ config_data }: NosotrosProps) {
   return (
     <section
       id="promesa"
-      className="patron-cruces relative overflow-hidden bg-vino-950 py-24 text-marfil-50 lg:py-32"
+      className="patron-cruces relative overflow-hidden bg-vino-950 py-16 text-marfil-50 lg:py-20"
     >
       <div
         className="pointer-events-none absolute -left-40 top-1/3 h-[500px] w-[500px] rounded-full opacity-50"
         style={{ background: "radial-gradient(closest-side, rgba(212,175,55,0.10), transparent)" }}
       />
 
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 sm:px-6 lg:grid-cols-2 lg:gap-24 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+        <div>
           <Reveal>
             <div className="flex items-center gap-3">
               <IconoRombo className="h-2 w-2 text-oro-400" />
@@ -91,7 +91,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
               <span className="font-quote font-medium italic text-oro-300">{titleHighlight}</span>
             </h2>
 
-            <p className="mt-6 max-w-lg leading-relaxed text-marfil-100/70">{description}</p>
+            <p className="mt-6 max-w-lg leading-loose text-marfil-100/70">{description}</p>
 
             <blockquote className="relative mt-10 border-l-2 border-oro-400 pl-6">
               <IconoRombo className="absolute -left-[7px] top-1 h-3 w-3 text-oro-400" />
@@ -108,7 +108,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
         <div>
           {VALORES.map((v, i) => (
             <Reveal key={v.num} delay={i * 110}>
-              <div className="group flex gap-6 border-b border-oro-400/15 py-9 first:pt-0">
+              <div className="group flex gap-5 border-b border-oro-400/15 py-6 first:pt-0 sm:gap-6">
                 <span className="w-12 shrink-0 font-display text-2xl font-bold text-oro-400/45 transition-colors duration-500 group-hover:text-oro-300">
                   {v.num}
                 </span>
@@ -117,7 +117,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
                 </span>
                 <span>
                   <h3 className="font-display text-xl font-semibold text-marfil-50">{v.titulo}</h3>
-                  <p className="mt-2.5 leading-relaxed text-marfil-100/60">{v.texto}</p>
+                  <p className="mt-2.5 leading-loose text-marfil-100/60">{v.texto}</p>
                 </span>
               </div>
             </Reveal>

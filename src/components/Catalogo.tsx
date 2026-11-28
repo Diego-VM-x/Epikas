@@ -32,7 +32,6 @@ import {
   IconoPulsera,
   IconoRombo,
   IconoRosario,
-  IconoWhatsApp,
 } from "./icons";
 
 const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
@@ -420,9 +419,11 @@ export default function Catalogo({
               href={enlaceWhatsApp(mensajeObsequio())}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 rounded-full bg-oro-500 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-400"
+              aria-label="Personalizar obsequio"
+              title="Personalizar obsequio"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-oro-500 text-lg text-vino-950 transition hover:bg-oro-400"
             >
-              Personalizar Obsequio
+              <span aria-hidden="true">🎁</span>
             </a>
           </div>
         </Reveal>
@@ -607,10 +608,11 @@ function Tarjeta({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
-                className="inline-flex items-center justify-center space-x-1.5 rounded-xl bg-oro-400 py-2.5 text-[11px] font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-300"
+                aria-label="Pedir por WhatsApp"
+                title="Pedir por WhatsApp"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-oro-400 text-lg text-vino-950 transition hover:bg-oro-300"
               >
-                <IconoWhatsApp className="h-3.5 w-3.5" />
-                <span>Pedir por WhatsApp</span>
+                <span aria-hidden="true">💬</span>
               </a>
             )}
             <button
@@ -619,10 +621,11 @@ function Tarjeta({
                 for (let i = 0; i < cantidadValida(cantidadSeleccionada, producto.stock); i++)
                   addItem(producto);
               }}
-              className="inline-flex items-center justify-center space-x-1 rounded-xl border border-oro-500 bg-vino-950 py-2.5 text-[11px] font-bold uppercase tracking-wider text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Agregar al carrito"
+              title="Agregar al carrito"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-oro-500 bg-vino-950 text-lg text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <span>🛒</span>
-              <span>Agregar</span>
+              <span aria-hidden="true">🛒</span>
             </button>
           </div>
         </div>

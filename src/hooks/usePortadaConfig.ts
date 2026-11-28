@@ -13,6 +13,7 @@ export interface PortadaConfig {
   badge2: string;
   banner_url: string;
   producto_destacado_id: string | null;
+  destacados_ids: string[];
 }
 
 const DEFAULTS: PortadaConfig = {
@@ -28,6 +29,7 @@ const DEFAULTS: PortadaConfig = {
   badge2: "Bendecida en el Taller",
   banner_url: "/hero-banner.png",
   producto_destacado_id: null,
+  destacados_ids: [],
 };
 
 const STORAGE_KEY = "epikas_portada_config";

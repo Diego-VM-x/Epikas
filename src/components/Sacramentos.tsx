@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Reveal from "./Reveal";
-import { IconoWhatsApp } from "./icons";
 import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor, mensajeSacramento } from "../lib/whatsappMensajes";
 import { trackEvent } from "../lib/analytics";
@@ -93,7 +92,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
   const etiqueta = "block text-[11px] font-bold uppercase tracking-[0.18em] text-stone-600";
 
   return (
-    <section id="sacramentos" className="border-y border-stone-200/80 bg-marfil-50 py-16 sm:py-24">
+    <section id="sacramentos" className="border-y border-stone-200/80 bg-marfil-50 py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
         <Reveal className="mx-auto max-w-3xl text-center">
           <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-700">
@@ -128,10 +127,11 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                 href={enlaceWhatsApp(mensajeAsesor())}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
+                aria-label="Hablar con un diseñador"
+                title="Hablar con un diseñador"
+                className="mt-7 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-lg text-white shadow-lg transition hover:bg-emerald-700"
               >
-                <IconoWhatsApp className="h-4 w-4" />
-                Hablar con un diseñador
+                <span aria-hidden="true">💬</span>
               </a>
             </div>
           </Reveal>
@@ -273,10 +273,11 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
 
               <button
                 type="submit"
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-lg transition hover:bg-emerald-700"
+                aria-label="Enviar solicitud por WhatsApp"
+                title="Enviar solicitud por WhatsApp"
+                className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-emerald-600 text-xl text-white shadow-lg transition hover:bg-emerald-700"
               >
-                <IconoWhatsApp className="h-4 w-4" />
-                Enviar solicitud por WhatsApp
+                <span aria-hidden="true">📤</span>
               </button>
               <p className="mt-3 text-center text-[11px] text-stone-500">
                 Respondemos en menos de 2 horas con propuestas y presupuesto sin compromiso.

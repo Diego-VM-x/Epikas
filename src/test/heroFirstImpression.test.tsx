@@ -13,6 +13,7 @@ const config = {
   badge2: "Bendecida en el Taller",
   banner_url: "/hero-banner.png",
   producto_destacado_id: null,
+  destacados_ids: [] as string[],
 };
 
 vi.mock("../hooks/usePortadaConfig", () => ({
@@ -56,5 +57,16 @@ describe("primera impresión del inicio", () => {
     expect(screen.getAllByText(/ver pieza/i).length).toBeGreaterThan(0);
     const hero = screen.getByTestId("hero-destacado").closest("section");
     expect(hero?.getAttribute("style")).toContain("hero-banner.png");
+  });
+
+  it("usa solo las piezas elegidas por el administrador", () => {
+    config.destacados_ids = ["p-2"];
+    const otra: Producto = { ...producto, id: "p-2", nombre: "Medalla Elegida" };
+    render(<Portada onExplorar={vi.fn()} productos={[producto, otra]} esAdmin={false} />);
+
+    const destacados = screen.getByTestId("hero-destacado");
+    expect(destacados.textContent).toContain("Medalla Elegida");
+    expect(destacados.textContent).not.toContain("Rosario Luz de María");
+    config.destacados_ids = [];
   });
 });

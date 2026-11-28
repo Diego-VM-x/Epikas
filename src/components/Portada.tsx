@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SEMILLA } from "../data/seed";
 import { enlaceWhatsApp, formatearPrecio, type Producto } from "../types";
-import { IconoFlecha, IconoWhatsApp } from "./icons";
+
 import { trackEvent } from "../lib/analytics";
 import PrecioDual from "./PrecioDual";
 import { usePortadaConfig } from "../hooks/usePortadaConfig";
@@ -102,6 +102,12 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
     ? productos.find((p) => p.id === config.producto_destacado_id) || SEMILLA[0]
     : SEMILLA[0];
 
+  const destacados: Producto[] = config.destacados_ids?.length
+    ? config.destacados_ids
+        .map((id) => productos.find((p) => p.id === id) ?? SEMILLA.find((p) => p.id === id))
+        .filter((p): p is Producto => Boolean(p))
+    : productos.slice(0, 3);
+
   function handleSave(field: string, value: string) {
     updateField(field as keyof import("../hooks/usePortadaConfig").PortadaConfig, value);
     setEditing(null);
@@ -158,7 +164,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
 
           {/* Main Title */}
           <div className="group relative">
-            <h1 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-[1.08] tracking-wide text-white">
+            <h1 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-[1.18] tracking-wide text-white">
               {config.titulo_linea1}
               <br />
               {config.titulo_linea2}{" "}
@@ -201,9 +207,9 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
           </div>
 
           {/* Subtitle & Scripture */}
-          <div className="space-y-3">
+          <div className="space-y-5">
             <div className="group relative mx-auto max-w-2xl">
-              <p className="text-[clamp(0.95rem,1.4vw,1.15rem)] font-light leading-relaxed text-marfil-100">
+              <p className="text-[clamp(0.95rem,1.4vw,1.15rem)] font-light leading-loose text-marfil-100">
                 {config.subtitulo}
               </p>
               {esAdmin && (
@@ -265,19 +271,21 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                   trackEvent("Explorar Catálogo");
                   onExplorar();
                 }}
-                className="inline-flex w-full items-center justify-center space-x-3 rounded-full bg-gradient-to-r from-oro-500 via-oro-400 to-oro-500 px-8 py-4 text-xs font-bold uppercase tracking-[0.2em] text-vino-950 shadow-lg shadow-oro-500/25 transition hover:brightness-110 sm:w-auto"
+                aria-label="Explorar catálogo sacro"
+                title="Explorar catálogo sacro"
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-r from-oro-500 via-oro-400 to-oro-500 text-xl text-vino-950 shadow-lg shadow-oro-500/25 transition hover:brightness-110 sm:h-16 sm:w-16"
               >
-                <span>Explorar Catálogo Sacro</span>
-                <IconoFlecha className="h-3.5 w-3.5" />
+                <span aria-hidden="true">✨</span>
               </button>
               <a
                 href={enlaceWhatsApp(mensajeEncargo())}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-full items-center justify-center space-x-2.5 rounded-full border border-oro-500/50 bg-vino-900/80 px-7 py-4 text-xs font-semibold uppercase tracking-[0.16em] text-stone-200 shadow transition hover:bg-vino-800 sm:w-auto"
+                aria-label="Encargo personalizado"
+                title="Encargo personalizado"
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-oro-500/50 bg-vino-900/80 text-xl shadow transition hover:bg-vino-800 sm:h-16 sm:w-16"
               >
-                <span className="text-emerald-400">💬</span>
-                <span>Encargo Personalizado</span>
+                <span aria-hidden="true">💬</span>
               </a>
             </div>
 
@@ -317,7 +325,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                 Piezas que enamoran hoy
               </p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {productos.slice(0, 3).map((p) => (
+                {destacados.map((p) => (
                   <a
                     key={p.id}
                     href={enlaceWhatsApp(mensajePiezaDestacada(p.nombre))}
@@ -336,8 +344,9 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                         {p.nombre}
                       </span>
                       <PrecioDual precioUSD={p.precio} className="text-xs text-oro-300" />
-                      <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-wider text-oro-400 group-hover:text-white">
-                        Ver pieza →
+                      <span className="mt-0.5 block text-sm text-oro-400 group-hover:text-white">
+                        <span aria-hidden="true">🔗</span>
+                        <span className="sr-only">Ver pieza</span>
                       </span>
                     </span>
                   </a>
