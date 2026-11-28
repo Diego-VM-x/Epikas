@@ -611,9 +611,10 @@ _Emblema anterior (legado):_ cruz latina dentro de un doble círculo con cuatro 
 
 **Hero / portada**
 
-- Ocupa el primer viewport (`min-h-svh`) con contenido continuo: insignias → titular → subtítulo y Escritura → **una** CTA principal acompañada de una secundaria → firma de marca → piezas destacadas → vitrina de arco de catedral. Sin huecos muertos.
-- **Firma de marca:** `logo-nuevo.png` + wordmark **EPIKAS** + tagline «Tu fe, hecha joya · Atelier sacro», separada por una línea dorada. Es una firma editorial, no una repetición de la cabecera.
-- **CTA principal (oro):** «Explorar catálogo» con `IconoExplorar`. **Secundaria (outline):** «Encargo personalizado» con `IconoWhatsApp` en verde.
-- **Franja de valor:** tres beneficios —«Bendecida en el taller», «Plata .925 y oro 18k», «Envío a todo Venezuela»— con iconos SVG (`IconoBendicion`, `IconoGema`, `IconoCamion`). En `lg+` forma una columna central entre la copia y la vitrina; en móvil se apila en fila compacta justo bajo el CTA. Elimina el hueco vacío del primer viewport.
-- Las miniaturas «Piezas que enamoran hoy» usan las piezas elegidas en el panel (`destacados_ids`, con fallback a las tres primeras) y muestran «Ver pieza» con `IconoEnlace` + texto accesible `sr-only`.
-- La vitrina respeta `producto_destacado_id` y mantiene los controles de edición de administrador; el fondo sigue siendo configurable mediante `banner_url` con velo de lectura vino.
+- Ocupa el primer viewport (`min-h-svh`) con una sola columna centrada y contenido continuo, en el mismo orden en móvil y escritorio: **1** insignias y frase principal → **2** `logo-nuevo.png` + wordmark **EPIKAS** → **3** texto descriptivo (subtítulo, Escritura, confianza y beneficios) → **4** los dos CTA → **5** piezas destacadas. Todo centrado, sin huecos muertos ni solapes.
+- **Fondo:** únicamente la imagen configurable `banner_url` con un velo vino de lectura. Ya no hay vitrina de arco de catedral ni imagen de producto grandes compitiendo con el texto; `producto_destacado_id` queda fuera de la portada.
+- **Frase principal:** `TU FE, HECHA _joya_` en Cinzel con la palabra emocional en Cormorant cursiva dorada. El bloque de marca conserva el tagline «Tu fe, hecha joya · Atelier sacro».
+- **CTA principal (oro):** «Explorar catálogo» con `IconoExplorar`. **Secundaria (outline):** «Encargo personalizado» con `IconoWhatsApp` en verde. Ambos centrados bajo el texto.
+- **Franja de valor:** tres beneficios —«Bendecida en el taller», «Plata .925 y oro 18k», «Envío a todo Venezuela»— con iconos SVG (`IconoBendicion`, `IconoGema`, `IconoCamion`), en fila compacta dentro del texto descriptivo.
+- Las miniaturas «Piezas que enamoran hoy» usan **hasta cinco** piezas elegidas en el panel (`destacados_ids`, con fallback a las cinco primeras) y muestran «Ver pieza» con `IconoEnlace` + texto accesible `sr-only`. En móvil se disponen en dos columnas; en `lg+`, hasta cinco.
+- Se conservan los controles de edición en línea del administrador para los campos de configuración; la interfaz usa solo iconos SVG, nunca emojis.

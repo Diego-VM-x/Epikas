@@ -48,6 +48,50 @@ function abrirMenu() {
 }
 
 describe("controles superiores de la cabecera", () => {
+  it("coloca la marca a la izquierda, la navegación centrada y el carrito a la derecha con fondo dorado", () => {
+    renderHeader();
+
+    // La marca NO se centra con absolute: queda alineada a la izquierda.
+    const marca = screen.getByTestId("header-marca");
+    expect(marca.className).not.toMatch(/(^|\s)absolute(\s|$)/);
+    expect(marca.className).not.toContain("left-1/2");
+    expect(marca.className).not.toContain("-translate-x-1/2");
+    expect(within(marca).getByText("Epikas")).not.toBeNull();
+
+    // La navegación se centra respecto a la barra y centra todo su texto.
+    const nav = screen.getByTestId("nav-centrada");
+    expect(nav.className).toContain("absolute");
+    expect(nav.className).toContain("left-1/2");
+    expect(nav.className).toContain("-translate-x-1/2");
+    expect(nav.className).toContain("text-center");
+    expect(nav.className).toContain("gap-7");
+
+    // El grupo de acciones está a la derecha y el carrito es el control dorado.
+    const grupoDerecho = screen.getByTestId("grupo-derecho");
+    expect(grupoDerecho.className).toContain("ml-auto");
+    const carrito = screen.getByTestId("carrito-escritorio");
+    expect(carrito.className).toContain("bg-oro-400");
+    expect(carrito.className).toContain("text-vino-950");
+    expect(carrito.getAttribute("aria-label")).toBe("Carrito de compras");
+    expect(grupoDerecho.lastElementChild?.previousElementSibling).toBe(carrito);
+  });
+
+  it("centra el texto de los enlaces de navegación con espacio cómodo", () => {
+    renderHeader();
+    const nav = screen.getByTestId("nav-centrada");
+    const enlaces = within(nav).getAllByRole("button");
+
+    expect(enlaces.map((enlace) => enlace.textContent?.trim())).toEqual([
+      "Colecciones",
+      "Sobre Epikas",
+      "Pedidos personalizados",
+    ]);
+    enlaces.forEach((enlace) => {
+      expect(enlace.className).toContain("text-center");
+      expect(enlace.className).toContain("px-1");
+    });
+  });
+
   it("muestra etiquetas visibles en los controles de icono", () => {
     renderHeader();
     expect(screen.getByRole("button", { name: /favoritos/i })).not.toBeNull();
@@ -84,7 +128,7 @@ describe("controles superiores de la cabecera", () => {
     const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
     expect(whatsapp.className).toContain("bg-emerald-600");
     expect(whatsapp.className).not.toContain("hidden");
-    expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain("lg:hidden");
+    expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain("2xl:hidden");
   });
 
   it("mueve búsqueda, favoritos, carrito y moneda al menú móvil", () => {

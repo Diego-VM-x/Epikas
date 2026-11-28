@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useCart } from "../contexts/CartContext";
 import type { Producto } from "../types";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
@@ -10,6 +10,7 @@ import {
   IconoBolsa,
   IconoCerrar,
   IconoDestello,
+  IconoFlecha,
   IconoGema,
   IconoMenos,
   IconoMas,
@@ -22,13 +23,31 @@ interface DetalleModalProps {
   onClose: () => void;
 }
 
+/** Estrella SVG (sin emoji) para las valoraciones. */
+function Estrella({ llena, className = "" }: { llena: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label="Estrella"
+      data-testid="estrella"
+      className={`${className} ${llena ? "text-oro-400" : "text-oro-400/25"}`}
+      fill="currentColor"
+    >
+      <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95L12 2.6Z" />
+    </svg>
+  );
+}
+
 export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
   const { addItem } = useCart();
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
+  const [indiceImagen, setIndiceImagen] = useState(0);
 
   useEffect(() => {
     setCantidad(1);
+    setIndiceImagen(0);
   }, [producto?.id]);
 
   useEffect(() => {
@@ -44,93 +63,217 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
     };
   }, [producto, onClose]);
 
+  const imagenes = useMemo(() => {
+    if (!producto) return [];
+    const galeria = (producto.imagenes ?? []).filter(Boolean);
+    return galeria.length ? galeria : producto.imagen ? [producto.imagen] : [];
+  }, [producto]);
+
+  const valoraciones = producto?.valoraciones ?? [];
+  const promedio = valoraciones.length
+    ? valoraciones.reduce((suma, v) => suma + (Number(v.estrellas) || 0), 0) / valoraciones.length
+    : 0;
+
   if (!producto) return null;
 
   const mensaje = mensajeDetalle(producto.nombre, formatearPrecio(producto.precio), cantidad);
+  const navegar = (paso: number) => {
+    if (imagenes.length < 2) return;
+    setIndiceImagen((i) => (i + paso + imagenes.length) % imagenes.length);
+  };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-8">
       <button
         aria-label="Cerrar detalle"
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
       />
 
-      <div className="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white shadow-2xl md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]">
-        <div className="patron-cruces relative flex items-center justify-center bg-vino-900 p-8">
-          <div className="arco relative w-full max-w-[330px] border border-oro-400/40 p-2.5">
-            <div className="arco overflow-hidden">
+      {/* Misma superficie vino oscuro y bordes suaves que la tarjeta del catálogo. */}
+      <div
+        data-testid="detalle-modal"
+        className="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_24px_70px_rgba(10,3,7,0.6)] md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]"
+      >
+        {/* Galería */}
+        <div className="patron-cruces relative flex flex-col items-center justify-center gap-4 bg-vino-950 p-4 sm:p-6">
+          <div className="relative w-full max-w-[330px]">
+            <div className="overflow-hidden rounded-lg border border-oro-400/30 bg-vino-900 p-2">
               <img
-                src={urlImagen(producto.imagen)}
-                alt={producto.nombre}
-                className="aspect-[4/5] w-full object-cover"
+                src={urlImagen(imagenes[indiceImagen] ?? "")}
+                alt={`${producto.nombre} - imagen ${indiceImagen + 1}`}
+                data-testid="imagen-principal"
+                className="aspect-[4/5] w-full rounded-lg object-cover"
               />
             </div>
+            {imagenes.length > 1 && (
+              <>
+                <button
+                  onClick={() => navegar(-1)}
+                  aria-label="Imagen anterior"
+                  className="absolute left-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-oro-400/40 bg-vino-950/85 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+                >
+                  <IconoFlecha className="h-5 w-5 rotate-180" />
+                </button>
+                <button
+                  onClick={() => navegar(1)}
+                  aria-label="Imagen siguiente"
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-oro-400/40 bg-vino-950/85 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+                >
+                  <IconoFlecha className="h-5 w-5" />
+                </button>
+              </>
+            )}
           </div>
+
+          {imagenes.length > 1 && (
+            <div className="flex flex-wrap justify-center gap-2" data-testid="galeria-miniaturas">
+              {imagenes.map((url, i) => (
+                <button
+                  key={`${url}-${i}`}
+                  onClick={() => setIndiceImagen(i)}
+                  aria-label={`Ver imagen ${i + 1} de ${imagenes.length}`}
+                  aria-pressed={i === indiceImagen}
+                  title={`Ver imagen ${i + 1}`}
+                  data-testid="miniatura"
+                  className={`h-14 w-14 overflow-hidden rounded-lg border-2 p-0.5 transition ${
+                    i === indiceImagen
+                      ? "border-oro-400 bg-vino-900"
+                      : "border-oro-400/25 bg-vino-950 hover:border-oro-400/70"
+                  }`}
+                >
+                  <img
+                    src={urlImagen(url)}
+                    alt={`Miniatura ${i + 1} de ${producto.nombre}`}
+                    className="h-full w-full rounded-md object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+          {imagenes.length <= 1 && (
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oro-300/70">
+              Pieza del mes
+            </span>
+          )}
         </div>
 
-        <div className="relative p-8 lg:p-10">
+        {/* Detalle */}
+        <div className="relative p-5 sm:p-7 lg:p-9">
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:bg-stone-100"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
           >
             <IconoCerrar className="h-5 w-5" />
           </button>
 
-          <div className="flex flex-wrap items-center gap-2.5 pr-10">
-            <span className="flex items-center gap-1.5 rounded-full bg-vino-900 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-oro-200">
+          <div className="flex flex-wrap items-center gap-2 pr-12">
+            <span className="flex items-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-oro-200">
               <IconoRombo className="h-1.5 w-1.5 text-oro-400" />
               {nombreCategoria(producto.categoria)}
             </span>
             {producto.nuevo && (
-              <span className="rounded-full bg-oro-400 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-vino-950">
+              <span className="rounded-lg bg-oro-400 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-vino-950">
                 Nuevo
               </span>
             )}
             {producto.favorito && (
-              <span className="flex items-center gap-1 rounded-full border border-oro-500/50 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-oro-600">
+              <span className="flex items-center gap-1 rounded-lg border border-oro-400/50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-oro-300">
                 <IconoDestello className="h-2.5 w-2.5" />
                 Favorito
               </span>
             )}
           </div>
 
-          <h3 className="mt-5 font-display text-3xl font-bold leading-tight text-vino-900 lg:text-4xl">
-            {producto.nombre}
+          <h3 className="mt-5 font-display text-2xl font-semibold uppercase leading-tight tracking-wide text-white sm:text-3xl">
+            {producto.nombre.toUpperCase()}
           </h3>
 
-          <p className="mt-3 flex items-center gap-2 text-sm text-stone-500">
-            <IconoGema className="h-4.5 w-4.5 text-oro-500" />
+          <p className="mt-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-oro-300">
+            <IconoGema className="h-4.5 w-4.5 shrink-0 text-oro-400" />
             {producto.material}
           </p>
 
-          <p className="mt-5 leading-relaxed text-stone-700">{producto.descripcion}</p>
+          <p className="mt-4 text-sm leading-relaxed text-pearl/75">{producto.descripcion}</p>
 
-          <div className="mt-7">
+          <div className="mt-6 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-oro-300/80">
+              Precio de la pieza
+            </span>
             <PrecioDual
               precioUSD={producto.precio}
-              className="text-vino-800 text-4xl font-display"
-              classNamePequeno="text-stone-400"
+              className="mt-1 text-oro-200 text-3xl font-display"
+              classNamePequeno="text-pearl/60"
             />
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <div className="flex items-center overflow-hidden rounded-full border border-stone-200 bg-white">
+          {valoraciones.length > 0 && (
+            <section
+              className="mt-4 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4"
+              data-testid="valoraciones"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <Estrella key={i} llena={i < Math.round(promedio)} className="h-4 w-4" />
+                  ))}
+                </span>
+                <span
+                  className="text-sm font-semibold text-oro-200"
+                  data-testid="promedio-valoraciones"
+                >
+                  {promedio.toFixed(1)}
+                </span>
+                <span className="text-xs text-pearl/60" data-testid="cantidad-valoraciones">
+                  ({valoraciones.length} {valoraciones.length === 1 ? "valoración" : "valoraciones"}
+                  )
+                </span>
+              </div>
+              <ul className="mt-3 space-y-2">
+                {valoraciones.map((v, i) => (
+                  <li
+                    key={`${v.autor}-${i}`}
+                    className="border-t border-oro-400/15 pt-2"
+                    data-testid="valoracion"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }, (_, n) => (
+                          <Estrella
+                            key={n}
+                            llena={
+                              n < Math.min(5, Math.max(1, Math.round(Number(v.estrellas) || 1)))
+                            }
+                            className="h-3 w-3"
+                          />
+                        ))}
+                      </span>
+                      <span className="text-xs font-semibold text-white">{v.autor}</span>
+                    </div>
+                    {v.comentario && (
+                      <p className="mt-1 text-xs leading-relaxed text-pearl/60">{v.comentario}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="flex items-center overflow-hidden rounded-lg border border-oro-400/40 bg-vino-950/60">
               <button
                 onClick={() => setCantidad((c) => Math.max(1, c - 1))}
                 aria-label="Quitar una pieza"
-                className="flex h-12 w-12 items-center justify-center text-stone-500 transition hover:bg-stone-100"
+                className="flex h-12 w-12 items-center justify-center text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
               >
                 <IconoMenos className="h-4 w-4" />
               </button>
-              <span className="w-9 text-center text-lg font-semibold text-vino-900">
-                {cantidad}
-              </span>
+              <span className="w-9 text-center text-lg font-semibold text-white">{cantidad}</span>
               <button
                 onClick={() => setCantidad((c) => Math.min(99, c + 1))}
                 aria-label="Agregar una pieza"
-                className="flex h-12 w-12 items-center justify-center text-stone-500 transition hover:bg-stone-100"
+                className="flex h-12 w-12 items-center justify-center text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
               >
                 <IconoMas className="h-4 w-4" />
               </button>
@@ -142,10 +285,10 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
                 setAgregado(true);
                 setTimeout(() => setAgregado(false), 2000);
               }}
-              className={`flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
+              className={`flex items-center gap-2 rounded-lg px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
                 agregado
                   ? "bg-oro-400 text-vino-950"
-                  : "bg-oro-500 text-vino-950 shadow-lg shadow-oro-500/25 hover:-translate-y-0.5 hover:bg-oro-400"
+                  : "bg-oro-500 text-vino-950 shadow-lg shadow-oro-500/20 hover:-translate-y-0.5 hover:bg-oro-400"
               }`}
             >
               <IconoBolsa className="h-5 w-5" />
@@ -156,17 +299,19 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
               href={enlaceWhatsApp(mensaje)}
               target="_blank"
               rel="noreferrer"
-              className="flex grow items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-700 sm:grow-0"
+              aria-label="Pedir por WhatsApp"
+              title="Pedir por WhatsApp"
+              className="flex grow items-center justify-center gap-2.5 rounded-lg bg-emerald-600 px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-700 sm:grow-0"
             >
               <IconoWhatsApp className="h-5 w-5" />
               Pedir por WhatsApp
             </a>
           </div>
 
-          <div className="mt-8 flex items-start gap-3 border-t border-stone-200 pt-6 text-sm leading-relaxed text-stone-500">
-            <IconoBendicion className="mt-0.5 h-5 w-5 shrink-0 text-oro-500" />
+          <div className="mt-7 flex items-start gap-3 border-t border-oro-400/20 pt-5 text-sm leading-relaxed text-pearl/60">
+            <IconoBendicion className="mt-0.5 h-5 w-5 shrink-0 text-oro-400" />
             <p>
-              Incluye <strong className="text-vino-800">bendición</strong>, bolsita de terciopelo y
+              Incluye <strong className="text-white">bendición</strong>, bolsita de terciopelo y
               tarjeta con oración. Envío rastreable a todo Venezuela en 3–5 días hábiles.
             </p>
           </div>

@@ -11,6 +11,24 @@ export const SEMILLA: Producto[] = [
       "Rosario artesanal de cinco misterios con cuentas de cristal facetado que atrapan la luz como velas encendidas. El centro lleva la medalla de la Virgen y un crucifijo trabajado a mano. Se entrega bendecido, listo para acompañar tu oración diaria.",
     imagen:
       "https://image.qwenlm.ai/generated-images/4a2ce06d-c89a-465a-8c5c-76d7a5e47849/_result.png",
+    imagenes: [
+      "https://image.qwenlm.ai/generated-images/4a2ce06d-c89a-465a-8c5c-76d7a5e47849/_result.png",
+      "https://image.qwenlm.ai/generated-images/faa01c03-487b-4c1c-8784-f71f98f3e6db/_result.png",
+    ],
+    valoraciones: [
+      {
+        autor: "María G.",
+        estrellas: 5,
+        comentario: "Quedó preciosa y llegó bendecida. La repetiré para regalar.",
+        fecha: "2026-02-14",
+      },
+      {
+        autor: "Carmen R.",
+        estrellas: 4,
+        comentario: "Muy buena terminación.",
+        fecha: "2026-03-02",
+      },
+    ],
     stock: 6,
     materialGrupo: "oro-18k",
     ocasion: ["devocion"],
@@ -26,6 +44,18 @@ export const SEMILLA: Producto[] = [
       "La medalla de la Calle du Bac en relieve fino, con rayos que descienden de las manos de María. Cadena veneciana resistente de 45 cm. Una devoción clásica para llevar cerca del corazón o para regalar en un bautizo.",
     imagen:
       "https://image.qwenlm.ai/generated-images/faa01c03-487b-4c1c-8784-f71f98f3e6db/_result.png",
+    imagenes: [
+      "https://image.qwenlm.ai/generated-images/faa01c03-487b-4c1c-8784-f71f98f3e6db/_result.png",
+      "https://image.qwenlm.ai/generated-images/5699feec-e3bf-46b1-9c8b-570ef8c8b939/_result.png",
+    ],
+    valoraciones: [
+      {
+        autor: "Ana V.",
+        estrellas: 5,
+        comentario: "El detalle del bautizo fue perfecto.",
+        fecha: "2026-01-20",
+      },
+    ],
     stock: 4,
     materialGrupo: "oro-18k",
     ocasion: ["bautizo", "devocion"],
@@ -55,6 +85,19 @@ export const SEMILLA: Producto[] = [
       "Perlas de agua dulce ensartadas a mano con un pequeño dije de cruz. Delicada para la muñeca y fuerte en significado: ideal para primera comunión, confirmación o como detalle de damas en una boda religiosa.",
     imagen:
       "https://image.qwenlm.ai/generated-images/e6605f4c-5e00-4e32-b125-7294a97c9324/_result.png",
+    imagenes: [
+      "https://image.qwenlm.ai/generated-images/e6605f4c-5e00-4e32-b125-7294a97c9324/_result.png",
+      "https://image.qwenlm.ai/generated-images/aa7f18d5-a9ef-421a-94fa-c9d7742686e2/_result.png",
+    ],
+    valoraciones: [
+      { autor: "Luis P.", estrellas: 5, fecha: "2026-04-11" },
+      {
+        autor: "Rocío M.",
+        estrellas: 4,
+        comentario: "Ideal para la comunión.",
+        fecha: "2026-04-18",
+      },
+    ],
     stock: 5,
     materialGrupo: "perlas",
     ocasion: ["comunion", "confirmacion", "boda"],

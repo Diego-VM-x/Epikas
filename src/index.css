@@ -20,28 +20,28 @@
   --color-oro-100: #f9efcd;
   --color-oro-200: #f0dd9d;
   --color-oro-300: #e5c878;
-  --color-oro-400: #D4AF37;
+  --color-oro-400: #d4af37;
   --color-oro-500: #b8932c;
   --color-oro-600: #97741f;
   --color-oro-700: #75591a;
 
-  --color-marfil-50: #FDFBF7;
+  --color-marfil-50: #fdfbf7;
   --color-marfil-100: #f3ead3;
   --color-marfil-200: #e9dcbb;
   --color-marfil-300: #d8c69a;
 
   --color-tinta: #3a222c;
 
-  --color-pearl: #FDFBF7;
+  --color-pearl: #fdfbf7;
   --color-burgundy-900: #33101d;
   --color-burgundy-950: #14050b;
 }
 
 /* ---------- Dynamic Theme Variables (injected by useEpikasTheme) ---------- */
 :root {
-  --epikas-accent: #D4AF37;
+  --epikas-accent: #d4af37;
   --epikas-primary: #33101d;
-  --epikas-bg: #FDFBF7;
+  --epikas-bg: #fdfbf7;
   --epikas-surface: #ffffff;
   --epikas-text: #3a222c;
   --epikas-font-heading: "Cinzel", "Georgia", serif;
@@ -67,69 +67,132 @@ body {
   color: var(--color-vino-950);
 }
 
-::-webkit-scrollbar { width: 11px; }
-::-webkit-scrollbar-track { background: var(--color-vino-950); }
-::-webkit-scrollbar-thumb { background: var(--color-oro-600); border-radius: 8px; border: 3px solid var(--color-vino-950); }
-::-webkit-scrollbar-thumb:hover { background: var(--color-oro-400); }
+::-webkit-scrollbar {
+  width: 11px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-vino-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-oro-600);
+  border-radius: 8px;
+  border: 3px solid var(--color-vino-950);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-oro-400);
+}
 
-/* ---------- Animations ---------- */
+/* ---------- Animations (transform/opacity only, GPU-friendly) ---------- */
 @keyframes flotar {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-11px); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
 }
 @keyframes girar {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes marquesina {
-  to { transform: translateX(-50%); }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 @keyframes halo {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 0.95; transform: scale(1.06); }
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.015);
+  }
 }
 @keyframes aparecerToast {
-  from { opacity: 0; transform: translate(-50%, 18px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 @keyframes latido {
-  0%, 100% { transform: scale(1); }
-  12% { transform: scale(1.25); }
-  24% { transform: scale(1); }
-}
-@keyframes shimmer {
-  0% { transform: translateX(-130%) skewX(-14deg); }
-  100% { transform: translateX(130%) skewX(-14deg); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
 }
 @keyframes pulse-urgency {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 @keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-6px) rotate(1deg); }
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
 }
 
-.animar-flotar { animation: flotar 6s ease-in-out infinite; }
-.animar-flotar-lento { animation: flotar 8.5s ease-in-out infinite; }
-.animar-halo { animation: halo 4.5s ease-in-out infinite; }
-.animar-latido { animation: latido 2.4s ease-in-out infinite; transform-origin: center; }
-.animar-toast { animation: aparecerToast 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.animate-pulse-urgency { animation: pulse-urgency 2s ease-in-out infinite; }
-.animate-float-slow { animation: float-slow 6s ease-in-out infinite; }
+.animar-flotar {
+  animation: flotar 7s ease-in-out infinite;
+}
+.animar-flotar-lento {
+  animation: flotar 9s ease-in-out infinite;
+}
+.animar-halo {
+  animation: halo 5s ease-in-out infinite;
+}
+.animar-latido {
+  animation: latido 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+.animar-toast {
+  animation: aparecerToast 0.3s ease-out both;
+}
+.animate-pulse-urgency {
+  animation: pulse-urgency 2.4s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
 
 /* ---------- Scroll Reveal ---------- */
 .revelar {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
 }
 .revelar.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
-/* ---------- Cathedral Arch ---------- */
-.arco { border-radius: 999px 999px 16px 16px; }
+/* ---------- Soft-edged rectangle (formerly cathedral arch) ---------- */
+.arco {
+  border-radius: var(--epikas-radius, 12px);
+}
 
 /* ---------- Light rays ---------- */
 .rayos {
@@ -167,47 +230,54 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  transform: translateX(-130%) skewX(-14deg);
-  background: linear-gradient(105deg, transparent 42%, rgb(255 233 175 / 0.4) 50%, transparent 58%);
-  transition: transform 0.9s ease;
+  transform: translate3d(-130%, 0, 0) skewX(-8deg);
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgb(255 233 175 / 0.28) 50%,
+    transparent 58%
+  );
+  transition: transform 0.6s ease-out;
   pointer-events: none;
 }
 .tarjeta:hover .destello::after {
-  transform: translateX(130%) skewX(-14deg);
+  transform: translate3d(130%, 0, 0) skewX(-8deg);
 }
 
 /* ---------- Reference: bg pattern for cream sections (dots) ---------- */
 .bg-pearl-pattern {
-  background-color: #FDFBF7;
+  background-color: #fdfbf7;
   background-image: radial-gradient(#d8ccba 0.85px, transparent 0.85px);
   background-size: 26px 26px;
 }
 
 /* ---------- Reference: bg pattern for dark sections (crosses) ---------- */
 .bg-pattern-crosses {
-  background-color: #1A0810;
-  background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 0),
-                    radial-gradient(rgba(212, 175, 55, 0.06) 1px, #1A0810 0);
+  background-color: #1a0810;
+  background-image:
+    radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 0),
+    radial-gradient(rgba(212, 175, 55, 0.06) 1px, #1a0810 0);
   background-size: 36px 36px;
-  background-position: 0 0, 18px 18px;
+  background-position:
+    0 0,
+    18px 18px;
 }
 
-/* ---------- Reference: cathedral arch clip for product cards ---------- */
+/* ---------- Reference: soft-edged frame for product cards ---------- */
 .cathedral-arch {
-  border-top-left-radius: 9999px;
-  border-top-right-radius: 9999px;
+  border-radius: var(--epikas-radius, 12px);
 }
 
 /* ---------- Reference: shimmer gold gradient ---------- */
 .shimmer-gold {
-  background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #E5C158 100%);
+  background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #e5c158 100%);
 }
 
 /* ---------- Reference: italic gold text ---------- */
 .italic-gold {
   font-family: var(--font-quote);
   font-style: italic;
-  color: #D4AF37;
+  color: #d4af37;
 }
 
 /* ---------- Reference: gold text shadow ---------- */
@@ -216,12 +286,19 @@ body {
 }
 
 /* ---------- No scrollbar utility ---------- */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 /* ---------- Reference: premium product card hover ---------- */
 .product-card-hover {
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease;
 }
 .product-card-hover:hover {
   transform: translateY(-8px);
@@ -230,17 +307,46 @@ body {
 
 /* ---------- Reference: gold border badge ---------- */
 .gold-badge {
-  background: linear-gradient(135deg, #D4AF37 0%, #b8932c 100%);
+  background: linear-gradient(135deg, #d4af37 0%, #b8932c 100%);
   color: #14050b;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 0.6rem;
   padding: 0.35rem 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--epikas-radius, 12px);
 }
 
 /* ---------- Reference: dark section gradient ---------- */
 .dark-section {
   background: linear-gradient(180deg, #14050b 0%, #33101d 100%);
+}
+
+/* ---------- Reduced motion: contenido visible y sin movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .revelar,
+  .revelar.visible {
+    opacity: 1;
+    transform: none;
+    transition: none !important;
+  }
+
+  .rayos,
+  .marquesina-pista {
+    animation: none !important;
+  }
 }

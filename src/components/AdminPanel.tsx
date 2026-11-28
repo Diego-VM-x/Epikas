@@ -52,6 +52,9 @@ interface Formulario {
   material: string;
   descripcion: string;
   imagen: string;
+  /** Galería completa; la primera URL es la portada. */
+  imagenes: string[];
+  valoraciones: NonNullable<Producto["valoraciones"]>;
   stock: string;
   materialGrupo: MaterialGrupo;
   ocasion: Ocasion[];
@@ -67,6 +70,8 @@ const FORM_VACIO: Formulario = {
   material: "",
   descripcion: "",
   imagen: "",
+  imagenes: [],
+  valoraciones: [],
   stock: "0",
   materialGrupo: "oro-18k",
   ocasion: ["devocion"],
@@ -74,9 +79,25 @@ const FORM_VACIO: Formulario = {
   favorito: false,
 };
 
+/** Estrella SVG (sin emoji) para el resumen de valoraciones del formulario. */
+function EstrellaAdmin({ llena }: { llena: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label="Estrella"
+      className={`h-3.5 w-3.5 ${llena ? "text-oro-500" : "text-stone-300"}`}
+      fill="currentColor"
+    >
+      <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95L12 2.6Z" />
+    </svg>
+  );
+}
+
 const campo =
   "mt-1.5 min-h-11 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition-all duration-200 placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20 motion-reduce:transition-none";
 const etiqueta = "block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
+const etiquetaOscura = "block text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300";
 
 /** Mismo ancho para las tres pestañas: evita saltos de layout al cambiar de sección. */
 const ANCHO_CONTENIDO = "mx-auto w-full max-w-5xl";
@@ -134,6 +155,12 @@ export default function AdminPanel({
   const [errores, setErrores] = useState<string[]>([]);
   const [idBorrando, setIdBorrando] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
+  const [nuevaImagen, setNuevaImagen] = useState("");
+  const [nuevaValoracion, setNuevaValoracion] = useState({
+    autor: "",
+    estrellas: "5",
+    comentario: "",
+  });
 
   useEffect(() => {
     if (abierto && esAdmin && editando) {
@@ -145,6 +172,12 @@ export default function AdminPanel({
         material: editando.material,
         descripcion: editando.descripcion,
         imagen: editando.imagen,
+        imagenes: editando.imagenes?.length
+          ? [...editando.imagenes]
+          : editando.imagen
+            ? [editando.imagen]
+            : [],
+        valoraciones: editando.valoraciones ?? [],
         stock: String(editando.stock ?? 0),
         materialGrupo: editando.materialGrupo ?? "oro-18k",
         ocasion: editando.ocasion?.length ? editando.ocasion : ["devocion"],
@@ -168,6 +201,8 @@ export default function AdminPanel({
       setIdBorrando(null);
       setActiveTab("productos");
       setGuardado(false);
+      setNuevaImagen("");
+      setNuevaValoracion({ autor: "", estrellas: "5", comentario: "" });
     }
   }, [abierto]);
 
@@ -215,9 +250,60 @@ export default function AdminPanel({
     return nuevosErrores.length === 0;
   }
 
+  function anadirImagen() {
+    const url = nuevaImagen.trim();
+    if (!url) return;
+    setForm((p) => {
+      const imagenes = p.imagenes.includes(url) ? p.imagenes : [...p.imagenes, url];
+      return {
+        ...p,
+        imagenes,
+        imagen: p.imagen.trim() ? p.imagen : imagenes[0],
+      };
+    });
+    setNuevaImagen("");
+  }
+
+  function quitarImagen(indice: number) {
+    setForm((p) => {
+      const imagenes = p.imagenes.filter((_, i) => i !== indice);
+      return {
+        ...p,
+        imagenes,
+        imagen: indice === 0 ? (imagenes[0] ?? "") : p.imagen,
+      };
+    });
+  }
+
+  function anadirValoracion() {
+    const estrellas = Math.min(5, Math.max(1, Number(nuevaValoracion.estrellas) || 5));
+    setForm((p) => ({
+      ...p,
+      valoraciones: [
+        ...p.valoraciones,
+        {
+          autor: nuevaValoracion.autor.trim() || "Anónimo",
+          estrellas,
+          comentario: nuevaValoracion.comentario.trim() || undefined,
+          fecha: new Date().toISOString(),
+        },
+      ],
+    }));
+    setNuevaValoracion({ autor: "", estrellas: "5", comentario: "" });
+  }
+
+  function quitarValoracion(indice: number) {
+    setForm((p) => ({ ...p, valoraciones: p.valoraciones.filter((_, i) => i !== indice) }));
+  }
+
   function manejarEnvio(e: React.FormEvent) {
     e.preventDefault();
     if (!validar()) return;
+
+    const imagenes = form.imagenes.filter(Boolean);
+    if (form.imagen.trim() && !imagenes.includes(form.imagen.trim())) {
+      imagenes.unshift(form.imagen.trim());
+    }
 
     const producto: Producto = {
       id: form.id,
@@ -227,6 +313,8 @@ export default function AdminPanel({
       material: form.material.trim(),
       descripcion: form.descripcion.trim(),
       imagen: form.imagen.trim(),
+      imagenes,
+      valoraciones: form.valoraciones,
       stock: Math.max(0, Number(form.stock) || 0),
       materialGrupo: form.materialGrupo,
       ocasion: form.ocasion,
@@ -250,6 +338,8 @@ export default function AdminPanel({
       material: p.material,
       descripcion: p.descripcion,
       imagen: p.imagen,
+      imagenes: p.imagenes?.length ? [...p.imagenes] : p.imagen ? [p.imagen] : [],
+      valoraciones: p.valoraciones ?? [],
       stock: String(p.stock ?? 0),
       materialGrupo: p.materialGrupo ?? "oro-18k",
       ocasion: p.ocasion?.length ? p.ocasion : ["devocion"],
@@ -584,9 +674,165 @@ export default function AdminPanel({
                     <ImageUpload
                       productoId={form.id || "nuevo-" + Date.now()}
                       imagenActual={form.imagen}
-                      onImagenSubida={(url) => setForm((p) => ({ ...p, imagen: url }))}
-                      onImagenEliminada={() => setForm((p) => ({ ...p, imagen: "" }))}
+                      onImagenSubida={(url) =>
+                        setForm((p) => ({
+                          ...p,
+                          imagen: url,
+                          imagenes: p.imagenes.length ? [url, ...p.imagenes.slice(1)] : [url],
+                        }))
+                      }
+                      onImagenEliminada={() =>
+                        setForm((p) => ({ ...p, imagen: "", imagenes: p.imagenes.slice(1) }))
+                      }
                     />
+                  </div>
+
+                  {/* Galería: varias URLs; la primera se usa como portada. */}
+                  <div className="mt-6 rounded-lg border border-oro-500/30 bg-vino-950/60 p-4">
+                    <p className={etiquetaOscura}>Galería de imágenes</p>
+                    <p className="mt-1 text-[11px] text-marfil-100/60">
+                      La primera imagen de la lista es la portada de la pieza.
+                    </p>
+                    {form.imagenes.length > 0 && (
+                      <ul className="mt-3 space-y-2">
+                        {form.imagenes.map((url, i) => (
+                          <li
+                            key={`${url}-${i}`}
+                            className="flex items-center gap-2 rounded-lg border border-oro-400/20 bg-vino-900/70 px-3 py-2"
+                          >
+                            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-oro-300">
+                              {i === 0 ? "Portada" : `#${i + 1}`}
+                            </span>
+                            <span
+                              className="min-w-0 flex-1 truncate text-xs text-marfil-100"
+                              title={url}
+                            >
+                              {url}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => quitarImagen(i)}
+                              aria-label={`Quitar imagen ${i + 1}`}
+                              title="Quitar imagen"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 text-oro-300 transition hover:bg-vino-600 hover:text-white"
+                            >
+                              <IconoBorrar className="h-4 w-4" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <span className="sr-only">Añadir imagen</span>
+                      <input
+                        id="admin-nueva-imagen"
+                        aria-label="Añadir imagen"
+                        type="url"
+                        value={nuevaImagen}
+                        onChange={(e) => setNuevaImagen(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            anadirImagen();
+                          }
+                        }}
+                        placeholder="https://.../imagen.webp"
+                        className="min-h-11 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-oro-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={anadirImagen}
+                        aria-label="Agregar imagen a la galería"
+                        className={BOTON_SECUNDARIO}
+                      >
+                        <IconoMas className="h-4 w-4" />
+                        Añadir
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Valoraciones: autor, estrellas (1-5) y comentario opcional. */}
+                  <div className="mt-6 rounded-lg border border-oro-500/30 bg-vino-950/60 p-4">
+                    <p className={etiquetaOscura}>Valoraciones</p>
+                    {form.valoraciones.length > 0 && (
+                      <ul className="mt-3 space-y-2">
+                        {form.valoraciones.map((v, i) => (
+                          <li
+                            key={`${v.autor}-${i}`}
+                            className="flex items-start gap-3 rounded-lg border border-oro-400/20 bg-vino-900/70 px-3 py-2"
+                            data-testid="valoracion-form"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="flex items-center gap-0.5">
+                                  {Array.from({ length: 5 }, (_, n) => (
+                                    <EstrellaAdmin key={n} llena={n < v.estrellas} />
+                                  ))}
+                                </span>
+                                <span className="text-xs font-semibold text-white">{v.autor}</span>
+                              </div>
+                              {v.comentario && (
+                                <p className="mt-1 text-xs text-marfil-100/60">{v.comentario}</p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => quitarValoracion(i)}
+                              aria-label={`Quitar valoración de ${v.autor}`}
+                              title="Quitar valoración"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 text-oro-300 transition hover:bg-vino-600 hover:text-white"
+                            >
+                              <IconoBorrar className="h-4 w-4" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_90px_2fr_auto]">
+                      <input
+                        aria-label="Autor de la valoración"
+                        type="text"
+                        value={nuevaValoracion.autor}
+                        onChange={(e) =>
+                          setNuevaValoracion((v) => ({ ...v, autor: e.target.value }))
+                        }
+                        placeholder="Autor"
+                        className="min-h-11 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-oro-500"
+                      />
+                      <select
+                        aria-label="Estrellas de la valoración"
+                        value={nuevaValoracion.estrellas}
+                        onChange={(e) =>
+                          setNuevaValoracion((v) => ({ ...v, estrellas: e.target.value }))
+                        }
+                        className="min-h-11 rounded-lg border border-stone-200 bg-stone-50 px-3 py-3 text-sm text-stone-900 outline-none focus:border-oro-500"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n} estrella{n > 1 ? "s" : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        aria-label="Comentario de la valoración"
+                        type="text"
+                        value={nuevaValoracion.comentario}
+                        onChange={(e) =>
+                          setNuevaValoracion((v) => ({ ...v, comentario: e.target.value }))
+                        }
+                        placeholder="Comentario (opcional)"
+                        className="min-h-11 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-oro-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={anadirValoracion}
+                        aria-label="Añadir valoración"
+                        className={BOTON_SECUNDARIO}
+                      >
+                        <IconoMas className="h-4 w-4" />
+                        Añadir
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">

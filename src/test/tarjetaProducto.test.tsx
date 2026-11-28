@@ -89,16 +89,35 @@ describe("tarjeta de producto", () => {
     ).not.toBeNull();
   });
 
-  it("el CTA de WhatsApp es verde, usa el SVG compartido y conserva su texto", () => {
+  it("el CTA de WhatsApp es verde, circular de 44 px y no muestra texto en móvil", () => {
     renderTarjeta(base);
     const enlace = screen.getByRole("link", { name: "Pedir por WhatsApp" });
+    expect(enlace.getAttribute("aria-label")).toBe("Pedir por WhatsApp");
     expect(enlace.className).toContain("bg-emerald-600");
     expect(enlace.className).toContain("hover:bg-emerald-700");
     expect(enlace.className).toContain("text-white");
-    expect(enlace.querySelector("svg")).not.toBeNull();
+    expect(enlace.className).toContain("h-11");
+    expect(enlace.className).toContain("w-11");
+    expect(enlace.className).toContain("rounded-full");
+
+    // En móvil solo el icono: el texto vive dentro de un contenedor `hidden sm:flex`.
+    const iconoMovil = Array.from(enlace.querySelectorAll("span")).find((s) =>
+      s.className.includes("sm:hidden"),
+    );
+    expect(iconoMovil).toBeDefined();
+    expect(iconoMovil?.className).toContain("h-11");
+    expect(iconoMovil?.textContent).toBe("");
+    expect(iconoMovil?.querySelector("svg")).not.toBeNull();
     // Trazo característico de IconoWhatsApp.
     expect(enlace.querySelector('path[d^="M20.5 11.5"]')).not.toBeNull();
-    expect(screen.getByText("Pedir por WhatsApp")).not.toBeNull();
+
+    const texto = screen.getByText("Pedir por WhatsApp");
+    expect(texto.parentElement?.className).toContain("hidden");
+    expect(texto.parentElement?.className).toContain("sm:flex");
+    const textoDirecto = Array.from(enlace.childNodes).some(
+      (n) => n.nodeType === Node.TEXT_NODE && Boolean(n.textContent?.trim()),
+    );
+    expect(textoDirecto).toBe(false);
   });
 
   it("el botón Ver llama a onVer", () => {

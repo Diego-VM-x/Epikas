@@ -29,6 +29,13 @@ export const OCASIONES: readonly { id: Ocasion; label: string }[] = [
   { id: "devocion", label: "Devoción personal" },
 ] as const;
 
+export interface Valoracion {
+  autor: string;
+  estrellas: number;
+  comentario?: string;
+  fecha?: string;
+}
+
 export interface Producto {
   id: string;
   slug?: string;
@@ -37,7 +44,12 @@ export interface Producto {
   precio: number;
   material: string;
   descripcion: string;
+  /** Portada. Se mantiene por compatibilidad con datos existentes. */
   imagen: string;
+  /** Galería completa; la primera URL es la portada. */
+  imagenes?: string[];
+  /** Opiniones de clientes con estrellas del 1 al 5. */
+  valoraciones?: Valoracion[];
   stock: number;
   materialGrupo?: MaterialGrupo;
   ocasion?: Ocasion[];

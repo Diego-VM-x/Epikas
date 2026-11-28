@@ -129,23 +129,12 @@ export default function Header({
         }`}
       >
         <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-4 sm:h-24 sm:px-6 lg:h-28 lg:gap-6 xl:max-w-[1920px] xl:px-10">
-          {/* Navegación: solo escritorio ancho */}
-          <nav className="hidden flex-1 items-center gap-6 text-[13px] font-semibold uppercase tracking-[0.14em] text-marfil-100 xl:flex 2xl:gap-8 2xl:text-sm">
-            {ENLACES.map((e) => (
-              <button
-                key={e.id}
-                onClick={() => navegar(e.id)}
-                className="min-h-11 whitespace-nowrap border-b border-transparent pb-1 transition hover:border-oro-400 hover:text-oro-300"
-              >
-                {e.nombre}
-              </button>
-            ))}
-          </nav>
-
-          {/* Escudo + wordmark: compactos y centrados en móvil, centrados en escritorio */}
+          {/* Marca: escudo + wordmark, siempre a la IZQUIERDA */}
           <button
+            type="button"
             onClick={() => navegar("inicio")}
-            className="group flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 py-2 min-[360px]:absolute min-[360px]:left-1/2 min-[360px]:-translate-x-1/2"
+            data-testid="header-marca"
+            className="group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-2"
             aria-label="Epikas, ir al inicio"
           >
             <img
@@ -160,25 +149,41 @@ export default function Header({
             </span>
           </button>
 
-          {/* Acciones */}
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            {/* En móvil (<lg) estas acciones viven dentro del menú */}
+          {/* Navegación: CENTRADA en pantallas anchas, texto centrado y sin etiquetas apiñadas */}
+          <nav
+            aria-label="Navegación principal"
+            data-testid="nav-centrada"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-7 text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-marfil-100 2xl:flex"
+          >
+            {ENLACES.map((e) => (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => navegar(e.id)}
+                className="min-h-11 whitespace-nowrap px-1 text-center transition hover:text-oro-300"
+              >
+                {e.nombre}
+              </button>
+            ))}
+          </nav>
+
+          {/* Acciones: agrupadas a la DERECHA */}
+          <div data-testid="grupo-derecho" className="ml-auto flex items-center gap-2 sm:gap-3">
             <div
               data-testid="acciones-escritorio"
               className="hidden items-center gap-3 text-marfil-100 lg:flex 2xl:gap-4"
             >
               <button
+                type="button"
                 onClick={() => navegar("catalogo")}
                 className="flex min-h-11 items-center space-x-2 text-xs font-medium transition hover:text-oro-400 2xl:text-sm"
                 aria-label="Buscar en catálogo"
               >
                 <IconoBuscar className="h-[18px] w-[18px]" />
-                <span className="hidden uppercase tracking-[0.14em] text-marfil-100/80 2xl:inline 2xl:text-sm">
-                  Buscar
-                </span>
               </button>
 
               <button
+                type="button"
                 onClick={onFavoritosClick}
                 className="relative flex min-h-11 items-center space-x-2 p-1 transition hover:text-oro-400"
                 aria-label="Favoritos"
@@ -188,9 +193,6 @@ export default function Header({
                 ) : (
                   <IconoCorazonOutline className="h-5 w-5" />
                 )}
-                <span className="hidden text-xs uppercase tracking-[0.14em] text-marfil-100/80 2xl:inline 2xl:text-sm">
-                  Favoritos
-                </span>
                 {favoritos.length > 0 && (
                   <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
                     {favoritos.length}
@@ -198,24 +200,9 @@ export default function Header({
                 )}
               </button>
 
-              <button
-                onClick={onCarritoClick}
-                className="relative flex min-h-11 items-center space-x-2 p-1 transition hover:text-oro-400"
-                aria-label="Carrito de compras"
-              >
-                <IconoBolsa className="h-5 w-5" />
-                <span className="hidden text-xs uppercase tracking-[0.14em] text-marfil-100/80 2xl:inline 2xl:text-sm">
-                  Carrito
-                </span>
-                {totalItems > 0 && (
-                  <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
-                    {totalItems}
-                  </span>
-                )}
-              </button>
-
               {/* Moneda, junto al contacto por WhatsApp */}
               <button
+                type="button"
                 onClick={toggle}
                 disabled={cargando}
                 aria-label="Cambiar moneda"
@@ -224,13 +211,23 @@ export default function Header({
               >
                 <IconoMoneda className="h-4 w-4" />
                 <span>{monedaActual}</span>
-                <span className="text-[9px] text-oro-400/70" aria-hidden="true">
-                  ↔
-                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-3 w-3 text-oro-400/70"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3" />
+                </svg>
               </button>
 
               {esAdmin ? (
                 <button
+                  type="button"
                   onClick={onAdmin}
                   aria-label="Panel de administración"
                   title="Panel de administración"
@@ -242,6 +239,7 @@ export default function Header({
               ) : user ? (
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={onAuthClick}
                     aria-label="Mi cuenta"
                     className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
@@ -250,6 +248,7 @@ export default function Header({
                     <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
                   </button>
                   <button
+                    type="button"
                     onClick={onLogout}
                     className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-2 text-[11px] font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
                     aria-label="Cerrar sesión"
@@ -260,6 +259,7 @@ export default function Header({
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={onAuthClick}
                   aria-label="Ingresar"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
@@ -286,11 +286,29 @@ export default function Header({
               <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>
             </a>
 
-            {/* Menú móvil */}
+            {/* Carrito: botón dorado, el control más a la derecha en escritorio */}
+            <button
+              type="button"
+              data-testid="carrito-escritorio"
+              onClick={onCarritoClick}
+              aria-label="Carrito de compras"
+              title="Carrito de compras"
+              className="relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 transition hover:bg-oro-300 lg:inline-flex"
+            >
+              <IconoBolsa className="h-5 w-5" />
+              <span className="sr-only">Carrito</span>
+              {totalItems > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-vino-950 bg-vino-950 text-[10px] font-bold text-oro-300">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+
+            {/* Menú móvil: visible hasta que la navegación centrada tiene espacio (2xl) */}
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:hidden"
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={menu}
               aria-controls="menu-movil"
@@ -320,7 +338,7 @@ export default function Header({
         <div
           id="menu-movil"
           data-testid="menu-movil"
-          className="max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 lg:hidden"
+          className="max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 2xl:hidden"
         >
           <nav aria-label="Navegación del sitio" className="flex flex-col gap-2">
             {ENLACES.map((e) => (

@@ -470,14 +470,14 @@ function Tarjeta({
   const cantidad = cantidadValida(cantidadSeleccionada, producto.stock);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)]">
       {/* Imagen: cuadrado, a sangre, sin marco de arco ni borde pesado. */}
       <div
         className="relative aspect-square w-full cursor-pointer overflow-hidden bg-vino-950"
         onClick={onVer}
       >
         <img
-          src={urlImagen(producto.imagen)}
+          src={urlImagen(producto.imagenes?.[0] ?? producto.imagen)}
           alt={producto.nombre}
           loading="lazy"
           className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
@@ -647,10 +647,20 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-1.5 text-center text-xs font-semibold uppercase leading-tight tracking-wide text-white transition hover:bg-emerald-700"
+                className="inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-600 text-white transition hover:bg-emerald-700 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
               >
-                <IconoWhatsApp className="h-4 w-4 shrink-0" />
-                <span>Pedir por WhatsApp</span>
+                {/* Móvil: círculo verde de 44 px, solo el icono. El texto se oculta. */}
+                <span
+                  className="flex h-11 w-11 items-center justify-center sm:hidden"
+                  aria-hidden="true"
+                >
+                  <IconoWhatsApp className="h-5 w-5 shrink-0" />
+                </span>
+                {/* Escritorio: icono + texto. */}
+                <span className="hidden items-center justify-center gap-1.5 text-xs font-semibold uppercase leading-tight tracking-wide sm:flex">
+                  <IconoWhatsApp className="h-4 w-4 shrink-0" />
+                  <span>Pedir por WhatsApp</span>
+                </span>
               </a>
             )}
             <button

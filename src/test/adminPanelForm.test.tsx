@@ -147,4 +147,77 @@ describe("formulario del panel de administración", () => {
     });
     expect(tieneEmoji).toBe(false);
   });
+
+  it("permite añadir y quitar URLs de imagen y valoraciones antes de guardar", () => {
+    const onSave = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={onSave}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+    fireEvent.change(screen.getByLabelText(/nombre \*/i), {
+      target: { value: "Rosario multimedia" },
+    });
+    fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: "549" } });
+
+    // Dos imágenes: la primera se convierte en portada; quitamos la segunda.
+    const inputImagen = screen.getByLabelText("Añadir imagen");
+    fireEvent.change(inputImagen, { target: { value: "https://img.example/portada.webp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
+    fireEvent.change(inputImagen, { target: { value: "https://img.example/detalle.webp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
+    expect(screen.getByText("https://img.example/detalle.webp")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Quitar imagen 2" }));
+    expect(screen.queryByText("https://img.example/detalle.webp")).toBeNull();
+    expect(screen.getByText("https://img.example/portada.webp")).not.toBeNull();
+
+    // Dos valoraciones: quitamos la segunda y guardamos la primera.
+    fireEvent.change(screen.getByLabelText("Autor de la valoración"), {
+      target: { value: "Ana" },
+    });
+    fireEvent.change(screen.getByLabelText("Estrellas de la valoración"), {
+      target: { value: "4" },
+    });
+    fireEvent.change(screen.getByLabelText("Comentario de la valoración"), {
+      target: { value: "Muy bonito" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Añadir valoración" }));
+
+    fireEvent.change(screen.getByLabelText("Autor de la valoración"), {
+      target: { value: "Luis" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Añadir valoración" }));
+    expect(screen.getAllByTestId("valoracion-form")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Quitar valoración de Luis" }));
+    expect(screen.getAllByTestId("valoracion-form")).toHaveLength(1);
+    expect(screen.queryByText("Luis")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const guardado = onSave.mock.calls[0][0];
+    expect(guardado.imagen).toBe("https://img.example/portada.webp");
+    expect(guardado.imagenes).toEqual(["https://img.example/portada.webp"]);
+    expect(guardado.valoraciones).toHaveLength(1);
+    expect(guardado.valoraciones[0]).toMatchObject({
+      autor: "Ana",
+      estrellas: 4,
+      comentario: "Muy bonito",
+    });
+  });
 });
