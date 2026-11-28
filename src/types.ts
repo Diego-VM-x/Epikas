@@ -339,6 +339,19 @@ export interface PageSection {
   config_data: Record<string, unknown>;
 }
 
+const NOMBRES_SECCION = new Set<SectionComponentName>([
+  "Portada",
+  "Cinta",
+  "Colecciones",
+  "Catalogo",
+  "Sacramentos",
+  "Nosotros",
+]);
+
+export function esSeccionValida(nombre: string): nombre is SectionComponentName {
+  return NOMBRES_SECCION.has(nombre as SectionComponentName);
+}
+
 export const SECTION_LABELS: Record<SectionComponentName, string> = {
   Portada: "Hero / Portada",
   Cinta: "Cinta Animada",

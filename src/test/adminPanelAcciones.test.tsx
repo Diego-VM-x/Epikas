@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AdminPanel from "../components/AdminPanel";
-import { DEFAULT_SITE_CONFIG, type Producto } from "../types";
+import type { Producto } from "../types";
 
 afterEach(cleanup);
 
@@ -30,8 +30,6 @@ function renderPanel() {
       onSave={vi.fn()}
       onDelete={vi.fn()}
       onEditandoListo={vi.fn()}
-      siteConfig={DEFAULT_SITE_CONFIG}
-      onSiteConfigSave={vi.fn()}
       sections={[]}
       onSectionToggle={vi.fn()}
       onSectionReorder={vi.fn()}
@@ -61,8 +59,6 @@ describe("acciones del panel de administración", () => {
         onSave={vi.fn()}
         onDelete={onDelete}
         onEditandoListo={vi.fn()}
-        siteConfig={DEFAULT_SITE_CONFIG}
-        onSiteConfigSave={vi.fn()}
         sections={[]}
         onSectionToggle={vi.fn()}
         onSectionReorder={vi.fn()}

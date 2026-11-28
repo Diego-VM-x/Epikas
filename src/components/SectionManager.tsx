@@ -8,7 +8,7 @@ interface SectionManagerProps {
   onToggle: (id: string) => void;
   onReorder: (sections: PageSection[]) => void;
   onUpdateConfig: (id: string, config_data: Record<string, unknown>) => void;
-  onClose: () => void;
+  onClose?: () => void;
 }
 
 const ALL_COMPONENTS: SectionComponentName[] = [
@@ -294,12 +294,15 @@ export default function SectionManager({
             Reordena y activa/desactiva las secciones de la landing
           </p>
         </div>
-        <button
-          onClick={onClose}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:h-10 sm:w-10"
-        >
-          <IconoCerrar className="h-4 w-4 sm:h-5 sm:w-5" />
-        </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:h-10 sm:w-10"
+          >
+            <IconoCerrar className="h-4 w-4 sm:h-5 sm:w-5" />
+          </button>
+        )}
       </div>
 
       <p className="text-[10px] text-marfil-100/40 sm:text-xs">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { IconoCerrar, IconoCorreo, IconoLlave, IconoUsuario } from "./icons";
 import { IconoGoogle } from "./icons";
+import { mensajeErrorAuth } from "../lib/authErrores";
 
 interface AuthModalProps {
   abierto: boolean;
@@ -38,8 +39,8 @@ export default function AuthModal({ abierto, modoInicial = "login", onClose }: A
         setModo("login");
         setPassword("");
       }
-    } catch (err: any) {
-      setError(err.message || "Ocurrió un error");
+    } catch (err: unknown) {
+      setError(mensajeErrorAuth(err));
     } finally {
       setLoading(false);
     }
@@ -49,7 +50,7 @@ export default function AuthModal({ abierto, modoInicial = "login", onClose }: A
     setError(null);
     const { error } = await signInWithGoogle();
     if (error) {
-      setError(error.message || "No se pudo conectar con Google");
+      setError(mensajeErrorAuth(error));
     }
   }
 
@@ -139,9 +140,7 @@ export default function AuthModal({ abierto, modoInicial = "login", onClose }: A
             </div>
           </div>
 
-          {error && (
-            <p className="rounded-lg bg-vino-600/10 p-3 text-sm text-vino-600">{error}</p>
-          )}
+          {error && <p className="rounded-lg bg-vino-600/10 p-3 text-sm text-vino-600">{error}</p>}
 
           {success && (
             <p className="rounded-lg bg-oro-400/20 p-3 text-sm text-vino-800">{success}</p>
@@ -158,7 +157,7 @@ export default function AuthModal({ abierto, modoInicial = "login", onClose }: A
           <div className="mt-4">
             <button
               onClick={handleGoogle}
-            disabled={loading}
+              disabled={loading}
               className="w-full rounded-full bg-white py-3 text-sm font-medium text-vino-900 border border-tinta/15 hover:bg-gray-50 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <IconoGoogle className="h-4 w-4" />

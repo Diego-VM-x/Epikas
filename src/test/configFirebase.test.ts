@@ -20,7 +20,16 @@ describe("configuración de Firebase", () => {
   });
 
   it("la interfaz puede cargar sin variables de Firebase", async () => {
-    vi.unstubAllEnvs();
+    for (const clave of [
+      "VITE_FIREBASE_API_KEY",
+      "VITE_FIREBASE_AUTH_DOMAIN",
+      "VITE_FIREBASE_PROJECT_ID",
+      "VITE_FIREBASE_STORAGE_BUCKET",
+      "VITE_FIREBASE_MESSAGING_SENDER_ID",
+      "VITE_FIREBASE_APP_ID",
+    ]) {
+      vi.stubEnv(clave, "");
+    }
     expect(firebaseConfigCompleto()).toBe(false);
     const modulo = await import("../lib/firebase");
     expect(modulo.firebaseDisponible).toBe(false);

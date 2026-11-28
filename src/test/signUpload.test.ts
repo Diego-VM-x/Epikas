@@ -5,8 +5,9 @@ vi.mock("firebase-admin/app", () => ({
   getApps: vi.fn(() => [{}]),
   initializeApp: vi.fn(() => ({})),
 }));
-vi.mock("firebase-admin/auth", () => ({
-  getAuth: vi.fn(() => ({ verifyIdToken: vi.fn(async () => ({ uid: "u1" })) })),
+vi.mock("jose", () => ({
+  createRemoteJWKSet: vi.fn(() => vi.fn()),
+  jwtVerify: vi.fn(async () => ({ payload: { sub: "u1" } })),
 }));
 vi.mock("firebase-admin/firestore", () => ({
   getFirestore: vi.fn(() => ({
@@ -41,6 +42,7 @@ describe("/api/sign-upload", () => {
 
   it("rechaza tipos de archivo que no son imagen", async () => {
     vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
+    vi.stubEnv("VITE_FIREBASE_PROJECT_ID", "epikas-accesorios");
     const { res, status } = crearRespuesta();
     await handler(
       {
@@ -60,6 +62,7 @@ describe("/api/sign-upload", () => {
 
   it("firma la subida para un administrador", async () => {
     vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
+    vi.stubEnv("VITE_FIREBASE_PROJECT_ID", "epikas-accesorios");
     vi.stubEnv("TIGRIS_ENDPOINT", "https://t3.storage.dev");
     vi.stubEnv("TIGRIS_BUCKET", "epikas-catalogo");
     vi.stubEnv("TIGRIS_PUBLIC_BASE_URL", "https://publica.example.com");

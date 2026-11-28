@@ -11,7 +11,7 @@ vi.mock("../components/Reveal", async () => {
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 
 import Sacramentos from "../components/Sacramentos";
-import { DEFAULT_SECTIONS } from "../types";
+import { DEFAULT_SECTIONS, esSeccionValida } from "../types";
 
 afterEach(cleanup);
 
@@ -35,5 +35,7 @@ describe("encargos personalizados", () => {
 
   it("ya no incluye la sección del taller", () => {
     expect(DEFAULT_SECTIONS.some((s) => s.component_name === ("Taller" as never))).toBe(false);
+    expect(esSeccionValida("Taller")).toBe(false);
+    expect(esSeccionValida("Portada")).toBe(true);
   });
 });

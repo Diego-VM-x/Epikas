@@ -1,6 +1,5 @@
 import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 
 interface SolicitudAPI {
@@ -31,14 +30,35 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
     return null;
   }
 
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID;
+  if (!projectId) {
+    res.status(500).json({ error: "Falta VITE_FIREBASE_PROJECT_ID" });
+    return null;
+  }
+
+  const { createRemoteJWKSet, jwtVerify } = await import("jose");
+  const jwks = createRemoteJWKSet(
+    new URL(
+      "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+    ),
+  );
+  const { payload } = await jwtVerify(authorization.slice("Bearer ".length), jwks, {
+    issuer: `https://securetoken.google.com/${projectId}`,
+    audience: projectId,
+  });
+  const uid = payload.sub;
+  if (!uid) {
+    res.status(401).json({ error: "Token inválido" });
+    return null;
+  }
+
   const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
-  const decoded = await getAuth(app).verifyIdToken(authorization.slice("Bearer ".length));
-  const perfil = await getFirestore(app).collection("perfiles").doc(decoded.uid).get();
+  const perfil = await getFirestore(app).collection("perfiles").doc(uid).get();
   if (perfil.data()?.role !== "admin") {
     res.status(403).json({ error: "Solo administradores" });
     return null;
   }
-  return decoded.uid;
+  return uid;
 }
 
 function crearCliente(): S3Client {

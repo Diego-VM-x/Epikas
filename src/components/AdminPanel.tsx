@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Producto, SiteConfigMap, PageSection } from "../types";
+import type { Producto, PageSection } from "../types";
 import {
   CATEGORIAS,
   MATERIAL_GRUPOS,
@@ -11,11 +11,10 @@ import {
 } from "../types";
 import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./icons";
 import ImageUpload from "./ImageUpload";
-import ThemeEditor from "./ThemeEditor";
 import SectionManager from "./SectionManager";
 import GaleriaAdmin from "./GaleriaAdmin";
 
-type TabId = "productos" | "tema" | "secciones" | "imagenes";
+type TabId = "productos" | "secciones" | "imagenes";
 
 interface AdminPanelProps {
   abierto: boolean;
@@ -27,8 +26,6 @@ interface AdminPanelProps {
   onSave: (p: Producto) => void;
   onDelete: (id: string) => void;
   onEditandoListo: () => void;
-  siteConfig: SiteConfigMap;
-  onSiteConfigSave: (updates: Partial<SiteConfigMap>) => Promise<void>;
   sections: PageSection[];
   onSectionToggle: (id: string) => void;
   onSectionReorder: (sections: PageSection[]) => void;
@@ -69,11 +66,25 @@ const campo =
   "mt-1.5 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20";
 const etiqueta = "mt-4 block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
 
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: "productos", label: "Productos", icon: "✦" },
-  { id: "tema", label: "Tema Visual", icon: "◆" },
-  { id: "secciones", label: "Secciones", icon: "☰" },
-  { id: "imagenes", label: "Imágenes", icon: "▣" },
+const TABS: { id: TabId; label: string; icon: string; descripcion: string }[] = [
+  {
+    id: "productos",
+    label: "Productos",
+    icon: "✦",
+    descripcion: "Crea, edita y organiza las piezas del catálogo",
+  },
+  {
+    id: "secciones",
+    label: "Secciones",
+    icon: "☰",
+    descripcion: "Edita los textos y el orden de la web",
+  },
+  {
+    id: "imagenes",
+    label: "Imágenes",
+    icon: "▣",
+    descripcion: "Sube, copia y elimina las fotos del catálogo",
+  },
 ];
 
 export default function AdminPanel({
@@ -86,8 +97,6 @@ export default function AdminPanel({
   onSave,
   onDelete,
   onEditandoListo,
-  siteConfig,
-  onSiteConfigSave,
   sections,
   onSectionToggle,
   onSectionReorder,
@@ -226,38 +235,34 @@ export default function AdminPanel({
     setFormInicial(FORM_VACIO);
   }
 
+  const activo = TABS.find((t) => t.id === activeTab);
+
   return (
-    <div className="fixed inset-0 z-[90] overflow-y-auto">
-      <div className="min-h-full bg-vino-950/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-5xl px-5 py-8 lg:px-8">
-          {/* Header */}
-          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="fixed inset-0 z-[90] overflow-y-auto bg-vino-950/97 backdrop-blur-sm">
+      <div className="mx-auto flex min-h-full w-full max-w-[1700px] flex-col lg:flex-row">
+        {/* Menú lateral */}
+        <aside className="shrink-0 border-b border-oro-400/20 bg-vino-900/60 px-5 py-6 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-10">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-display text-2xl font-bold text-marfil-50 sm:text-3xl">
-                Panel de Administración
-              </h2>
-              <p className="mt-1 text-xs text-marfil-100/50 sm:text-sm">
-                Gestiona productos, tema visual y secciones
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-oro-400">
+                Epikas Atelier
               </p>
+              <h2 className="mt-1 font-display text-2xl text-marfil-50">Panel de administración</h2>
             </div>
-            <div className="flex gap-2 self-end sm:gap-3">
-              <button
-                onClick={onLogout}
-                className="rounded-full border border-oro-400/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-[0.16em]"
-              >
-                Cerrar sesión
-              </button>
-              <button
-                onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:h-11 sm:w-11"
-              >
-                <IconoCerrar className="h-4 w-4 sm:h-5 sm:w-5" />
-              </button>
-            </div>
+            <button
+              onClick={onClose}
+              aria-label="Cerrar panel"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+            >
+              <IconoCerrar className="h-5 w-5" />
+            </button>
           </div>
 
-          {/* Tabs */}
-          <div className="mb-6 flex gap-1 rounded-xl border border-oro-400/20 bg-vino-900/40 p-1 sm:mb-8">
+          <p className="mt-3 text-xs leading-relaxed text-marfil-100/60">
+            Todo lo que editas aquí se guarda en la web al instante.
+          </p>
+
+          <nav className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:mt-10 lg:flex-col lg:gap-2 lg:overflow-visible lg:pb-0">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -266,7 +271,7 @@ export default function AdminPanel({
                   if (
                     sucio &&
                     !window.confirm(
-                      "Tienes cambios sin guardar. ¿Descartarlos y cambiar de pestaña?",
+                      "Tienes cambios sin guardar. ¿Descartarlos y cambiar de sección?",
                     )
                   ) {
                     return;
@@ -274,16 +279,55 @@ export default function AdminPanel({
                   setActiveTab(tab.id);
                   setFormMostrar(false);
                 }}
-                className={`flex-1 rounded-lg px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.08em] transition sm:px-5 sm:py-3 sm:text-sm sm:tracking-[0.12em] ${
+                aria-current={activeTab === tab.id ? "page" : undefined}
+                className={`min-w-max rounded-xl border px-4 py-3 text-left transition lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
                   activeTab === tab.id
-                    ? "bg-oro-400 text-vino-950 shadow-lg"
-                    : "text-marfil-100/60 hover:text-marfil-50"
+                    ? "border-oro-400 bg-oro-400 text-vino-950 shadow-lg"
+                    : "border-oro-400/20 text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900"
                 }`}
               >
-                <span className="mr-1 sm:mr-2">{tab.icon}</span>
-                {tab.label}
+                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em]">
+                  <span aria-hidden="true">{tab.icon}</span>
+                  {tab.label}
+                </span>
+                <span
+                  className={`mt-1 hidden text-[11px] leading-snug lg:block ${
+                    activeTab === tab.id ? "text-vino-900/70" : "text-marfil-100/50"
+                  }`}
+                >
+                  {tab.descripcion}
+                </span>
               </button>
             ))}
+          </nav>
+
+          <div className="mt-8 hidden rounded-xl border border-oro-400/20 bg-vino-950/60 p-4 lg:block">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
+              Acceso seguro
+            </p>
+            <p className="mt-2 text-[11px] leading-relaxed text-marfil-100/60">
+              Solo los correos autorizados pueden entrar aquí. Las imágenes y los datos están
+              protegidos por reglas de Firebase.
+            </p>
+            <button
+              onClick={onLogout}
+              className="mt-4 w-full rounded-full border border-oro-400/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </aside>
+
+        {/* Contenido */}
+        <main className="min-w-0 flex-1 px-5 py-6 lg:px-10 lg:py-10">
+          <div className="mb-6">
+            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-oro-400">
+              Administración
+            </p>
+            <h3 className="mt-1 font-display text-2xl text-marfil-50 sm:text-3xl">
+              {activo?.label}
+            </h3>
+            <p className="mt-1 text-sm text-marfil-100/60">{activo?.descripcion}</p>
           </div>
 
           {/* Tab Content */}
@@ -716,22 +760,17 @@ export default function AdminPanel({
             </>
           )}
 
-          {activeTab === "tema" && (
-            <ThemeEditor config={siteConfig} onSave={onSiteConfigSave} onClose={() => {}} />
-          )}
-
           {activeTab === "secciones" && (
             <SectionManager
               sections={sections}
               onToggle={onSectionToggle}
               onReorder={onSectionReorder}
               onUpdateConfig={onSectionUpdateConfig}
-              onClose={() => {}}
             />
           )}
 
           {activeTab === "imagenes" && <GaleriaAdmin />}
-        </div>
+        </main>
 
         {guardado && (
           <div

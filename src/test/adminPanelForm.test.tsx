@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import AdminPanel from "../components/AdminPanel";
-import { DEFAULT_SITE_CONFIG } from "../types";
 
 afterEach(cleanup);
 
@@ -19,8 +18,6 @@ function renderPanel() {
       onSave={vi.fn()}
       onDelete={vi.fn()}
       onEditandoListo={vi.fn()}
-      siteConfig={DEFAULT_SITE_CONFIG}
-      onSiteConfigSave={vi.fn()}
       sections={[]}
       onSectionToggle={vi.fn()}
       onSectionReorder={vi.fn()}
@@ -30,6 +27,12 @@ function renderPanel() {
 }
 
 describe("formulario del panel de administración", () => {
+  it("no muestra la pestaña de tema visual", () => {
+    renderPanel();
+    expect(screen.queryByRole("button", { name: /tema visual/i })).toBeNull();
+    expect(screen.getByRole("button", { name: /imágenes/i })).not.toBeNull();
+  });
+
   it("muestra aviso si falta la imagen al guardar", () => {
     renderPanel();
     fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
@@ -79,8 +82,6 @@ describe("formulario del panel de administración", () => {
         onSave={vi.fn()}
         onDelete={vi.fn()}
         onEditandoListo={vi.fn()}
-        siteConfig={DEFAULT_SITE_CONFIG}
-        onSiteConfigSave={vi.fn()}
         sections={[]}
         onSectionToggle={vi.fn()}
         onSectionReorder={vi.fn()}

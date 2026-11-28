@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { guardarSecciones, suscribirSecciones } from "../lib/firestore/config";
 import type { PageSection } from "../types";
-import { DEFAULT_SECTIONS } from "../types";
+import { DEFAULT_SECTIONS, esSeccionValida } from "../types";
 
 const STORAGE_KEY = "epikas_page_sections";
 
@@ -24,7 +24,8 @@ export function usePageSections() {
 
   useEffect(() => {
     return suscribirSecciones((remotas) => {
-      const resultado = remotas.length ? remotas : (loadLocal() ?? DEFAULT_SECTIONS);
+      const validas = remotas.filter((s) => esSeccionValida(s.component_name));
+      const resultado = validas.length ? validas : (loadLocal() ?? DEFAULT_SECTIONS);
       setSections(resultado);
       saveLocal(resultado);
       setLoading(false);

@@ -40,7 +40,7 @@ function AppContent() {
   } = useProductos();
   const { favoritos, toggle: toggleFavorito, esFavorito } = useFavoritosSupabase();
   useCartSupabase();
-  const { config: siteConfig, updateConfig: updateSiteConfig } = useEpikasTheme();
+  useEpikasTheme();
   const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
 
   const [categoria, setCategoria] = useState<Categoria | "todos">("todos");
@@ -237,8 +237,6 @@ function AppContent() {
           onSave={guardarProducto}
           onDelete={manejarEliminarProducto}
           onEditandoListo={() => setEditando(null)}
-          siteConfig={siteConfig}
-          onSiteConfigSave={updateSiteConfig}
           sections={sections}
           onSectionToggle={toggleSection}
           onSectionReorder={reorderSections}
