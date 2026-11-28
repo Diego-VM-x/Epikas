@@ -1,8 +1,44 @@
 import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import { verificarAdmin, type RespuestaAPI, type SolicitudAPI } from "../lib/api/adminAuth";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+
+interface SolicitudAPI {
+  method?: string;
+  headers: Record<string, string | string[] | undefined>;
+  body?: unknown;
+}
+
+interface RespuestaAPI {
+  status(code: number): RespuestaAPI;
+  json(body: unknown): void;
+}
 
 interface CuerpoEliminar {
   key?: string;
+}
+
+async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<string | null> {
+  const authorization = req.headers.authorization;
+  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Sin token" });
+    return null;
+  }
+
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!serviceAccount) {
+    res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
+    return null;
+  }
+
+  const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+  const decoded = await getAuth(app).verifyIdToken(authorization.slice("Bearer ".length));
+  const perfil = await getFirestore(app).collection("perfiles").doc(decoded.uid).get();
+  if (perfil.data()?.role !== "admin") {
+    res.status(403).json({ error: "Solo administradores" });
+    return null;
+  }
+  return decoded.uid;
 }
 
 function crearCliente(): S3Client {

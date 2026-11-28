@@ -1,7 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../lib/api/adminAuth", () => ({
-  verificarAdmin: vi.fn(async () => "uid-admin"),
+vi.mock("firebase-admin/app", () => ({
+  cert: vi.fn(() => ({})),
+  getApps: vi.fn(() => [{}]),
+  initializeApp: vi.fn(() => ({})),
+}));
+vi.mock("firebase-admin/auth", () => ({
+  getAuth: vi.fn(() => ({ verifyIdToken: vi.fn(async () => ({ uid: "u1" })) })),
+}));
+vi.mock("firebase-admin/firestore", () => ({
+  getFirestore: vi.fn(() => ({
+    collection: () => ({
+      doc: () => ({ get: async () => ({ data: () => ({ role: "admin" }) }) }),
+    }),
+  })),
 }));
 
 const enviar = vi.fn(async () => ({
@@ -34,6 +46,7 @@ function crearRespuesta() {
 
 describe("/api/images", () => {
   it("lista las imágenes del bucket", async () => {
+    vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
     vi.stubEnv("TIGRIS_BUCKET", "epikas-catalogo");
     vi.stubEnv("TIGRIS_PUBLIC_BASE_URL", "https://tigris.example");
     const { res, status, json } = crearRespuesta();
@@ -47,6 +60,7 @@ describe("/api/images", () => {
   });
 
   it("rechaza claves fuera de catalogo/", async () => {
+    vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_JSON", "{}");
     vi.stubEnv("TIGRIS_BUCKET", "epikas-catalogo");
     vi.stubEnv("TIGRIS_PUBLIC_BASE_URL", "https://tigris.example");
     const { res, status } = crearRespuesta();
