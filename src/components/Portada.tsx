@@ -7,40 +7,13 @@ import PrecioDual from "./PrecioDual";
 import { usePortadaConfig } from "../hooks/usePortadaConfig";
 import { mensajeEncargo, mensajePiezaDestacada } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
-import {
-  IconoBendicion,
-  IconoCamion,
-  IconoDestello,
-  IconoEnlace,
-  IconoExplorar,
-  IconoGema,
-  IconoWhatsApp,
-} from "./icons";
+import { IconoDestello, IconoEnlace, IconoExplorar, IconoWhatsApp } from "./icons";
 
 interface PortadaProps {
   onExplorar: () => void;
   esAdmin?: boolean;
   productos?: Producto[];
 }
-
-/** Señales de confianza: franja compacta bajo el texto descriptivo. */
-const BENEFICIOS = [
-  {
-    texto: "Bendecida en el taller",
-    detalle: "Cada pieza, consagrada en oración",
-    Icono: IconoBendicion,
-  },
-  {
-    texto: "Plata .925 y oro 18k",
-    detalle: "Materiales nobles, sin excepciones",
-    Icono: IconoGema,
-  },
-  {
-    texto: "Envío a todo Venezuela",
-    detalle: "Rastreable, hasta tu puerta",
-    Icono: IconoCamion,
-  },
-] as const;
 
 function EditButton({ onClick }: { onClick: () => void }) {
   return (
@@ -154,7 +127,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
     <section
       id="inicio"
       aria-label="Portada de Epikas"
-      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 px-4 pb-10 pt-24 text-white sm:px-6 sm:pt-28 lg:pb-12 lg:pt-32"
+      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 pb-10 pt-24 text-white sm:pt-28 lg:pb-12 lg:pt-32"
       style={{
         backgroundImage: `url('${config.banner_url || "/hero-banner.png"}')`,
         backgroundSize: "cover",
@@ -164,7 +137,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
       {/* Velo de lectura: garantiza contraste sobre cualquier banner elegido */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-vino-950/90 via-vino-950/75 to-vino-950/95" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-8 text-center sm:gap-10 lg:max-w-7xl">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-8 px-4 text-center sm:gap-10 sm:px-6 lg:max-w-7xl lg:px-8">
         {/* Fila superior: frase principal (izquierda) y marca (derecha). En móvil se apilan. */}
         <div className="grid w-full grid-cols-1 items-center gap-8 sm:grid-cols-2 sm:gap-10">
           {/* 1 · Frase principal */}
@@ -186,7 +159,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                 />
               )}
               <span className="inline-flex items-center space-x-2 rounded-full border border-oro-500/30 bg-oro-500/15 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-oro-200">
-                <IconoBendicion className="h-3.5 w-3.5 text-oro-300" />
+                <IconoDestello className="h-3.5 w-3.5 text-oro-300" />
                 <span>{config.badge2}</span>
                 {esAdmin && (
                   <EditButton onClick={() => setEditing(editing === "badge2" ? null : "badge2")} />
@@ -347,32 +320,6 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
               Artesanía Mexicana de Fe
             </span>
           </div>
-
-          {/* Tres beneficios en fila compacta: sin huecos en móvil */}
-          <div
-            data-testid="hero-beneficios"
-            aria-label="Por qué elegir Epikas"
-            className="mt-1 grid w-full grid-cols-3 gap-2 sm:gap-3"
-          >
-            {BENEFICIOS.map(({ texto, detalle, Icono }) => (
-              <div
-                key={texto}
-                className="flex flex-col items-center gap-1.5 rounded-xl border border-oro-500/25 bg-vino-900/55 px-2 py-2.5 text-center backdrop-blur-sm transition hover:border-oro-400/60 hover:bg-vino-800/70 sm:py-3"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 bg-oro-400/10 text-oro-300 sm:h-8 sm:w-8">
-                  <Icono className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-[10px] font-semibold leading-snug tracking-wide text-marfil-50 sm:text-[11px]">
-                    {texto}
-                  </span>
-                  <span className="mt-0.5 hidden font-sans text-[10px] leading-relaxed text-marfil-100/65 lg:block">
-                    {detalle}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* 4 · Dos CTA centrados */}
@@ -401,46 +348,55 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
             <span>Encargo personalizado</span>
           </a>
         </div>
+      </div>
 
-        {/* 5 · Piezas que destacan: hasta cinco, elegidas por el administrador */}
-        {productos.length > 0 && (
-          <div data-testid="hero-destacado" className="w-full border-t border-oro-500/25 pt-6">
-            <p
-              data-testid="piezas-que-enamoran"
-              className="text-center text-[11px] font-bold uppercase tracking-[0.26em] text-oro-300"
-            >
-              Piezas que enamoran hoy
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {destacados.map((p) => (
-                <a
-                  key={p.id}
-                  href={enlaceWhatsApp(mensajePiezaDestacada(p.nombre))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-col items-center gap-2 rounded-xl border border-oro-500/20 bg-vino-900/70 p-2.5 text-center transition hover:border-oro-400 hover:bg-vino-800"
-                >
+      {/* 5 · Piezas que destacan: bloque a borde de pantalla, hermano del contenedor centrado */}
+      {productos.length > 0 && (
+        <div
+          data-testid="hero-destacado"
+          className="relative z-10 w-full border-t border-oro-500/25 bg-vino-950/45 py-6"
+        >
+          <p
+            data-testid="piezas-que-enamoran"
+            className="text-center text-[11px] font-bold uppercase tracking-[0.26em] text-oro-300"
+          >
+            Piezas que enamoran hoy
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-px border-y border-oro-500/15 bg-oro-500/15 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {destacados.map((p) => (
+              <a
+                key={p.id}
+                href={enlaceWhatsApp(mensajePiezaDestacada(p.nombre))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group grid grid-cols-[1.05fr_1fr] items-center gap-3 bg-vino-900/85 p-2.5 text-left transition hover:bg-vino-800 sm:p-3"
+              >
+                {/* Izquierda: la foto, centrada en un recuadro suave */}
+                <div className="flex h-28 items-center justify-center overflow-hidden rounded-lg bg-vino-950/80 sm:h-32">
                   <img
-                    src={urlImagen(p.imagen)}
+                    src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
                     alt={p.nombre}
-                    className="h-24 w-full rounded-lg object-cover sm:h-28"
+                    className="h-full w-full rounded-lg object-contain"
                     loading="lazy"
                   />
-                  <span className="block w-full truncate font-display text-[11px] font-semibold text-white">
+                </div>
+                {/* Derecha: solo nombre, precio y acceso directo */}
+                <div className="flex min-w-0 flex-col items-start gap-1.5">
+                  <span className="block w-full truncate font-display text-xs font-semibold text-white sm:text-sm">
                     {p.nombre}
                   </span>
-                  <PrecioDual precioUSD={p.precio} className="items-center text-xs text-oro-300" />
-                  <span className="mt-0.5 inline-flex items-center justify-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-oro-400 group-hover:text-white">
+                  <PrecioDual precioUSD={p.precio} className="items-start text-xs text-oro-300" />
+                  <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-oro-400 group-hover:text-white">
                     <IconoEnlace className="h-3.5 w-3.5" />
                     <span className="sr-only">Ver pieza</span>
                     <span aria-hidden="true">Ver pieza</span>
                   </span>
-                </a>
-              ))}
-            </div>
+                </div>
+              </a>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

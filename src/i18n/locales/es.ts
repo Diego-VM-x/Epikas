@@ -14,7 +14,7 @@ const es = {
   // Portada
   tuFe: "TU FE, HECHA joya",
   coleccionSacra: "Colección Sacra 2026",
-  bendecida: "Bendecida en el Taller",
+  bendecida: "Hecho a mano",
   explorarCatalogo: "Explorar Catálogo Sacro",
   encargoPersonalizado: "Encargo Personalizado",
   piezasDisponibles: "Taller activo: Solo 14 piezas disponibles esta semana",

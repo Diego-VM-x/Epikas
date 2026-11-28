@@ -83,7 +83,7 @@ export default function FavoritosModal({
                   >
                     {p.imagen ? (
                       <img
-                        src={urlImagen(p.imagen)}
+                        src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
                         alt={p.nombre}
                         className="h-full w-full object-cover transition hover:scale-105"
                       />

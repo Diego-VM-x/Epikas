@@ -48,32 +48,71 @@ function abrirMenu() {
 }
 
 describe("controles superiores de la cabecera", () => {
-  it("coloca la marca a la izquierda, la navegación centrada y el carrito a la derecha con fondo dorado", () => {
+  it("coloca la marca a la izquierda, la navegación centrada por grid y el carrito a la derecha con fondo dorado", () => {
     renderHeader();
 
-    // La marca NO se centra con absolute: queda alineada a la izquierda.
+    // La barra es flex en móvil y un grid de tres columnas (1fr auto 1fr) en 2xl.
+    const nav = screen.getByTestId("nav-centrada");
+    const barra = nav.parentElement!;
+    expect(barra.className).toContain("flex");
+    expect(barra.className).toContain("2xl:grid");
+    expect(barra.className).toContain("2xl:grid-cols-[1fr_auto_1fr]");
+
+    // La marca NO se centra con absolute: queda en la columna izquierda.
     const marca = screen.getByTestId("header-marca");
+    expect(marca.parentElement).toBe(barra);
     expect(marca.className).not.toMatch(/(^|\s)absolute(\s|$)/);
     expect(marca.className).not.toContain("left-1/2");
     expect(marca.className).not.toContain("-translate-x-1/2");
     expect(within(marca).getByText("Epikas")).not.toBeNull();
 
-    // La navegación se centra respecto a la barra y centra todo su texto.
-    const nav = screen.getByTestId("nav-centrada");
-    expect(nav.className).toContain("absolute");
-    expect(nav.className).toContain("left-1/2");
-    expect(nav.className).toContain("-translate-x-1/2");
+    // La navegación ocupa la columna central del grid: centrada sin absolute.
+    expect(nav.className).not.toContain("absolute");
+    expect(nav.className).not.toContain("left-1/2");
+    expect(nav.className).not.toContain("-translate-x-1/2");
+    expect(nav.className).toContain("justify-center");
     expect(nav.className).toContain("text-center");
     expect(nav.className).toContain("gap-7");
+    expect(nav.className).toContain("2xl:flex");
 
     // El grupo de acciones está a la derecha y el carrito es el control dorado.
     const grupoDerecho = screen.getByTestId("grupo-derecho");
+    expect(grupoDerecho.parentElement).toBe(barra);
     expect(grupoDerecho.className).toContain("ml-auto");
     const carrito = screen.getByTestId("carrito-escritorio");
     expect(carrito.className).toContain("bg-oro-400");
     expect(carrito.className).toContain("text-vino-950");
     expect(carrito.getAttribute("aria-label")).toBe("Carrito de compras");
     expect(grupoDerecho.lastElementChild?.previousElementSibling).toBe(carrito);
+  });
+
+  it("usa tipografía más grande y una barra más baja", () => {
+    renderHeader();
+
+    const nav = screen.getByTestId("nav-centrada");
+    const barra = nav.parentElement!;
+
+    // Logotipo y wordmark más grandes.
+    const logo = screen.getByTestId("header-logo");
+    expect(logo.className).toContain("h-12");
+    expect(logo.className).toContain("2xl:h-24");
+    const wordmark = within(screen.getByTestId("header-marca")).getByText("Epikas");
+    expect(wordmark.className).toContain("text-xl");
+    expect(wordmark.className).toContain("2xl:text-4xl");
+
+    // Etiquetas de navegación y acciones más grandes.
+    expect(nav.className).toContain("text-base");
+    expect(nav.className).toContain("2xl:text-lg");
+    expect(screen.getByRole("button", { name: /cambiar moneda/i }).className).toContain("text-sm");
+    expect(screen.getByTestId("carrito-escritorio").className).toContain("text-sm");
+
+    // Menos altura y menos padding vertical en la barra fija.
+    expect(barra.className).toContain("h-16");
+    expect(barra.className).toContain("sm:h-20");
+    expect(barra.className).toContain("lg:h-[5.5rem]");
+    expect(barra.className).not.toContain("h-20 sm:h-24");
+    expect(barra.className).not.toContain("lg:h-28");
+    expect(screen.getByTestId("header-marca").className).toContain("py-1");
   });
 
   it("centra el texto de los enlaces de navegación con espacio cómodo", () => {
@@ -116,7 +155,7 @@ describe("controles superiores de la cabecera", () => {
     expect(whatsapp.className).toContain("bg-emerald-600");
     const logo = screen.getByTestId("header-logo") as HTMLImageElement;
     expect(logo.className).toContain("drop-shadow");
-    expect(logo.className).toContain("h-11");
+    expect(logo.className).toContain("h-12");
   });
 
   it("oculta las acciones secundarias de la barra en móvil (<lg)", () => {
@@ -172,7 +211,7 @@ describe("controles superiores de la cabecera", () => {
   it("muestra un logo grande sin el subtítulo dorado", () => {
     renderHeader();
     const logo = screen.getByTestId("header-logo") as HTMLImageElement;
-    expect(logo.className).toContain("h-11");
+    expect(logo.className).toContain("h-12");
     expect(screen.queryByText(/atelier sacro/i)).toBeNull();
     expect(screen.getByText("Epikas")).not.toBeNull();
   });

@@ -1,6 +1,6 @@
 import type { Categoria } from "../types";
-import { CATEGORIAS } from "../types";
 import { SEMILLA } from "../data/seed";
+import { urlImagen } from "../lib/galeria";
 
 interface ColeccionesProps {
   onCategoria: (c: Categoria) => void;
@@ -68,13 +68,13 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
                 onCategoria(c.id);
                 irA("catalogo");
               }}
-              className="group flex flex-col items-center rounded-2xl border border-transparent p-2 transition hover:border-oro-500/30 hover:bg-vino-900/60"
+              className="group flex flex-col items-center rounded-lg border border-oro-500/15 bg-vino-900/40 p-2.5 text-center transition hover:border-oro-400/60 hover:bg-vino-900/80"
             >
-              <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-oro-500/40 bg-vino-950 p-1 shadow-lg transition duration-300 group-hover:border-oro-400 group-hover:scale-105 sm:h-24 sm:w-24">
+              <div className="h-20 w-full overflow-hidden rounded-lg border border-oro-500/40 bg-vino-950 p-1 shadow-lg transition duration-300 group-hover:border-oro-400 sm:h-24">
                 <img
-                  src={c.imagen}
+                  src={urlImagen(c.imagen)}
                   alt={c.nombre}
-                  className="h-full w-full rounded-full object-cover"
+                  className="h-full w-full rounded-md object-cover"
                   loading="lazy"
                 />
               </div>

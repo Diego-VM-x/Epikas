@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { PageSection, SectionComponentName, Categoria, Producto } from "../types";
 import Portada from "./Portada";
-import Cinta from "./Cinta";
 import Colecciones from "./Colecciones";
 import Catalogo from "./Catalogo";
 import Sacramentos from "./Sacramentos";
@@ -40,18 +39,19 @@ function renderSection(
           productos={props.productos}
         />
       );
-    case "Cinta":
-      return <Cinta config_data={config} />;
     case "Colecciones":
+      // Solo desktop: en móvil se navega directamente al catálogo desde la cabecera.
       return (
-        <Colecciones
-          onCategoria={(c) => {
-            props.onCategoria(c);
-            props.irA("catalogo");
-          }}
-          irA={props.irA}
-          config_data={config}
-        />
+        <div className="hidden lg:block">
+          <Colecciones
+            onCategoria={(c) => {
+              props.onCategoria(c);
+              props.irA("catalogo");
+            }}
+            irA={props.irA}
+            config_data={config}
+          />
+        </div>
       );
     case "Catalogo":
       return (

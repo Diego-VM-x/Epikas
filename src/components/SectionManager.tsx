@@ -33,7 +33,6 @@ type IconoComponente = ComponentType<{ className?: string }>;
 
 const ALL_COMPONENTS: SectionComponentName[] = [
   "Portada",
-  "Cinta",
   "Colecciones",
   "Catalogo",
   "Sacramentos",
@@ -42,7 +41,6 @@ const ALL_COMPONENTS: SectionComponentName[] = [
 
 const ICONOS_SECCION: Record<SectionComponentName, IconoComponente> = {
   Portada: IconoDestello,
-  Cinta: IconoFlecha,
   Colecciones: IconoGema,
   Catalogo: IconoCaja,
   Sacramentos: IconoBendicion,
@@ -97,7 +95,7 @@ const CONFIG_FIELDS: Record<
       key: "badge2",
       label: "Etiqueta secundaria",
       type: "text",
-      placeholder: "Bendecida en el Taller",
+      placeholder: "Hecho a mano",
     },
     {
       key: "banner_url",
@@ -111,15 +109,6 @@ const CONFIG_FIELDS: Record<
       label: "Piezas que enamoran hoy",
       type: "productos",
       help: "Marca las piezas que aparecerán en el inicio. Si no eliges ninguna, se muestran las tres primeras del catálogo.",
-    },
-  ],
-  Cinta: [
-    {
-      key: "frases",
-      label: "Frases del marquesino",
-      type: "textarea",
-      placeholder: "Rosarios artesanales\nMedallas milagrosas\nCollares de fe",
-      help: "Escribe una frase por línea.",
     },
   ],
   Colecciones: [
@@ -209,13 +198,9 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     escritura: "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
     referencia: "— San Juan 8, 12",
     badge1: "Colección Sacra 2026",
-    badge2: "Bendecida en el Taller",
+    badge2: "Hecho a mano",
     banner_url: "/hero-banner.png",
     destacados_ids: [],
-  },
-  Cinta: {
-    frases:
-      "Rosarios artesanales\nMedallas milagrosas\nCollares de fe\nAnillos de promesa\nPulseras bendecidas\nBendición incluida\nHecho a mano\nEnvío a todo Venezuela",
   },
   Colecciones: {
     eyebrow: "Explora por Devoción y Tipo",

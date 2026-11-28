@@ -173,7 +173,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                           {item.producto.imagen ? (
                             <img
-                              src={urlImagen(item.producto.imagen)}
+                              src={urlImagen(item.producto.imagenes?.[0] ?? item.producto.imagen)}
                               alt={item.producto.nombre}
                               className="h-full w-full object-cover"
                             />
@@ -325,7 +325,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       {s.producto.imagen ? (
                         <img
-                          src={urlImagen(s.producto.imagen)}
+                          src={urlImagen(s.producto.imagenes?.[0] ?? s.producto.imagen)}
                           alt={s.producto.nombre}
                           className="h-full w-full object-cover"
                         />

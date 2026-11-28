@@ -10,7 +10,7 @@ const config = {
   referencia: "— San Juan 8, 12",
   taller_texto: "Taller activo",
   badge1: "Colección Sacra 2026",
-  badge2: "Bendecida en el Taller",
+  badge2: "Hecho a mano",
   banner_url: "/hero-banner.png",
   producto_destacado_id: null as string | null,
   destacados_ids: [] as string[],
@@ -45,6 +45,16 @@ const producto: Producto = {
   imagen: "/img.webp",
   stock: 6,
 };
+
+/** Las seis frases de la franja de beneficios que deben desaparecer del hero. */
+const BENEFICIOS_ELIMINADOS = [
+  "Bendecida en el taller",
+  "Cada pieza, consagrada en oración",
+  "Plata .925 y oro 18k",
+  "Materiales nobles, sin excepciones",
+  "Envío a todo Venezuela",
+  "Rastreable, hasta tu puerta",
+];
 
 function muchasPiezas(total: number): Producto[] {
   return Array.from({ length: total }, (_, i) => ({
@@ -108,6 +118,16 @@ describe("primera impresión del inicio (wireframe centrado)", () => {
     expect(marca.className).toContain("text-center");
   });
 
+  it("no muestra ninguna de las seis frases de los antiguos beneficios", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    const texto = document.body.textContent ?? "";
+    for (const frase of BENEFICIOS_ELIMINADOS) {
+      expect(texto).not.toContain(frase);
+    }
+    expect(screen.queryByTestId("hero-beneficios")).toBeNull();
+  });
+
   it("muestra piezas reales con precio y acceso directo", () => {
     render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
 
@@ -133,7 +153,7 @@ describe("primera impresión del inicio (wireframe centrado)", () => {
     expect(destacados.textContent).not.toContain("Rosario Luz de María");
   });
 
-  it("muestra como máximo cinco piezas destacadas", () => {
+  it("muestra como máximo cinco piezas destacadas y conserva los dos CTA", () => {
     const piezas = muchasPiezas(8);
     render(<Portada onExplorar={vi.fn()} productos={piezas} esAdmin={false} />);
 
@@ -142,6 +162,8 @@ describe("primera impresión del inicio (wireframe centrado)", () => {
     expect(destacados.querySelectorAll("a")[0].textContent).toContain("Pieza 1");
     expect(destacados.querySelectorAll("a")[4].textContent).toContain("Pieza 5");
     expect(destacados.textContent).not.toContain("Pieza 6");
+    expect(screen.getByRole("button", { name: /explorar catálogo/i })).not.toBeNull();
+    expect(screen.getByRole("link", { name: /encargo personalizado/i })).not.toBeNull();
 
     // Aunque el panel guarde más de cinco ids, el límite se respeta.
     cleanup();
@@ -169,49 +191,84 @@ describe("primera impresión del inicio (wireframe centrado)", () => {
     expect(document.body.textContent).not.toMatch(/✨|💬|🔗|🇲🇽|🛡️/);
   });
 
-  it("llena el hueco central con tres beneficios e iconos SVG, sin emojis", () => {
+  it("deja el bloque de piezas destacadas a ancho completo, fuera del contenedor centrado", () => {
     render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
 
-    const beneficios = screen.getByTestId("hero-beneficios");
-    expect(beneficios).not.toBeNull();
-    expect(beneficios.textContent).toContain("Bendecida en el taller");
-    expect(beneficios.textContent).toContain("Plata .925 y oro 18k");
-    expect(beneficios.textContent).toContain("Envío a todo Venezuela");
-    expect(beneficios.querySelectorAll("svg")).toHaveLength(3);
-    expect(beneficios.textContent).not.toMatch(/✨|💬|🔗|🇲🇽|🛡️/);
+    const destacados = screen.getByTestId("hero-destacado");
+    const contenedor = screen.getByTestId("hero-descripcion").closest(".flex-1");
+
+    expect(destacados.className).toContain("w-full");
+    expect(destacados.className).not.toContain("max-w");
+    expect(destacados.parentElement).toBe(contenedor?.parentElement);
+    expect(contenedor?.contains(destacados)).toBe(false);
+    expect(contenedor?.className).toContain("px-4");
+    expect(destacados.parentElement?.className).not.toContain("px-4");
+    expect(destacados.contains(screen.getByTestId("piezas-que-enamoran"))).toBe(true);
+    expect(destacados.querySelector("div.grid")?.className).toContain("grid-cols-1");
+    expect(destacados.querySelector("div.grid")?.className).toContain("xl:grid-cols-5");
   });
 
-  it("apila los cinco bloques en orden, sin hueco vacío ni solape", () => {
+  it("coloca la foto a la izquierda y el resumen a la derecha en cada tarjeta", () => {
+    const conGalería: Producto = {
+      ...producto,
+      id: "p-galeria",
+      nombre: "Medalla con galería",
+      imagenes: ["/primera.webp", "/segunda.webp"],
+    };
+    render(<Portada onExplorar={vi.fn()} productos={[conGalería]} esAdmin={false} />);
+
+    const tarjetas = screen.getByTestId("hero-destacado").querySelectorAll("a");
+    expect(tarjetas).toHaveLength(1);
+
+    const tarjeta = tarjetas[0];
+    expect(tarjeta.className).toContain("grid-cols-[1.05fr_1fr]");
+    const columnaImagen = tarjeta.children[0] as HTMLElement;
+    const columnaInfo = tarjeta.children[1] as HTMLElement;
+    expect(columnaImagen.className).toContain("justify-center");
+
+    const imagen = columnaImagen.querySelector("img");
+    expect(imagen).not.toBeNull();
+    expect(imagen?.getAttribute("src")).toBe("/primera.webp");
+    expect(imagen?.className).toContain("object-contain");
+    expect(imagen?.getAttribute("loading")).toBe("lazy");
+
+    expect(columnaInfo.textContent).toContain("Medalla con galería");
+    expect(columnaInfo.textContent).not.toContain(producto.descripcion);
+    expect(columnaInfo.textContent).toContain("Ver pieza");
+    expect(columnaInfo.querySelector("svg")).not.toBeNull();
+  });
+
+  it("apila los cuatro bloques en orden, sin hueco vacío ni solape", () => {
     render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
 
     const copia = screen.getByTestId("hero-copia");
     const marca = screen.getByTestId("hero-marca");
     const descripcion = screen.getByTestId("hero-descripcion");
-    const beneficios = screen.getByTestId("hero-beneficios");
     const cta = screen.getByTestId("hero-cta");
     const destacados = screen.getByTestId("hero-destacado");
     const siguiente = Node.DOCUMENT_POSITION_FOLLOWING;
 
-    // Un único contenedor centrado: todos los bloques comparten el mismo stack.
+    // Un único contenedor centrado para la copia, fuera queda el bloque full-bleed.
     const contenedor = descripcion.closest(".flex-1");
     expect(contenedor?.contains(copia)).toBe(true);
     expect(contenedor?.contains(marca)).toBe(true);
     expect(contenedor?.contains(cta)).toBe(true);
-    expect(contenedor?.contains(destacados)).toBe(true);
+    expect(contenedor?.contains(destacados)).toBe(false);
+    expect(destacados.parentElement).toBe(contenedor?.parentElement);
     expect(contenedor?.className).toContain("flex-col");
     expect(contenedor?.className).toContain("items-center");
 
     // Orden móvil = orden de escritorio: titular → marca → descripción → CTA → destacadas.
     expect(copia.compareDocumentPosition(marca) & siguiente).toBeTruthy();
     expect(marca.compareDocumentPosition(descripcion) & siguiente).toBeTruthy();
-    expect(descripcion.contains(beneficios)).toBe(true);
     expect(descripcion.compareDocumentPosition(cta) & siguiente).toBeTruthy();
     expect(cta.compareDocumentPosition(destacados) & siguiente).toBeTruthy();
 
-    // Sin vitrina flotante a la derecha y con tarjetas compactas en móvil (2 columnas).
+    // Sin vitrina flotante ni franja de beneficios; rejilla adaptable hasta 5 columnas.
     expect(screen.queryByTestId("hero-vitrina")).toBeNull();
+    expect(screen.queryByTestId("hero-beneficios")).toBeNull();
     expect(destacados.className).toContain("border-t");
-    expect(destacados.querySelector("div.grid")?.className).toContain("grid-cols-2");
-    expect(destacados.querySelector("div.grid")?.className).toContain("lg:grid-cols-5");
+    expect(destacados.querySelector("div.grid")?.className).toContain("grid-cols-1");
+    expect(destacados.querySelector("div.grid")?.className).toContain("xl:grid-cols-5");
   });
 });

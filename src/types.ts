@@ -341,7 +341,7 @@ export const THEME_PRESETS: ThemePreset[] = [
 // =============================================
 
 export type SectionComponentName =
-  "Portada" | "Cinta" | "Colecciones" | "Catalogo" | "Sacramentos" | "Nosotros";
+  "Portada" | "Colecciones" | "Catalogo" | "Sacramentos" | "Nosotros";
 
 export interface PageSection {
   id: string;
@@ -353,7 +353,6 @@ export interface PageSection {
 
 const NOMBRES_SECCION = new Set<SectionComponentName>([
   "Portada",
-  "Cinta",
   "Colecciones",
   "Catalogo",
   "Sacramentos",
@@ -366,7 +365,6 @@ export function esSeccionValida(nombre: string): nombre is SectionComponentName 
 
 export const SECTION_LABELS: Record<SectionComponentName, string> = {
   Portada: "Hero / Portada",
-  Cinta: "Cinta Animada",
   Colecciones: "Colecciones",
   Catalogo: "Catálogo de Productos",
   Sacramentos: "Pedidos personalizados",
@@ -381,33 +379,32 @@ export const DEFAULT_SECTIONS: PageSection[] = [
     order_index: 0,
     config_data: {},
   },
-  { id: "sec-cinta", component_name: "Cinta", is_active: true, order_index: 1, config_data: {} },
   {
     id: "sec-colecciones",
     component_name: "Colecciones",
     is_active: true,
-    order_index: 2,
+    order_index: 1,
     config_data: {},
   },
   {
     id: "sec-catalogo",
     component_name: "Catalogo",
     is_active: true,
-    order_index: 3,
+    order_index: 2,
     config_data: {},
   },
   {
     id: "sec-sacramentos",
     component_name: "Sacramentos",
     is_active: true,
-    order_index: 5,
+    order_index: 3,
     config_data: {},
   },
   {
     id: "sec-nosotros",
     component_name: "Nosotros",
     is_active: true,
-    order_index: 6,
+    order_index: 4,
     config_data: {},
   },
 ];

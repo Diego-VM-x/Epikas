@@ -128,13 +128,16 @@ export default function Header({
           scroll ? "bg-vino-900/95 shadow-xl backdrop-blur-md" : "bg-vino-900/80 backdrop-blur-sm"
         }`}
       >
-        <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-4 sm:h-24 sm:px-6 lg:h-28 lg:gap-6 xl:max-w-[1920px] xl:px-10">
+        {/* Abajo de 2xl: flex (marca izquierda / acciones derecha). En 2xl+: grid
+            1fr auto 1fr para que la nav quede realmente centrada, sin importar
+            el ancho de la marca ni de las acciones. */}
+        <div className="relative mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:h-20 sm:px-6 lg:h-[5.5rem] lg:gap-6 xl:max-w-[1920px] xl:px-10 2xl:grid 2xl:grid-cols-[1fr_auto_1fr]">
           {/* Marca: escudo + wordmark, siempre a la IZQUIERDA */}
           <button
             type="button"
             onClick={() => navegar("inicio")}
             data-testid="header-marca"
-            className="group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-2"
+            className="group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-1 2xl:min-w-0"
             aria-label="Epikas, ir al inicio"
           >
             <img
@@ -142,18 +145,18 @@ export default function Header({
               src="/logo-nuevo.png"
               alt=""
               aria-hidden="true"
-              className="h-11 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-14 lg:h-16 2xl:h-20"
+              className="h-12 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-16 lg:h-20 2xl:h-24"
             />
-            <span className="font-display text-base font-medium uppercase tracking-[0.14em] text-white text-gold-shadow transition group-hover:text-oro-200 sm:text-xl lg:text-2xl 2xl:text-4xl">
+            <span className="font-display text-xl font-medium uppercase tracking-[0.14em] text-white text-gold-shadow transition group-hover:text-oro-200 sm:text-2xl lg:text-3xl 2xl:text-4xl">
               Epikas
             </span>
           </button>
 
-          {/* Navegación: CENTRADA en pantallas anchas, texto centrado y sin etiquetas apiñadas */}
+          {/* Navegación: columna central del grid en 2xl+, centrada por construcción */}
           <nav
             aria-label="Navegación principal"
             data-testid="nav-centrada"
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-7 text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-marfil-100 2xl:flex"
+            className="hidden items-center justify-center gap-7 text-center text-base font-semibold uppercase tracking-[0.14em] text-marfil-100 2xl:flex 2xl:text-lg"
           >
             {ENLACES.map((e) => (
               <button
@@ -168,7 +171,10 @@ export default function Header({
           </nav>
 
           {/* Acciones: agrupadas a la DERECHA */}
-          <div data-testid="grupo-derecho" className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div
+            data-testid="grupo-derecho"
+            className="ml-auto flex items-center gap-2 sm:gap-3 2xl:min-w-0"
+          >
             <div
               data-testid="acciones-escritorio"
               className="hidden items-center gap-3 text-marfil-100 lg:flex 2xl:gap-4"
@@ -176,7 +182,7 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => navegar("catalogo")}
-                className="flex min-h-11 items-center space-x-2 text-xs font-medium transition hover:text-oro-400 2xl:text-sm"
+                className="flex min-h-11 items-center space-x-2 text-sm font-medium transition hover:text-oro-400"
                 aria-label="Buscar en catálogo"
               >
                 <IconoBuscar className="h-[18px] w-[18px]" />
@@ -207,7 +213,7 @@ export default function Header({
                 disabled={cargando}
                 aria-label="Cambiar moneda"
                 title="Cambiar moneda entre USD y bolívares"
-                className="flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-2 text-xs font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50 2xl:text-sm"
+                className="flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-1.5 text-sm font-semibold text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
               >
                 <IconoMoneda className="h-4 w-4" />
                 <span>{monedaActual}</span>
@@ -231,7 +237,7 @@ export default function Header({
                   onClick={onAdmin}
                   aria-label="Panel de administración"
                   title="Panel de administración"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoLlave className="h-4 w-4" />
                   Panel
@@ -242,7 +248,7 @@ export default function Header({
                     type="button"
                     onClick={onAuthClick}
                     aria-label="Mi cuenta"
-                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
                   >
                     <IconoUsuario className="h-4 w-4" />
                     <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
@@ -250,7 +256,7 @@ export default function Header({
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-2 text-[11px] font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-1.5 text-xs font-medium text-marfil-100/50 transition hover:border-red-400 hover:text-red-400"
                     aria-label="Cerrar sesión"
                     title="Cerrar sesión"
                   >
@@ -262,7 +268,7 @@ export default function Header({
                   type="button"
                   onClick={onAuthClick}
                   aria-label="Ingresar"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950 2xl:text-xs"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:bg-oro-400 hover:text-vino-950"
                 >
                   <IconoUsuario className="h-4 w-4" />
                   Ingresar
@@ -280,7 +286,7 @@ export default function Header({
                 setMenu(false);
               }}
               aria-label="Contacta por WhatsApp"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5 xl:px-5"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 transition hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
             >
               <IconoWhatsApp className="h-5 w-5" />
               <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>
@@ -293,7 +299,7 @@ export default function Header({
               onClick={onCarritoClick}
               aria-label="Carrito de compras"
               title="Carrito de compras"
-              className="relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-2 text-xs font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 transition hover:bg-oro-300 lg:inline-flex"
+              className="relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-1.5 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 transition hover:bg-oro-300 lg:inline-flex"
             >
               <IconoBolsa className="h-5 w-5" />
               <span className="sr-only">Carrito</span>
