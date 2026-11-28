@@ -3,6 +3,7 @@ import {
   borrarImagen,
   listarImagenes,
   subirImagenAGaleria,
+  urlImagen,
   type ImagenGaleria,
 } from "../lib/galeria";
 import { IconoBorrar, IconoSubir } from "./icons";
@@ -118,7 +119,7 @@ export default function GaleriaAdmin() {
               className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50"
             >
               <img
-                src={imagen.url}
+                src={urlImagen(imagen.url)}
                 alt={imagen.key}
                 className="aspect-square w-full object-cover"
                 loading="lazy"

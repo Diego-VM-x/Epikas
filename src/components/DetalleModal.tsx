@@ -3,6 +3,7 @@ import { useCart } from "../contexts/CartContext";
 import type { Producto } from "../types";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
+import { urlImagen } from "../lib/galeria";
 import PrecioDual from "./PrecioDual";
 import {
   IconoBendicion,
@@ -59,7 +60,7 @@ export default function DetalleModal({ producto, onClose }: DetalleModalProps) {
           <div className="arco relative w-full max-w-[330px] border border-oro-400/40 p-2.5">
             <div className="arco overflow-hidden">
               <img
-                src={producto.imagen}
+                src={urlImagen(producto.imagen)}
                 alt={producto.nombre}
                 className="aspect-[4/5] w-full object-cover"
               />

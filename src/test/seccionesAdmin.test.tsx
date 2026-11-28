@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 vi.mock("../lib/galeria", () => ({
   subirImagenAGaleria: vi.fn(async () => "https://tigris.example/banner.webp"),
+  urlImagen: (url: string) => url,
 }));
 
 import SectionManager from "../components/SectionManager";

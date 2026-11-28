@@ -1,5 +1,11 @@
 import { auth } from "./firebase";
 
+/** Convierte URLs antiguas de Tigris a la ruta proxy de Vercel (el bucket no es público). */
+export function urlImagen(url: string): string {
+  const coincidencia = url.match(/^https:\/\/[^/]+\.t3\.storage\.dev\/(.+)$/);
+  return coincidencia ? `/api/image?key=${encodeURIComponent(coincidencia[1])}` : url;
+}
+
 export interface ImagenGaleria {
   key: string;
   url: string;

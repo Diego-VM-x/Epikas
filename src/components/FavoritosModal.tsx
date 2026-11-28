@@ -2,6 +2,7 @@ import { IconoCerrar, IconoCorazonFill } from "./icons";
 import type { Producto } from "../types";
 import { formatearPrecio } from "../types";
 import PrecioDual from "./PrecioDual";
+import { urlImagen } from "../lib/galeria";
 
 interface FavoritosModalProps {
   abierto: boolean;
@@ -36,9 +37,7 @@ export default function FavoritosModal({
         <div className="flex items-center justify-between border-b border-oro-400/15 px-6 py-5">
           <div className="flex items-center gap-3">
             <IconoCorazonFill className="h-5 w-5 text-oro-500" />
-            <h3 className="font-display text-xl font-bold text-vino-900">
-              Tus favoritos
-            </h3>
+            <h3 className="font-display text-xl font-bold text-vino-900">Tus favoritos</h3>
             <span className="rounded-full bg-oro-400 px-2.5 py-0.5 text-[11px] font-bold text-vino-950">
               {favoritos.length}
             </span>
@@ -83,14 +82,17 @@ export default function FavoritosModal({
                   >
                     {p.imagen ? (
                       <img
-                        src={p.imagen}
+                        src={urlImagen(p.imagen)}
                         alt={p.nombre}
                         className="h-full w-full object-cover transition hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-stone-100 text-stone-300">
                         <svg viewBox="0 0 24 24" className="h-6 w-6">
-                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="currentColor" />
+                          <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                            fill="currentColor"
+                          />
                         </svg>
                       </div>
                     )}

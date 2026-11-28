@@ -13,6 +13,7 @@ vi.mock("../lib/galeria", () => ({
   ]),
   borrarImagen: vi.fn(async () => undefined),
   subirImagenAGaleria: vi.fn(async () => "https://tigris.example/nueva.webp"),
+  urlImagen: (url: string) => url,
 }));
 
 import GaleriaAdmin from "../components/GaleriaAdmin";

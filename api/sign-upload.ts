@@ -118,7 +118,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     res.status(200).json({
       url,
       key,
-      publicUrl: `${process.env.TIGRIS_PUBLIC_BASE_URL}/${key}`,
+      publicUrl: `/api/image?key=${encodeURIComponent(key)}`,
     });
   } catch {
     res.status(401).json({ error: "No autorizado" });

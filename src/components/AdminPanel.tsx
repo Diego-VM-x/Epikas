@@ -13,6 +13,7 @@ import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./ic
 import ImageUpload from "./ImageUpload";
 import SectionManager from "./SectionManager";
 import GaleriaAdmin from "./GaleriaAdmin";
+import { urlImagen } from "../lib/galeria";
 
 type TabId = "productos" | "secciones" | "imagenes";
 
@@ -508,7 +509,7 @@ export default function AdminPanel({
                       <div className="cathedral-arch flex h-20 w-16 shrink-0 items-center justify-center bg-vino-900 text-2xl text-oro-400">
                         {form.imagen ? (
                           <img
-                            src={form.imagen}
+                            src={urlImagen(form.imagen)}
                             alt="Vista previa"
                             className="h-full w-full object-cover"
                           />
@@ -626,7 +627,7 @@ export default function AdminPanel({
                               <div className="flex items-center gap-4">
                                 {p.imagen && (
                                   <img
-                                    src={p.imagen}
+                                    src={urlImagen(p.imagen)}
                                     alt={p.nombre}
                                     className="h-12 w-12 rounded-lg object-cover"
                                   />
@@ -697,7 +698,7 @@ export default function AdminPanel({
                         <div className="flex items-start gap-3">
                           {p.imagen && (
                             <img
-                              src={p.imagen}
+                              src={urlImagen(p.imagen)}
                               alt={p.nombre}
                               className="h-14 w-14 rounded-lg object-cover"
                             />

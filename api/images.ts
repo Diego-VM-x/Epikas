@@ -94,7 +94,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
         .filter((o) => o.Key && (o.Size ?? 0) > 0)
         .map((o) => ({
           key: o.Key as string,
-          url: `${base}/${o.Key}`,
+          url: `/api/image?key=${encodeURIComponent(o.Key as string)}`,
           size: o.Size ?? 0,
           actualizado: o.LastModified?.toISOString() ?? null,
         }))

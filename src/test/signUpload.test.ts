@@ -87,7 +87,7 @@ describe("/api/sign-upload", () => {
     expect(status).toHaveBeenCalledWith(200);
     expect(json.mock.calls[0][0]).toMatchObject({
       url: "https://tigris.example.com/firmada",
-      publicUrl: expect.stringContaining("catalogo/p-1/"),
+      publicUrl: expect.stringContaining("/api/image?key="),
     });
   });
 });

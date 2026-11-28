@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { subirImagen, eliminarImagen, extraerRutaStorage } from "../lib/uploadImage";
 import { IconoSubir, IconoCruz } from "./icons";
+import { urlImagen } from "../lib/galeria";
 
 interface ImageUploadProps {
   productoId: string;
@@ -86,7 +87,7 @@ export default function ImageUpload({
       {imagenActual && (
         <div className="flex items-center gap-4">
           <img
-            src={imagenActual}
+            src={urlImagen(imagenActual)}
             alt="Preview"
             className="h-20 w-20 rounded-lg object-cover border border-stone-200"
           />

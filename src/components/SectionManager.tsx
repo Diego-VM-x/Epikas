@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import type { PageSection, SectionComponentName } from "../types";
 import { SECTION_LABELS } from "../types";
 import { IconoCerrar, IconoEditar, IconoMas, IconoSubir } from "./icons";
-import { subirImagenAGaleria } from "../lib/galeria";
+import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
 
 interface SectionManagerProps {
   sections: PageSection[];
@@ -455,7 +455,7 @@ export default function SectionManager({
                       <div>
                         {String(editForm[field.key] ?? "") && (
                           <img
-                            src={String(editForm[field.key])}
+                            src={urlImagen(String(editForm[field.key]))}
                             alt="Vista previa del banner"
                             className="mt-2 h-28 w-full rounded-lg object-cover"
                           />

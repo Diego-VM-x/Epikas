@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useCart } from "../contexts/CartContext";
 import { formatearPrecio, enlaceWhatsApp } from "../types";
 import { mensajeCarrito } from "../lib/whatsappMensajes";
+import { urlImagen } from "../lib/galeria";
 import { useCurrency, formatearPrecioDual } from "../contexts/CurrencyContext";
 import { IconoCerrar, IconoBolsa } from "./icons";
 import PrecioDual from "./PrecioDual";
@@ -171,7 +172,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                           {item.producto.imagen ? (
                             <img
-                              src={item.producto.imagen}
+                              src={urlImagen(item.producto.imagen)}
                               alt={item.producto.nombre}
                               className="h-full w-full object-cover"
                             />
@@ -325,7 +326,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       {s.producto.imagen ? (
                         <img
-                          src={s.producto.imagen}
+                          src={urlImagen(s.producto.imagen)}
                           alt={s.producto.nombre}
                           className="h-full w-full object-cover"
                         />

@@ -6,6 +6,7 @@ import { trackEvent } from "../lib/analytics";
 import PrecioDual from "./PrecioDual";
 import { usePortadaConfig } from "../hooks/usePortadaConfig";
 import { mensajeEncargo, mensajePiezaDestacada } from "../lib/whatsappMensajes";
+import { urlImagen } from "../lib/galeria";
 
 interface PortadaProps {
   onExplorar: () => void;
@@ -325,7 +326,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                     className="group flex items-center gap-3 rounded-xl border border-oro-500/20 bg-vino-900/70 p-2.5 text-left transition hover:border-oro-400 hover:bg-vino-800"
                   >
                     <img
-                      src={p.imagen}
+                      src={urlImagen(p.imagen)}
                       alt={p.nombre}
                       className="h-14 w-14 shrink-0 rounded-lg object-cover"
                       loading="lazy"
@@ -421,7 +422,7 @@ export default function Portada({ onExplorar, esAdmin, productos = [] }: Portada
                 style={{ borderRadius: "14.8rem 14.8rem 0.5rem 0.5rem" }}
               >
                 <img
-                  src={pieza.imagen}
+                  src={urlImagen(pieza.imagen)}
                   alt={pieza.nombre}
                   className="h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-105"
                   loading="eager"

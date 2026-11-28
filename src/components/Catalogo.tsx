@@ -14,6 +14,7 @@ import { ordenarProductos, type TipoOrden, OPCIONES_ORDEN } from "../lib/utils";
 import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
+import { urlImagen } from "../lib/galeria";
 import { useCart } from "../contexts/CartContext";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -461,15 +462,15 @@ function Tarjeta({
   const agotado = !estaDisponible(producto);
 
   return (
-    <article className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-oro-400 hover:shadow-[0_18px_40px_rgba(20,5,11,0.22)] sm:p-4">
+    <article className="group flex flex-col justify-between rounded-2xl bg-white p-3 shadow-[0_10px_30px_rgba(20,5,11,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(20,5,11,0.18)] sm:p-4">
       <div>
         {/* Product Image */}
         <div
-          className="cathedral-arch relative aspect-[3/4] cursor-pointer overflow-hidden bg-stone-100 ring-1 ring-oro-500/20 transition group-hover:ring-2 group-hover:ring-oro-400"
+          className="relative aspect-square cursor-pointer overflow-hidden rounded-xl bg-stone-100"
           onClick={onVer}
         >
           <img
-            src={producto.imagen}
+            src={urlImagen(producto.imagen)}
             alt={producto.nombre}
             loading="lazy"
             className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
