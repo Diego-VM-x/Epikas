@@ -1,6 +1,7 @@
 import { nombreCategoria, type Categoria } from "../types";
 import { urlImagen } from "../lib/galeria";
 import { leerColecciones } from "../lib/colecciones";
+import ImagenSegura from "./ImagenSegura";
 import Reveal from "./Reveal";
 
 interface ColeccionesProps {
@@ -41,7 +42,7 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
                 className="group flex h-full w-full flex-col items-center rounded-lg border border-oro-500/15 bg-vino-900/40 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:bg-vino-900/80 hover:shadow-xl hover:shadow-oro-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400/60 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none"
               >
                 <div className="h-20 w-full overflow-hidden rounded-lg border border-oro-500/40 bg-vino-950 p-1 shadow-lg transition-colors duration-300 group-hover:border-oro-400 motion-reduce:transition-none sm:h-24">
-                  <img
+                  <ImagenSegura
                     src={urlImagen(c.imagen)}
                     alt={c.nombre}
                     className="h-full w-full rounded-md object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"

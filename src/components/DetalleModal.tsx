@@ -6,6 +6,7 @@ import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
 import { guardarValoracion, listarValoraciones, type ValoracionRemota } from "../lib/valoraciones";
+import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import {
   IconoBendicion,
@@ -173,7 +174,7 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
         <div className="patron-cruces relative flex flex-col items-center justify-center gap-4 bg-vino-950 p-4 sm:p-6">
           <div className="relative w-full max-w-[330px]">
             <div className="overflow-hidden rounded-lg border border-oro-400/30 bg-vino-900 p-2">
-              <img
+              <ImagenSegura
                 src={urlImagen(imagenes[indiceImagen] ?? "")}
                 alt={`${producto.nombre} - imagen ${indiceImagen + 1}`}
                 data-testid="imagen-principal"
@@ -216,7 +217,7 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
                       : "border-oro-400/25 bg-vino-950 hover:border-oro-400/70"
                   }`}
                 >
-                  <img
+                  <ImagenSegura
                     src={urlImagen(url)}
                     alt={`Miniatura ${i + 1} de ${producto.nombre}`}
                     className="h-full w-full rounded-md object-cover"

@@ -5,6 +5,7 @@ import { mensajeCarrito } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
 import { useCurrency, formatearPrecioDual } from "../contexts/CurrencyContext";
 import { IconoCerrar, IconoBolsa, IconoExplorar, IconoWhatsApp } from "./icons";
+import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 
 interface CarritoModalProps {
@@ -171,7 +172,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                         {/* Product Image */}
                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                           {item.producto.imagen ? (
-                            <img
+                            <ImagenSegura
                               src={urlImagen(item.producto.imagenes?.[0] ?? item.producto.imagen)}
                               alt={item.producto.nombre}
                               className="h-full w-full object-cover"
@@ -327,7 +328,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                   >
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       {s.producto.imagen ? (
-                        <img
+                        <ImagenSegura
                           src={urlImagen(s.producto.imagenes?.[0] ?? s.producto.imagen)}
                           alt={s.producto.nombre}
                           className="h-full w-full object-cover"

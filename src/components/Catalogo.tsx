@@ -16,6 +16,7 @@ import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
 import { urlImagen } from "../lib/galeria";
 import { useCart } from "../contexts/CartContext";
+import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
 import {
@@ -478,7 +479,7 @@ function Tarjeta({
         className="relative aspect-square w-full cursor-pointer overflow-hidden bg-vino-950"
         onClick={onVer}
       >
-        <img
+        <ImagenSegura
           src={urlImagen(producto.imagenes?.[0] ?? producto.imagen)}
           alt={producto.nombre}
           loading="lazy"

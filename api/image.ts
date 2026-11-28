@@ -1,4 +1,11 @@
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  GetObjectCommand,
+  ListObjectsV2Command,
+  S3Client,
+  type GetObjectCommandOutput,
+} from "@aws-sdk/client-s3";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 
 interface SolicitudAPI {
   method?: string;
@@ -21,6 +28,62 @@ const TIPOS: Record<string, string> = {
   gif: "image/gif",
 };
 
+/**
+ * Las piezas creadas con versiones anteriores guardaron una URL pública directa
+ * de Tigris. Si esa clave ya no existe, localizamos el producto por la URL
+ * guardada para poder servir otra foto suya.
+ */
+async function productoDeClave(clave: string): Promise<string | null> {
+  try {
+    const cuenta = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    if (!cuenta) return null;
+    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(cuenta)) });
+    const instantanea = await getFirestore(app)
+      .collection("productos")
+      .where("activo", "==", true)
+      .get();
+    const aguja = `/${clave}`;
+    for (const documento of instantanea.docs) {
+      const datos = documento.data();
+      const urls = [datos.imagen, ...(Array.isArray(datos.imagenes) ? datos.imagenes : [])].filter(
+        (url): url is string => typeof url === "string" && url.length > 0,
+      );
+      if (urls.some((url) => url.includes(aguja))) return documento.id;
+    }
+  } catch {
+    // Sin acceso a Firestore seguimos con el marcador visual.
+  }
+  return null;
+}
+
+async function otraImagenDelProducto(
+  cliente: S3Client,
+  bucket: string,
+  idProducto: string,
+): Promise<GetObjectCommandOutput | null> {
+  const lista = (await cliente.send(
+    new ListObjectsV2Command({
+      Bucket: bucket,
+      Prefix: `catalogo/${idProducto}/`,
+      MaxKeys: 50,
+    }),
+  )) as { Contents?: { Key?: string }[] };
+  const clave = (lista.Contents ?? [])
+    .map((objeto) => objeto.Key)
+    .find(
+      (valor): valor is string => typeof valor === "string" && /\.(jpe?g|png|webp)$/i.test(valor),
+    );
+  if (!clave) return null;
+  return (await cliente.send(
+    new GetObjectCommand({ Bucket: bucket, Key: clave }),
+  )) as GetObjectCommandOutput;
+}
+
+/** Nunca mostramos el icono roto del navegador: sirve un marcador sobrio en dorado. */
+function marcador(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#1F1018"/><circle cx="200" cy="230" r="62" fill="none" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="2"/><path d="M200 196v68M166 230h68" stroke="#D4AF37" stroke-opacity="0.75" stroke-width="3"/><text x="200" y="340" fill="#FDFBF7" fill-opacity="0.7" font-family="Georgia,serif" font-size="18" text-anchor="middle">Imagen no disponible</text></svg>`;
+}
+
 export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Promise<void> {
   if (req.method !== "GET") {
     res.status(405).json({ error: "Método no permitido" });
@@ -34,19 +97,18 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     return;
   }
 
-  try {
-    const client = new S3Client({
-      endpoint: process.env.TIGRIS_ENDPOINT,
-      region: "auto",
-      credentials: {
-        accessKeyId: process.env.TIGRIS_ACCESS_KEY_ID ?? "",
-        secretAccessKey: process.env.TIGRIS_SECRET_ACCESS_KEY ?? "",
-      },
-    });
+  const bucket = process.env.TIGRIS_BUCKET;
+  const client = new S3Client({
+    endpoint: process.env.TIGRIS_ENDPOINT,
+    region: "auto",
+    credentials: {
+      accessKeyId: process.env.TIGRIS_ACCESS_KEY_ID ?? "",
+      secretAccessKey: process.env.TIGRIS_SECRET_ACCESS_KEY ?? "",
+    },
+  });
 
-    const objeto = await client.send(
-      new GetObjectCommand({ Bucket: process.env.TIGRIS_BUCKET, Key: key }),
-    );
+  try {
+    const objeto = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
     const extension = key.split(".").pop()?.toLowerCase() ?? "";
     const tipo = objeto.ContentType ?? TIPOS[extension] ?? "application/octet-stream";
 
@@ -59,6 +121,26 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     }
     res.status(200).send(Buffer.from(bytes));
   } catch {
-    res.status(404).json({ error: "Imagen no encontrada" });
+    // La clave antigua puede no existir: buscamos otra foto del mismo producto.
+    try {
+      const idProducto = await productoDeClave(key);
+      const alternativa =
+        bucket && idProducto ? await otraImagenDelProducto(client, bucket, idProducto) : null;
+      if (alternativa?.Body) {
+        const bytes = await alternativa.Body.transformToByteArray();
+        if (bytes) {
+          res.setHeader?.("Content-Type", alternativa.ContentType ?? "image/jpeg");
+          res.setHeader?.("Cache-Control", "public, max-age=0, must-revalidate");
+          res.setHeader?.("X-Imagen-Reparada", "1");
+          res.status(200).send(Buffer.from(bytes));
+          return;
+        }
+      }
+    } catch {
+      // Sin alternativa: se sirve el marcador visual.
+    }
+    res.setHeader?.("Content-Type", "image/svg+xml");
+    res.setHeader?.("Cache-Control", "public, max-age=0, must-revalidate");
+    res.status(200).send(Buffer.from(marcador()));
   }
 }

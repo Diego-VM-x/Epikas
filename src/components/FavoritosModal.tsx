@@ -1,6 +1,7 @@
 import { IconoCerrar, IconoCorazonFill, IconoCorazonOutline, IconoExplorar } from "./icons";
 import type { Producto } from "../types";
 import { formatearPrecio } from "../types";
+import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import { urlImagen } from "../lib/galeria";
 
@@ -85,7 +86,7 @@ export default function FavoritosModal({
                     className="foco-oro group h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg"
                   >
                     {p.imagen ? (
-                      <img
+                      <ImagenSegura
                         src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
                         alt={p.nombre}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transform-none"
