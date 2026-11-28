@@ -1,9 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { renderHook, waitFor } from "@testing-library/react";
 import { firebaseConfigCompleto, getFirebaseConfig, usarFirebase } from "../lib/env";
+import { usePortadaConfig } from "../hooks/usePortadaConfig";
+import { leerConfig } from "../lib/firestore/config";
+
+vi.mock("../lib/firestore/config", () => ({
+  leerConfig: vi.fn(async () => null),
+  guardarConfig: vi.fn(async () => undefined),
+}));
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  localStorage.clear();
+  vi.clearAllMocks();
 });
 
 describe("configuración de Firebase", () => {
@@ -51,5 +61,25 @@ describe("configuración de Firebase", () => {
 
     vi.stubEnv("VITE_USE_FIREBASE_PRODUCTOS", "false");
     expect(usarFirebase("productos")).toBe(false);
+  });
+});
+
+describe("configuración de la portada", () => {
+  it("normaliza datos antiguos sin destacados_ids ni banner_url válidos", async () => {
+    localStorage.setItem(
+      "epikas_portada_config",
+      JSON.stringify({ titulo_linea1: "ANTIGUO", destacados_ids: ["p-1"] }),
+    );
+    vi.mocked(leerConfig).mockResolvedValueOnce({
+      destacados_ids: null,
+      banner_url: 42,
+    } as never);
+
+    const { result } = renderHook(() => usePortadaConfig());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.config.destacados_ids).toEqual([]);
+    expect(result.current.config.banner_url).toBe("/hero-banner.png");
+    expect(result.current.config.titulo_linea1).toBe("TU FE,");
   });
 });

@@ -1,8 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState, type ComponentType } from "react";
 import type { PageSection, Producto, SectionComponentName } from "../types";
 import { SECTION_LABELS } from "../types";
-import { IconoCerrar, IconoEditar, IconoMas, IconoSubir } from "./icons";
+import {
+  IconoBendicion,
+  IconoCaja,
+  IconoCerrar,
+  IconoCorazon,
+  IconoDestello,
+  IconoEditar,
+  IconoFlecha,
+  IconoGema,
+  IconoMas,
+  IconoMenos,
+  IconoRombo,
+  IconoSubir,
+  IconoWhatsApp,
+} from "./icons";
 import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
+import { guardarConfig, leerConfig } from "../lib/firestore/config";
+import { EVENTO_CONFIG_PORTADA } from "../hooks/usePortadaConfig";
 
 interface SectionManagerProps {
   sections: PageSection[];
@@ -13,6 +29,8 @@ interface SectionManagerProps {
   onClose?: () => void;
 }
 
+type IconoComponente = ComponentType<{ className?: string }>;
+
 const ALL_COMPONENTS: SectionComponentName[] = [
   "Portada",
   "Cinta",
@@ -22,13 +40,13 @@ const ALL_COMPONENTS: SectionComponentName[] = [
   "Nosotros",
 ];
 
-const ICONOS_SECCION: Record<string, string> = {
-  Portada: "✦",
-  Cinta: "✧",
-  Colecciones: "◈",
-  Catalogo: "▦",
-  Sacramentos: "✍",
-  Nosotros: "♡",
+const ICONOS_SECCION: Record<SectionComponentName, IconoComponente> = {
+  Portada: IconoDestello,
+  Cinta: IconoFlecha,
+  Colecciones: IconoGema,
+  Catalogo: IconoCaja,
+  Sacramentos: IconoBendicion,
+  Nosotros: IconoCorazon,
 };
 
 const CONFIG_FIELDS: Record<
@@ -38,12 +56,19 @@ const CONFIG_FIELDS: Record<
     label: string;
     type: "text" | "textarea" | "number" | "productos";
     placeholder?: string;
+    help?: string;
   }[]
 > = {
   Portada: [
-    { key: "titulo_linea1", label: "Título Línea 1", type: "text", placeholder: "TU FE," },
-    { key: "titulo_linea2", label: "Título Línea 2", type: "text", placeholder: "HECHA" },
-    { key: "titulo_joya", label: "Palabra destacada", type: "text", placeholder: "joya" },
+    { key: "titulo_linea1", label: "Título · línea 1", type: "text", placeholder: "TU FE," },
+    { key: "titulo_linea2", label: "Título · línea 2", type: "text", placeholder: "HECHA" },
+    {
+      key: "titulo_joya",
+      label: "Palabra destacada",
+      type: "text",
+      placeholder: "joya",
+      help: "Se muestra en cursiva dorada junto al título.",
+    },
     {
       key: "subtitulo",
       label: "Subtítulo",
@@ -56,27 +81,45 @@ const CONFIG_FIELDS: Record<
       type: "textarea",
       placeholder: "«Yo soy la luz del mundo...»",
     },
-    { key: "referencia", label: "Referencia", type: "text", placeholder: "— San Juan 8, 12" },
-    { key: "badge1", label: "Badge 1", type: "text", placeholder: "Colección Sacra 2026" },
-    { key: "badge2", label: "Badge 2", type: "text", placeholder: "Bendecida en el Taller" },
+    {
+      key: "referencia",
+      label: "Referencia bíblica",
+      type: "text",
+      placeholder: "— San Juan 8, 12",
+    },
+    {
+      key: "badge1",
+      label: "Etiqueta superior",
+      type: "text",
+      placeholder: "Colección Sacra 2026",
+    },
+    {
+      key: "badge2",
+      label: "Etiqueta secundaria",
+      type: "text",
+      placeholder: "Bendecida en el Taller",
+    },
     {
       key: "banner_url",
       label: "Imagen de fondo del inicio",
       type: "text",
       placeholder: "/hero-banner.png o https://...",
+      help: "Se aplica a la portada pública y se guarda junto al resto de su configuración.",
     },
     {
       key: "destacados_ids",
-      label: "Piezas que destacan hoy (elige las que quieras)",
+      label: "Piezas que enamoran hoy",
       type: "productos",
+      help: "Marca las piezas que aparecerán en el inicio. Si no eliges ninguna, se muestran las tres primeras del catálogo.",
     },
   ],
   Cinta: [
     {
       key: "frases",
-      label: "Frases del marquesino (una por línea)",
+      label: "Frases del marquesino",
       type: "textarea",
       placeholder: "Rosarios artesanales\nMedallas milagrosas\nCollares de fe",
+      help: "Escribe una frase por línea.",
     },
   ],
   Colecciones: [
@@ -105,7 +148,7 @@ const CONFIG_FIELDS: Record<
     },
     {
       key: "search_placeholder",
-      label: "Placeholder búsqueda",
+      label: "Texto del buscador",
       type: "text",
       placeholder: "Buscar por advocación, metal o pieza...",
     },
@@ -204,6 +247,29 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
   },
 };
 
+function idsSeleccionados(valor: unknown): string[] {
+  return Array.isArray(valor) ? valor.filter((id): id is string => typeof id === "string") : [];
+}
+
+/** La portada espera un arreglo de IDs y una URL: nunca guardamos null por accidente. */
+function conValoresSeguros(
+  componentName: SectionComponentName | undefined,
+  datos: Record<string, unknown>,
+): Record<string, unknown> {
+  if (componentName !== "Portada") return datos;
+  return {
+    ...datos,
+    banner_url: typeof datos.banner_url === "string" ? datos.banner_url : "",
+    destacados_ids: idsSeleccionados(datos.destacados_ids),
+  };
+}
+
+const CLASE_CAMPO =
+  "mt-1.5 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2.5 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20";
+const CLASE_ETIQUETA =
+  "block text-[10px] font-semibold uppercase tracking-[0.18em] text-oro-300/80";
+const CLASE_AYUDA = "mt-1 text-[11px] leading-relaxed text-marfil-100/45";
+
 export default function SectionManager({
   sections,
   productos,
@@ -222,6 +288,9 @@ export default function SectionManager({
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [subiendoBanner, setSubiendoBanner] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [errorConfig, setErrorConfig] = useState<string | null>(null);
+  const [guardandoConfig, setGuardandoConfig] = useState(false);
+  const editingRef = useRef<string | null>(null);
 
   useEffect(() => {
     setList([...sections].sort((a, b) => a.order_index - b.order_index));
@@ -275,9 +344,33 @@ export default function SectionManager({
     componentName: SectionComponentName,
     config: Record<string, unknown>,
   ) {
+    editingRef.current = id;
     setEditingId(id);
+    setErrorBanner(null);
+    setErrorConfig(null);
     const defaults = SECTION_DEFAULTS[componentName] ?? {};
-    setEditForm({ ...defaults, ...config });
+    setEditForm(conValoresSeguros(componentName, { ...defaults, ...config }));
+
+    // Portada se sirve desde `portada_config/main`, no desde `config_data`.
+    // Cargamos esa colección para que el panel muestre lo que el visitante ve.
+    if (componentName === "Portada") {
+      void (async () => {
+        try {
+          const remoto = await leerConfig<Record<string, unknown>>("portada_config");
+          if (!remoto || editingRef.current !== id) return;
+          setEditForm((prev) => conValoresSeguros(componentName, { ...prev, ...remoto }));
+        } catch {
+          // Firebase es opcional: seguimos con los valores de la sección.
+        }
+      })();
+    }
+  }
+
+  function cancelarConfig() {
+    editingRef.current = null;
+    setEditingId(null);
+    setErrorConfig(null);
+    setErrorBanner(null);
   }
 
   async function subirBanner(archivo: File) {
@@ -302,13 +395,32 @@ export default function SectionManager({
     }
   }
 
-  function handleSaveConfig() {
-    if (editingId) {
-      onUpdateConfig(editingId, editForm);
-      setList((prev) =>
-        prev.map((s) => (s.id === editingId ? { ...s, config_data: editForm } : s)),
-      );
+  async function handleSaveConfig() {
+    if (!editingId) return;
+    const seccion = list.find((s) => s.id === editingId);
+    const datos = conValoresSeguros(seccion?.component_name, editForm);
+    setGuardandoConfig(true);
+    setErrorConfig(null);
+    try {
+      if (seccion?.component_name === "Portada") {
+        // Guardamos en la colección que realmente consume Portada, conservando
+        // los campos que se hubieran editado desde el propio inicio.
+        const remoto = await leerConfig<Record<string, unknown>>("portada_config").catch(
+          () => null,
+        );
+        await guardarConfig("portada_config", { ...(remoto ?? {}), ...datos });
+        window.dispatchEvent(new Event(EVENTO_CONFIG_PORTADA));
+      }
+      onUpdateConfig(editingId, datos);
+      setList((prev) => prev.map((s) => (s.id === editingId ? { ...s, config_data: datos } : s)));
+      editingRef.current = null;
       setEditingId(null);
+    } catch (e) {
+      setErrorConfig(
+        e instanceof Error ? e.message : "No se pudo guardar la configuración de la sección",
+      );
+    } finally {
+      setGuardandoConfig(false);
     }
   }
 
@@ -332,297 +444,433 @@ export default function SectionManager({
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="font-display text-xl font-bold text-marfil-50 sm:text-2xl">
             Administrador de Secciones
           </h3>
-          <p className="mt-1 text-xs text-marfil-100/50 sm:text-sm">
-            Reordena y activa/desactiva las secciones de la landing
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-marfil-100/50 sm:text-sm">
+            Activa, configura y ordena las secciones de la portada. Los cambios se publican al
+            instante.
           </p>
         </div>
         {onClose && (
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:h-10 sm:w-10"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950 sm:h-10 sm:w-10"
           >
             <IconoCerrar className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
         )}
       </div>
 
-      <p className="text-[10px] text-marfil-100/40 sm:text-xs">
-        Arrastra las tarjetas para reordenar o usa las flechas.
+      <p className="flex items-center gap-2 text-[11px] text-marfil-100/40 sm:text-xs">
+        <IconoFlecha className="h-3.5 w-3.5 shrink-0 rotate-90 text-oro-400/60" />
+        Arrastra las tarjetas para reordenar o usa las flechas de cada fila.
       </p>
 
       <div className="space-y-2 sm:space-y-3">
-        {list.map((section, idx) => (
-          <React.Fragment key={section.id}>
-            <div
-              draggable
-              onDragStart={() => handleDragStart(idx)}
-              onDragOver={(e) => handleDragOver(e, idx)}
-              onDragEnd={handleDragEnd}
-              className={`flex items-center gap-2 rounded-xl border p-3 transition sm:gap-4 sm:p-4 ${
-                dragIdx === idx
-                  ? "border-oro-400 bg-oro-400/10 opacity-80"
-                  : "border-oro-400/20 bg-vino-900/30 hover:border-oro-400/40"
-              }`}
-            >
-              {/* Drag handle */}
-              <div className="flex flex-col items-center gap-1">
-                <svg
-                  className="h-5 w-5 cursor-grab text-oro-400/60 active:cursor-grabbing"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
-                </svg>
-              </div>
-
-              {/* Order number */}
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-oro-400/20 text-xs font-bold text-oro-300">
-                {idx + 1}
-              </div>
-
-              {/* Section info */}
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-oro-400/15 text-base text-oro-300">
-                  {ICONOS_SECCION[section.component_name] ?? "•"}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-marfil-50">
-                    {SECTION_LABELS[section.component_name] ?? section.component_name}
-                  </p>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <p className="truncate text-xs text-marfil-100/40">{section.component_name}</p>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                        section.is_active
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-stone-600/30 text-marfil-100/50"
-                      }`}
-                    >
-                      {section.is_active ? "Visible" : "Oculta"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Visibility toggle */}
-              <button
-                onClick={() => handleToggle(section.id)}
-                className={`relative h-7 w-12 rounded-full transition ${
-                  section.is_active ? "bg-oro-400" : "bg-stone-600"
+        {list.map((section, idx) => {
+          const IconoSeccion = ICONOS_SECCION[section.component_name] ?? IconoRombo;
+          return (
+            <React.Fragment key={section.id}>
+              <div
+                draggable
+                onDragStart={() => handleDragStart(idx)}
+                onDragOver={(e) => handleDragOver(e, idx)}
+                onDragEnd={handleDragEnd}
+                className={`flex items-center gap-2 rounded-xl border p-3 transition sm:gap-4 sm:p-4 ${
+                  dragIdx === idx
+                    ? "border-oro-400 bg-oro-400/10 opacity-80"
+                    : "border-oro-400/20 bg-vino-900/30 hover:border-oro-400/40"
                 }`}
               >
-                <span
-                  className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                    section.is_active ? "translate-x-5" : "translate-x-0.5"
-                  }`}
-                />
-              </button>
-
-              {/* Move buttons */}
-              <div className="flex flex-col gap-1">
-                <button
-                  onClick={() => moveUp(idx)}
-                  disabled={idx === 0}
-                  className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
-                >
-                  ▲
-                </button>
-                <button
-                  onClick={() => moveDown(idx)}
-                  disabled={idx === list.length - 1}
-                  className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-xs text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
-                >
-                  ▼
-                </button>
-              </div>
-
-              {/* Edit config button */}
-              <button
-                onClick={() => openEdit(section.id, section.component_name, section.config_data)}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
-                title="Configurar"
-              >
-                <IconoEditar className="h-4 w-4" />
-              </button>
-            </div>
-
-            {editingId === section.id && (
-              <div className="mt-2 rounded-xl border border-oro-400/30 bg-vino-900/50 p-3 space-y-3 sm:p-4">
-                <h4 className="text-xs font-semibold text-oro-300 sm:text-sm">
-                  Configurar {SECTION_LABELS[section.component_name]}
-                </h4>
-                {CONFIG_FIELDS[section.component_name]?.map((field) => (
-                  <div key={field.key}>
-                    <label className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-marfil-100/50">
-                      {field.label}
-                    </label>
-                    {field.type === "productos" ? (
-                      <div>
-                        <p className="mt-1 text-[11px] text-marfil-100/50">
-                          Marca las piezas que aparecerán en «Piezas que enamoran hoy».Si no eliges
-                          ninguna, se muestran las tres primeras del catálogo.
-                        </p>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                          {productos.map((p) => {
-                            const seleccionados = Array.isArray(editForm[field.key])
-                              ? (editForm[field.key] as string[])
-                              : [];
-                            const activo = seleccionados.includes(p.id);
-                            return (
-                              <label
-                                key={p.id}
-                                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs transition ${
-                                  activo
-                                    ? "border-oro-400 bg-oro-400/15 text-marfil-50"
-                                    : "border-oro-400/20 text-marfil-100/60 hover:border-oro-400/50"
-                                }`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={activo}
-                                  onChange={(e) =>
-                                    setEditForm((prev) => {
-                                      const actuales = Array.isArray(prev[field.key])
-                                        ? (prev[field.key] as string[])
-                                        : [];
-                                      return {
-                                        ...prev,
-                                        [field.key]: e.target.checked
-                                          ? [...actuales, p.id]
-                                          : actuales.filter((id) => id !== p.id),
-                                      };
-                                    })
-                                  }
-                                  className="h-4 w-4 accent-[#D4AF37]"
-                                />
-                                <img
-                                  src={urlImagen(p.imagen)}
-                                  alt=""
-                                  className="h-9 w-9 rounded object-cover"
-                                />
-                                <span className="truncate">{p.nombre}</span>
-                              </label>
-                            );
-                          })}
-                          {productos.length === 0 && (
-                            <p className="text-xs text-marfil-100/50">Aún no hay productos.</p>
-                          )}
-                        </div>
-                      </div>
-                    ) : field.key === "banner_url" ? (
-                      <div>
-                        {String(editForm[field.key] ?? "") && (
-                          <img
-                            src={urlImagen(String(editForm[field.key]))}
-                            alt="Vista previa del banner"
-                            className="mt-2 h-28 w-full rounded-lg object-cover"
-                          />
-                        )}
-                        <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-oro-400/50 bg-vino-950/60 px-4 py-3 text-xs font-semibold text-oro-300 transition hover:bg-oro-400/10">
-                          <IconoSubir className="h-4 w-4" />
-                          {subiendoBanner ? "Subiendo…" : "Subir imagen desde el equipo"}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            className="hidden"
-                            disabled={subiendoBanner}
-                            onChange={(e) => {
-                              const archivo = e.target.files?.[0];
-                              if (archivo) void subirBanner(archivo);
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {errorBanner && <p className="mt-2 text-xs text-red-400">{errorBanner}</p>}
-                        <input
-                          type="text"
-                          value={String(editForm[field.key] ?? "")}
-                          onChange={(e) =>
-                            setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
-                          }
-                          placeholder={field.placeholder}
-                          className="mt-2 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
-                        />
-                      </div>
-                    ) : field.type === "textarea" ? (
-                      <textarea
-                        value={String(editForm[field.key] ?? "")}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20 min-h-[60px] resize-y"
-                      />
-                    ) : field.type === "number" ? (
-                      <input
-                        type="number"
-                        value={String(editForm[field.key] ?? "")}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, [field.key]: Number(e.target.value) }))
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
-                      />
-                    ) : (
-                      <input
-                        type="text"
-                        value={String(editForm[field.key] ?? "")}
-                        onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-lg border border-stone-600 bg-stone-800 px-3 py-2 text-sm text-marfil-50 outline-none transition placeholder:text-stone-500 focus:border-oro-400 focus:ring-2 focus:ring-oro-400/20"
-                      />
-                    )}
-                  </div>
-                ))}
-                <div className="flex gap-2 pt-2 sm:gap-3">
-                  <button
-                    onClick={handleSaveConfig}
-                    className="rounded-full bg-oro-400 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-vino-950 transition hover:bg-oro-300 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                {/* Tirador de arrastre */}
+                <div className="flex shrink-0 flex-col items-center gap-1">
+                  <svg
+                    className="h-5 w-5 cursor-grab text-oro-400/60 active:cursor-grabbing"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    aria-hidden="true"
                   >
-                    Guardar
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 8h16M4 16h16" />
+                  </svg>
+                </div>
+
+                {/* Orden */}
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oro-400/20 text-xs font-bold text-oro-300">
+                  {idx + 1}
+                </div>
+
+                {/* Información */}
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-oro-400/15 text-oro-300">
+                    <IconoSeccion className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-marfil-50">
+                      {SECTION_LABELS[section.component_name] ?? section.component_name}
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span className="truncate text-[11px] text-marfil-100/40">
+                        {section.component_name}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                          section.is_active
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-stone-600/30 text-marfil-100/50"
+                        }`}
+                      >
+                        {section.is_active ? "Visible" : "Oculta"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Visibilidad */}
+                <button
+                  onClick={() => handleToggle(section.id)}
+                  aria-label={`${section.is_active ? "Ocultar" : "Mostrar"} ${
+                    SECTION_LABELS[section.component_name] ?? section.component_name
+                  }`}
+                  aria-pressed={section.is_active}
+                  className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+                    section.is_active ? "bg-oro-400" : "bg-stone-600"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                      section.is_active ? "translate-x-5" : "translate-x-0.5"
+                    }`}
+                  />
+                </button>
+
+                {/* Reordenar */}
+                <div className="flex shrink-0 flex-col gap-1">
+                  <button
+                    onClick={() => moveUp(idx)}
+                    disabled={idx === 0}
+                    aria-label={`Subir ${
+                      SECTION_LABELS[section.component_name] ?? section.component_name
+                    }`}
+                    title="Subir sección"
+                    className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 15l6-6 6 6" />
+                    </svg>
                   </button>
                   <button
-                    onClick={() => setEditingId(null)}
-                    className="rounded-full border border-stone-600 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-marfil-100/60 transition hover:border-stone-400 sm:px-6 sm:text-xs sm:tracking-[0.16em]"
+                    onClick={() => moveDown(idx)}
+                    disabled={idx === list.length - 1}
+                    aria-label={`Bajar ${
+                      SECTION_LABELS[section.component_name] ?? section.component_name
+                    }`}
+                    title="Bajar sección"
+                    className="flex h-6 w-6 items-center justify-center rounded bg-stone-700 text-marfil-100 transition hover:bg-oro-400 hover:text-vino-950 disabled:opacity-30"
                   >
-                    Cancelar
+                    <svg
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
                   </button>
                 </div>
+
+                {/* Configurar */}
+                <button
+                  onClick={() =>
+                    void openEdit(section.id, section.component_name, section.config_data)
+                  }
+                  aria-label={`Configurar ${
+                    SECTION_LABELS[section.component_name] ?? section.component_name
+                  }`}
+                  title="Configurar"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+                >
+                  <IconoEditar className="h-4 w-4" />
+                </button>
               </div>
-            )}
-          </React.Fragment>
-        ))}
+
+              {editingId === section.id && (
+                <div className="rounded-xl border border-oro-400/30 bg-vino-900/60 p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-oro-400/15 pb-4">
+                    <div>
+                      <h4 className="text-sm font-semibold text-oro-300 sm:text-base">
+                        Configurar {SECTION_LABELS[section.component_name]}
+                      </h4>
+                      <p className="mt-1 text-[11px] text-marfil-100/50">
+                        Completa los campos y pulsa Guardar para publicar los cambios.
+                      </p>
+                    </div>
+                    <button
+                      onClick={cancelarConfig}
+                      aria-label="Cerrar configuración"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-oro-400/25 text-oro-300 transition hover:border-oro-400 hover:bg-oro-400/10"
+                    >
+                      <IconoCerrar className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-5 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                    {CONFIG_FIELDS[section.component_name]?.map((field) => {
+                      const ancho =
+                        field.type === "textarea" ||
+                        field.type === "productos" ||
+                        field.key === "banner_url"
+                          ? "sm:col-span-2"
+                          : "";
+                      const inputId = `config-${section.id}-${field.key}`;
+                      const valor = editForm[field.key];
+                      const etiqueta = (
+                        <>
+                          {field.label}
+                          {field.help && <span className="sr-only">. {field.help}</span>}
+                        </>
+                      );
+                      return (
+                        <div key={field.key} className={ancho}>
+                          {field.type === "productos" ? (
+                            <span className={CLASE_ETIQUETA}>{etiqueta}</span>
+                          ) : (
+                            <label htmlFor={inputId} className={CLASE_ETIQUETA}>
+                              {etiqueta}
+                            </label>
+                          )}
+                          {field.help && <p className={CLASE_AYUDA}>{field.help}</p>}
+
+                          {field.type === "productos" ? (
+                            <div className="mt-3">
+                              <div className="mb-2 flex items-center justify-between gap-3">
+                                <span className="text-[11px] text-marfil-100/50">
+                                  {idsSeleccionados(valor).length} seleccionada(s)
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setEditForm((prev) => ({ ...prev, [field.key]: [] }))
+                                  }
+                                  disabled={idsSeleccionados(valor).length === 0}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-oro-400/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition hover:border-oro-400 hover:bg-oro-400/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <IconoMenos className="h-3.5 w-3.5" />
+                                  Quitar todos
+                                </button>
+                              </div>
+                              <div className="grid gap-2 sm:grid-cols-2">
+                                {productos.map((p) => {
+                                  const seleccionados = idsSeleccionados(valor);
+                                  const activo = seleccionados.includes(p.id);
+                                  const idProducto = `config-${section.id}-producto-${p.id}`;
+                                  return (
+                                    <label
+                                      key={p.id}
+                                      htmlFor={idProducto}
+                                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-xs transition ${
+                                        activo
+                                          ? "border-oro-400 bg-oro-400/15 text-marfil-50"
+                                          : "border-oro-400/20 text-marfil-100/60 hover:border-oro-400/50"
+                                      }`}
+                                    >
+                                      <input
+                                        id={idProducto}
+                                        type="checkbox"
+                                        checked={activo}
+                                        onChange={(e) =>
+                                          setEditForm((prev) => {
+                                            const actuales = idsSeleccionados(prev[field.key]);
+                                            return {
+                                              ...prev,
+                                              [field.key]: e.target.checked
+                                                ? [...actuales, p.id]
+                                                : actuales.filter((id) => id !== p.id),
+                                            };
+                                          })
+                                        }
+                                        className="h-4 w-4 shrink-0 accent-[#D4AF37]"
+                                      />
+                                      {p.imagen && (
+                                        <img
+                                          src={urlImagen(p.imagen)}
+                                          alt=""
+                                          className="h-9 w-9 shrink-0 rounded object-cover"
+                                        />
+                                      )}
+                                      <span className="truncate">{p.nombre}</span>
+                                    </label>
+                                  );
+                                })}
+                                {productos.length === 0 && (
+                                  <p className="text-xs text-marfil-100/50">
+                                    Aún no hay productos en el catálogo.
+                                  </p>
+                                )}
+                              </div>
+                              <p className="mt-3 flex items-center gap-2 text-[11px] text-emerald-300/80">
+                                <IconoWhatsApp className="h-4 w-4 shrink-0" />
+                                Estas piezas se ofrecen por WhatsApp desde el inicio.
+                              </p>
+                            </div>
+                          ) : field.key === "banner_url" ? (
+                            <div>
+                              {typeof valor === "string" && valor && (
+                                <img
+                                  src={urlImagen(valor)}
+                                  alt="Vista previa del banner"
+                                  className="mt-2 h-28 w-full rounded-lg object-cover"
+                                />
+                              )}
+                              <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-oro-400/50 bg-vino-950/60 px-4 py-3 text-xs font-semibold text-oro-300 transition hover:bg-oro-400/10">
+                                <IconoSubir className="h-4 w-4" />
+                                {subiendoBanner ? "Subiendo…" : "Subir imagen desde el equipo"}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  disabled={subiendoBanner}
+                                  onChange={(e) => {
+                                    const archivo = e.target.files?.[0];
+                                    if (archivo) void subirBanner(archivo);
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                              {errorBanner && (
+                                <p role="alert" className="mt-2 text-xs text-red-400">
+                                  {errorBanner}
+                                </p>
+                              )}
+                              <input
+                                id={inputId}
+                                type="text"
+                                value={typeof valor === "string" ? valor : ""}
+                                onChange={(e) =>
+                                  setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                                }
+                                placeholder={field.placeholder}
+                                className={CLASE_CAMPO}
+                              />
+                            </div>
+                          ) : field.type === "textarea" ? (
+                            <textarea
+                              id={inputId}
+                              value={typeof valor === "string" ? valor : ""}
+                              onChange={(e) =>
+                                setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                              }
+                              placeholder={field.placeholder}
+                              className={`${CLASE_CAMPO} min-h-[72px] resize-y`}
+                            />
+                          ) : field.type === "number" ? (
+                            <input
+                              id={inputId}
+                              type="number"
+                              value={
+                                typeof valor === "number" || typeof valor === "string" ? valor : ""
+                              }
+                              onChange={(e) =>
+                                setEditForm((prev) => ({
+                                  ...prev,
+                                  [field.key]: Number(e.target.value),
+                                }))
+                              }
+                              placeholder={field.placeholder}
+                              className={CLASE_CAMPO}
+                            />
+                          ) : (
+                            <input
+                              id={inputId}
+                              type="text"
+                              value={typeof valor === "string" ? valor : ""}
+                              onChange={(e) =>
+                                setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                              }
+                              placeholder={field.placeholder}
+                              className={CLASE_CAMPO}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {errorConfig && (
+                    <p role="alert" className="mt-4 text-xs text-red-400">
+                      {errorConfig}
+                    </p>
+                  )}
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-oro-400/15 pt-5">
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveConfig()}
+                      disabled={guardandoConfig}
+                      className="inline-flex items-center gap-2 rounded-full bg-oro-400 px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-oro-300 disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+                    >
+                      {guardandoConfig ? "Guardando…" : "Guardar"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cancelarConfig}
+                      className="rounded-full border border-stone-600 px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-marfil-100/70 transition hover:border-stone-400 sm:text-xs"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
       </div>
 
       <div className="relative">
         <button
-          onClick={() => setShowAddMenu(!showAddMenu)}
+          onClick={() => setShowAddMenu((prev) => !prev)}
+          aria-expanded={showAddMenu}
           className="flex items-center gap-2 rounded-full border border-oro-400/30 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-oro-300 transition hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
         >
           <IconoMas className="h-4 w-4" />
-          Agregar Sección
+          Agregar sección
         </button>
         {showAddMenu && (
-          <div className="absolute left-0 top-full z-10 mt-2 w-64 rounded-xl border border-oro-400/30 bg-vino-900 shadow-xl">
-            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).map((name) => (
-              <button
-                key={name}
-                onClick={() => addSection(name)}
-                className="block w-full px-4 py-3 text-left text-sm text-marfil-50 transition hover:bg-oro-400/20 first:rounded-t-xl last:rounded-b-xl"
-              >
-                {SECTION_LABELS[name]}
-              </button>
-            ))}
+          <div className="absolute left-0 top-full z-10 mt-2 w-64 rounded-xl border border-oro-400/30 bg-vino-900 p-1.5 shadow-xl">
+            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).map((name) => {
+              const IconoOpcion = ICONOS_SECCION[name];
+              return (
+                <button
+                  key={name}
+                  onClick={() => addSection(name)}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-marfil-50 transition hover:bg-oro-400/20"
+                >
+                  <IconoOpcion className="h-4 w-4 shrink-0 text-oro-300" />
+                  {SECTION_LABELS[name]}
+                </button>
+              );
+            })}
             {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).length ===
               0 && (
-              <p className="px-4 py-3 text-sm text-marfil-100/40">
+              <p className="px-3 py-2.5 text-sm text-marfil-100/40">
                 Todas las secciones ya están agregadas
               </p>
             )}
@@ -631,11 +879,11 @@ export default function SectionManager({
       </div>
 
       {dirty && (
-        <div className="sticky bottom-0 flex items-center justify-between rounded-xl border border-oro-400/30 bg-vino-950/95 p-4 backdrop-blur-sm">
-          <span className="text-xs text-oro-300">Hay cambios sin guardar</span>
+        <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-oro-400/30 bg-vino-950/95 p-4 backdrop-blur-sm">
+          <span className="text-xs text-oro-300">Hay cambios sin guardar en el orden.</span>
           <button
             onClick={handleSave}
-            className="rounded-full bg-oro-400 px-8 py-3 text-sm font-semibold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-oro-300"
+            className="rounded-full bg-oro-400 px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-oro-300 sm:px-8 sm:text-xs"
           >
             Guardar Orden
           </button>

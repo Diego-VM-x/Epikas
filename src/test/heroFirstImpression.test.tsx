@@ -12,7 +12,7 @@ const config = {
   badge1: "Colección Sacra 2026",
   badge2: "Bendecida en el Taller",
   banner_url: "/hero-banner.png",
-  producto_destacado_id: null,
+  producto_destacado_id: null as string | null,
   destacados_ids: [] as string[],
 };
 
@@ -68,5 +68,35 @@ describe("primera impresión del inicio", () => {
     expect(destacados.textContent).toContain("Medalla Elegida");
     expect(destacados.textContent).not.toContain("Rosario Luz de María");
     config.destacados_ids = [];
+  });
+
+  it("integra el logotipo, el wordmark y el tagline de la marca en el hero", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    const logo = screen.getByTestId("hero-logo") as HTMLImageElement;
+    expect(logo.getAttribute("src")).toContain("logo-nuevo");
+    expect(logo.getAttribute("alt")).toBe("Epikas");
+    expect(screen.getByText("EPIKAS")).not.toBeNull();
+    expect(screen.getByText(/tu fe, hecha joya/i)).not.toBeNull();
+  });
+
+  it("muestra los CTA con texto visible e iconos SVG, sin emoji", () => {
+    render(<Portada onExplorar={vi.fn()} productos={[producto]} esAdmin={false} />);
+
+    expect(screen.getByRole("button", { name: /explorar catálogo/i })).not.toBeNull();
+    expect(screen.getByRole("link", { name: /encargo personalizado/i })).not.toBeNull();
+    expect(screen.queryByText(/✨|💬|🔗|🇲🇽|🛡️/)).toBeNull();
+
+    const tarjetas = screen.getByTestId("hero-destacado").querySelectorAll("a svg");
+    expect(tarjetas.length).toBeGreaterThan(0);
+  });
+
+  it("usa la pieza destacada elegida por el administrador", () => {
+    config.producto_destacado_id = "p-2";
+    const otra: Producto = { ...producto, id: "p-2", nombre: "Cruz Elegida" };
+    render(<Portada onExplorar={vi.fn()} productos={[producto, otra]} esAdmin={false} />);
+
+    expect(screen.getAllByText(/Cruz Elegida/i).length).toBeGreaterThan(0);
+    config.producto_destacado_id = null;
   });
 });

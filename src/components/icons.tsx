@@ -15,8 +15,20 @@ export function IconoLogo({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 48 48" className={className} fill="none">
       <circle cx="24" cy="24" r="21" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="24" cy="24" r="16.5" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.55" />
-      <path d="M24 11v26M16.5 19.5h15" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <circle
+        cx="24"
+        cy="24"
+        r="16.5"
+        stroke="currentColor"
+        strokeWidth="0.9"
+        strokeOpacity="0.55"
+      />
+      <path
+        d="M24 11v26M16.5 19.5h15"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
       <path d="M24 2.8l1.7 3.4L24 7.4l-1.7-1.2L24 2.8Z" fill="currentColor" />
       <path d="M24 40.6l1.7 3.4-1.7 1.2-1.7-1.2 1.7-3.4Z" fill="currentColor" opacity="0" />
       <path d="M3.4 24l2.2-1.2 1.2 1.2-1.2 1.2L3.4 24Z" fill="currentColor" />
@@ -237,7 +249,10 @@ export function IconoBendicion({ className = "" }: IconProps) {
     <svg {...base} className={className}>
       <circle cx="12" cy="12" r="5.5" />
       <path d="M12 9v6M9.5 11.5h5" />
-      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" strokeOpacity="0.8" />
+      <path
+        d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"
+        strokeOpacity="0.8"
+      />
     </svg>
   );
 }
@@ -341,10 +356,139 @@ export function IconoBolsa({ className = "" }: IconProps) {
 export function IconoGoogle({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-      <path d="M5.84 14.11c-.22-.66-.35-1.36-.35-2.11s.13-1.45.35-2.11V7.05H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.95l3.66-2.84z" fill="#FBBC05" />
-      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.11c-.22-.66-.35-1.36-.35-2.11s.13-1.45.35-2.11V7.05H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.95l3.66-2.84z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.05l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+export function IconoExplorar({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M15.2 8.8l-1.6 4.8-4.8 1.6 1.6-4.8 4.8-1.6Z" />
+      <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconoEncargo({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 7 4.5Z" />
+      <path d="M9 4.5V3.2c0-.5.4-.9.9-.9h4.2c.5 0 .9.4.9.9v1.3" />
+      <path d="M9 10h6M9 13.5h4" />
+      <path d="M16.5 16.2l1 1 2-2.3" />
+    </svg>
+  );
+}
+
+export function IconoEnlace({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M10 13.8a3.6 3.6 0 0 0 5.1 0l2.6-2.6a3.6 3.6 0 0 0-5.1-5.1l-1.5 1.5" />
+      <path d="M14 10.2a3.6 3.6 0 0 0-5.1 0l-2.6 2.6a3.6 3.6 0 0 0 5.1 5.1l1.5-1.5" />
+    </svg>
+  );
+}
+
+export function IconoRegalo({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 10h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-9Z" />
+      <path d="M3 7.5h18V10H3zM12 7.5V20.5" />
+      <path d="M12 7.5C10 7.5 8.4 6.7 8.4 5.6c0-.8.7-1.3 1.5-1.3 1.3 0 2.1 1.5 2.1 3.2Zm0 0c2 0 3.6-.8 3.6-1.9 0-.8-.7-1.3-1.5-1.3-1.3 0-2.1 1.5-2.1 3.2Z" />
+    </svg>
+  );
+}
+
+export function IconoEnviar({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M21 3L10.5 13.5M21 3l-6.7 18-3.8-7.5L3 9.7 21 3Z" />
+    </svg>
+  );
+}
+
+export function IconoMoneda({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M14.6 9.1c-.6-.9-1.5-1.4-2.6-1.4-1.5 0-2.5.8-2.5 2 0 2.9 5.2 1.4 5.2 4.4 0 1.2-1.1 2.1-2.7 2.1-1.2 0-2.2-.5-2.8-1.5" />
+      <path d="M12 5.6v1.9M12 16.6v1.8" />
+    </svg>
+  );
+}
+
+export function IconoCorazonOutline({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+  );
+}
+
+export function IconoTrofeo({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7 4h10v5.5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 5.5H4.5v1.8A3.2 3.2 0 0 0 7.7 10.5M17 5.5h2.5v1.8a3.2 3.2 0 0 1-3.2 3.2" />
+      <path d="M12 14.5V18M8.5 21h7M9.7 18h4.6l.6 3H9.1l.6-3Z" />
+    </svg>
+  );
+}
+
+export function IconoCamion({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2.5 6.5h11v10h-11zM13.5 9.5h3.7l3.3 3.4v3.6h-7z" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17.5" cy="18" r="2" />
+      <path d="M9 18h6.5M20.5 13h-7" />
+    </svg>
+  );
+}
+
+export function IconoEscudo({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 2.8l7.5 3v5.6c0 4.6-3 8-7.5 10-4.5-2-7.5-5.4-7.5-10V5.8l7.5-3Z" />
+      <path d="M8.8 12l2.2 2.2 4.2-4.5" />
+    </svg>
+  );
+}
+
+export function IconoIglesia({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 2v3.2M10.4 3.4h3.2" />
+      <path d="M5 21V9l7-4.5L19 9v12H5Z" />
+      <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6M5 12h14" />
+    </svg>
+  );
+}
+
+export function IconoCandado({ className = "" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" />
+      <circle cx="12" cy="15.3" r="1.1" fill="currentColor" stroke="none" />
+      <path d="M12 16.4v1.6" />
     </svg>
   );
 }

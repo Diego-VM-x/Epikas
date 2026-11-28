@@ -21,17 +21,21 @@ import Reveal from "./Reveal";
 import {
   IconoAnillo,
   IconoBorrar,
+  IconoBolsa,
   IconoBuscar,
   IconoCollar,
   IconoCorazonFill,
+  IconoCorazonOutline,
   IconoDestello,
   IconoEditar,
   IconoFlecha,
   IconoMedalla,
   IconoOrdenar,
   IconoPulsera,
+  IconoRegalo,
   IconoRombo,
   IconoRosario,
+  IconoWhatsApp,
 } from "./icons";
 
 const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
@@ -403,7 +407,7 @@ export default function Catalogo({
           <div className="mt-12 flex flex-col items-center gap-6 rounded-2xl border border-oro-500/30 bg-vino-900 p-6 text-pearl-100 md:flex-row md:justify-between">
             <div className="flex items-center space-x-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-oro-400 text-oro-400">
-                <span className="text-lg">🎁</span>
+                <IconoRegalo className="h-6 w-6" />
               </div>
               <div>
                 <h4 className="font-display text-sm font-semibold tracking-wide text-white">
@@ -421,9 +425,11 @@ export default function Catalogo({
               rel="noopener noreferrer"
               aria-label="Personalizar obsequio"
               title="Personalizar obsequio"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-oro-500 text-lg text-vino-950 transition hover:bg-oro-400"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-emerald-700"
             >
-              <span aria-hidden="true">🎁</span>
+              <IconoRegalo className="h-5 w-5 shrink-0" />
+              <span>Personalizar obsequio</span>
+              <IconoWhatsApp className="h-4 w-4 shrink-0" />
             </a>
           </div>
         </Reveal>
@@ -508,7 +514,11 @@ function Tarjeta({
                 : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
             }`}
           >
-            <IconoCorazonFill className="h-4 w-4" />
+            {favorito ? (
+              <IconoCorazonFill className="h-4 w-4" />
+            ) : (
+              <IconoCorazonOutline className="h-4 w-4" />
+            )}
           </button>
 
           {/* Admin controls */}
@@ -610,9 +620,10 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-oro-400 text-lg text-vino-950 transition hover:bg-oro-300"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-1.5 text-center text-[10px] font-semibold uppercase leading-tight tracking-wide text-white transition hover:bg-emerald-700"
               >
-                <span aria-hidden="true">💬</span>
+                <IconoWhatsApp className="h-4 w-4 shrink-0" />
+                <span>Pedir por WhatsApp</span>
               </a>
             )}
             <button
@@ -623,9 +634,10 @@ function Tarjeta({
               }}
               aria-label="Agregar al carrito"
               title="Agregar al carrito"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-oro-500 bg-vino-950 text-lg text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-oro-500 bg-vino-950 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-oro-300 transition hover:bg-vino-900 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <span aria-hidden="true">🛒</span>
+              <IconoBolsa className="h-4 w-4 shrink-0" />
+              <span>Agregar</span>
             </button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Reveal from "./Reveal";
+import { IconoCheck, IconoEnviar, IconoWhatsApp } from "./icons";
 import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor, mensajeSacramento } from "../lib/whatsappMensajes";
 import { trackEvent } from "../lib/analytics";
@@ -118,7 +119,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
               <div className="mt-6 space-y-3 text-sm text-stone-700">
                 {CHECKLIST.map((item) => (
                   <div key={item} className="flex items-start gap-3">
-                    <span className="mt-0.5 font-bold text-oro-600">✓</span>
+                    <IconoCheck className="mt-0.5 h-4 w-4 shrink-0 text-oro-600" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -129,9 +130,10 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                 rel="noopener noreferrer"
                 aria-label="Hablar con un diseñador"
                 title="Hablar con un diseñador"
-                className="mt-7 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-lg text-white shadow-lg transition hover:bg-emerald-700"
+                className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
               >
-                <span aria-hidden="true">💬</span>
+                <IconoWhatsApp className="h-5 w-5 shrink-0" />
+                <span>Hablar con un diseñador</span>
               </a>
             </div>
           </Reveal>
@@ -275,9 +277,11 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                 type="submit"
                 aria-label="Enviar solicitud por WhatsApp"
                 title="Enviar solicitud por WhatsApp"
-                className="mt-6 flex h-14 w-full items-center justify-center rounded-full bg-emerald-600 text-xl text-white shadow-lg transition hover:bg-emerald-700"
+                className="mt-6 flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-5 text-sm font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
               >
-                <span aria-hidden="true">📤</span>
+                <IconoEnviar className="h-5 w-5 shrink-0" />
+                <span>Enviar solicitud</span>
+                <IconoWhatsApp className="h-5 w-5 shrink-0" />
               </button>
               <p className="mt-3 text-center text-[11px] text-stone-500">
                 Respondemos en menos de 2 horas con propuestas y presupuesto sin compromiso.

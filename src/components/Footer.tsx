@@ -1,8 +1,19 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import type { Categoria } from "../types";
-import { CATEGORIAS, enlaceWhatsApp } from "../types";
-import Reveal from "./Reveal";
-import { IconoLogo } from "./icons";
+import { CATEGORIAS } from "../types";
+import {
+  IconoBendicion,
+  IconoCandado,
+  IconoCamion,
+  IconoCheck,
+  IconoCorreo,
+  IconoCruz,
+  IconoEscudo,
+  IconoIglesia,
+  IconoReloj,
+  IconoTrofeo,
+  IconoWhatsApp,
+} from "./icons";
 
 interface FooterProps {
   esAdmin: boolean;
@@ -11,19 +22,31 @@ interface FooterProps {
   onVerLegal?: (pagina: "privacidad" | "terminos") => void;
 }
 
-const TRUST_BADGES = [
+const TRUST_BADGES: {
+  Icono: ComponentType<{ className?: string }>;
+  titulo: string;
+  subtitulo: string;
+}[] = [
   {
-    icono: "🏆",
+    Icono: IconoTrofeo,
     titulo: "Metales Nobles Certificados",
     subtitulo: "Plata pura .925 y oro 18k garantizados",
   },
   {
-    icono: "🙏",
+    Icono: IconoBendicion,
     titulo: "Bendición Previa Incluida",
     subtitulo: "Consagradas en rito eclesiástico",
   },
-  { icono: "🚚", titulo: "Envíos Asegurados", subtitulo: "A todo Venezuela con rastreo en vivo" },
-  { icono: "🛡️", titulo: "Compra Segura", subtitulo: "Pedidos confirmados por WhatsApp" },
+  {
+    Icono: IconoCamion,
+    titulo: "Envíos Asegurados",
+    subtitulo: "A todo Venezuela con rastreo en vivo",
+  },
+  {
+    Icono: IconoEscudo,
+    titulo: "Compra Segura",
+    subtitulo: "Pedidos confirmados por WhatsApp",
+  },
 ];
 
 const CATALOGO_LINKS = [
@@ -58,7 +81,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           {TRUST_BADGES.map((b) => (
             <div key={b.titulo} className="flex items-center space-x-3.5">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-400">
-                <span className="text-base">{b.icono}</span>
+                <b.Icono className="h-5 w-5" />
               </div>
               <div>
                 <h5 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
@@ -76,7 +99,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           <div className="space-y-4 lg:col-span-4">
             <div className="flex items-center space-x-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full border border-oro-500/70 text-oro-400">
-                <span className="text-sm">✝</span>
+                <IconoCruz className="h-5 w-5" />
               </div>
               <div>
                 <span className="block font-display text-base font-bold leading-tight tracking-[0.25em] text-white">
@@ -96,11 +119,11 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 Sellos:
               </span>
               <span className="inline-flex items-center space-x-1 rounded border border-oro-500/30 bg-vino-900 px-2 py-0.5 text-[10px] text-stone-300">
-                <span className="text-oro-400">✓</span>
+                <IconoCheck className="h-3 w-3 text-oro-400" />
                 <span>Orfebrería Mexicana</span>
               </span>
               <span className="inline-flex items-center space-x-1 rounded border border-oro-500/30 bg-vino-900 px-2 py-0.5 text-[10px] text-stone-300">
-                <span className="text-oro-400">⛪</span>
+                <IconoIglesia className="h-3 w-3 text-oro-400" />
                 <span>Tradición Sacra</span>
               </span>
             </div>
@@ -127,9 +150,16 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 />
                 <button
                   type="submit"
-                  className="rounded-r-xl bg-oro-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-400"
+                  className="inline-flex items-center gap-1.5 rounded-r-xl bg-oro-500 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-vino-950 transition hover:bg-oro-400"
                 >
-                  {suscrito ? "✓ Unido" : "Unirse"}
+                  {suscrito ? (
+                    <>
+                      <IconoCheck className="h-3.5 w-3.5" />
+                      <span>Unido</span>
+                    </>
+                  ) : (
+                    "Unirse"
+                  )}
                 </button>
               </div>
               <span className="block text-[10px] text-stone-500">
@@ -159,15 +189,15 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
             </p>
             <ul className="space-y-2 text-[11px] text-stone-400">
               <li className="flex items-center space-x-2">
-                <span className="text-oro-500">💬</span>
+                <IconoWhatsApp className="h-4 w-4 shrink-0 text-emerald-500" />
                 <span>+58 424 530 7377</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-oro-500">✉</span>
+                <IconoCorreo className="h-4 w-4 shrink-0 text-oro-500" />
                 <span>taller@epikas.mx</span>
               </li>
               <li className="flex items-center space-x-2">
-                <span className="text-oro-500">🕐</span>
+                <IconoReloj className="h-4 w-4 shrink-0 text-oro-500" />
                 <span>Lun — Sáb · 9:00 a 19:00</span>
               </li>
             </ul>
@@ -176,7 +206,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 onClick={onAdmin}
                 className="inline-flex items-center space-x-1.5 rounded-lg border border-oro-500/30 bg-vino-900/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-stone-300 transition hover:bg-oro-500 hover:text-vino-950"
               >
-                <span className="text-[9px]">🔒</span>
+                <IconoCandado className="h-3.5 w-3.5" />
                 <span>Acceso Administración</span>
               </button>
             </div>
@@ -204,15 +234,19 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
               </button>
             </p>
           </div>
-          <div className="flex items-center space-x-3 text-lg text-stone-400">
+          <div className="flex items-center space-x-3 text-sm text-stone-400">
             <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-stone-500">
               Pedidos por:
             </span>
-            <span className="transition hover:text-white" title="WhatsApp">
-              💬 WhatsApp
+            <span
+              className="inline-flex items-center gap-1.5 font-semibold text-emerald-500 transition hover:text-emerald-400"
+              title="WhatsApp"
+            >
+              <IconoWhatsApp className="h-5 w-5" />
+              <span>WhatsApp</span>
             </span>
-            <span className="text-oro-400 text-sm" title="Conexión segura">
-              🛡️
+            <span className="text-oro-400" title="Conexión segura">
+              <IconoEscudo className="h-5 w-5" />
             </span>
           </div>
         </div>

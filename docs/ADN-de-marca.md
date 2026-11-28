@@ -336,7 +336,7 @@ _Emblema anterior (legado):_ cruz latina dentro de un doble círculo con cuatro 
 - **Badges:** `font-size: 10px`, mayúsculas, tracking `0.12em–0.25em`, borde oro, fondo vino.
 - **Sombras:** difusas y cálidas — `0 20px 50px rgba(20,5,11,.25)` — nunca negras puras.
 
-> ⚠️ Los emojis aparecen en la interfaz (🙏 💬 🛡️ 🏆 ✝) como apoyo visual, pero **en copys de marketing usar máximo 1 por pieza** y nunca en titulares.
+> ⚠️ En la **interfaz web** (cabecera, hero, CTA, moneda y WhatsApp) se usan **iconos SVG de la librería propia**, nunca emojis. En copys de marketing se permite **máximo 1 emoji por pieza** y nunca en titulares.
 
 ---
 
@@ -597,3 +597,22 @@ _Emblema anterior (legado):_ cruz latina dentro de un doble círculo con cuatro 
 | Repositorio | `github.com/Diego-VM-x/Epikas`                    |
 
 > **Nota final:** este ADN se deriva de la identidad ya implementada en el sitio. Si se cambia la paleta o la tipografía en el panel de administración para una campaña, actualiza este documento con la nueva versión y conserva un registro de los cambios.
+
+---
+
+## 12. Cabecera y hero (implementación web)
+
+**Cabecera**
+
+- El símbolo `logo-nuevo.png` y el wordmark **EPIKAS** (Cinzel, tracking amplio) quedan **centreados** en escritorio; en móvil se muestra solo el símbolo para no competir con las acciones.
+- En escritorio (`lg+`): navegación a la izquierda, marca en el centro y acciones a la derecha, con etiquetas visibles y tipografía ampliada.
+- En móvil (`<lg`): solo símbolo + botón **WhatsApp verde** con `IconoWhatsApp` + menú. Búsqueda, favoritos, carrito, moneda, ingreso y panel se concentran en el desplegable; nada se superpone.
+- Moneda y WhatsApp usan **iconos SVG** (`IconoMoneda`, `IconoWhatsApp`), nunca emoji.
+
+**Hero / portada**
+
+- Ocupa el primer viewport (`min-h-svh`) con contenido continuo: insignias → titular → subtítulo y Escritura → **una** CTA principal acompañada de una secundaria → firma de marca → piezas destacadas → vitrina de arco de catedral. Sin huecos muertos.
+- **Firma de marca:** `logo-nuevo.png` + wordmark **EPIKAS** + tagline «Tu fe, hecha joya · Atelier sacro», separada por una línea dorada. Es una firma editorial, no una repetición de la cabecera.
+- **CTA principal (oro):** «Explorar catálogo» con `IconoExplorar`. **Secundaria (outline):** «Encargo personalizado» con `IconoWhatsApp` en verde.
+- Las miniaturas «Piezas que enamoran hoy» usan las piezas elegidas en el panel (`destacados_ids`, con fallback a las tres primeras) y muestran «Ver pieza» con `IconoEnlace` + texto accesible `sr-only`.
+- La vitrina respeta `producto_destacado_id` y mantiene los controles de edición de administrador; el fondo sigue siendo configurable mediante `banner_url` con velo de lectura vino.

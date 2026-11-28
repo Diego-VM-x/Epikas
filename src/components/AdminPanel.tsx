@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import type { Producto, PageSection } from "../types";
 import {
   CATEGORIAS,
@@ -9,7 +9,16 @@ import {
   type MaterialGrupo,
   type Ocasion,
 } from "../types";
-import { IconoBorrar, IconoCerrar, IconoEditar, IconoMas, IconoCruz } from "./icons";
+import {
+  IconoBorrar,
+  IconoCaja,
+  IconoCerrar,
+  IconoCruz,
+  IconoEditar,
+  IconoGema,
+  IconoMas,
+  IconoOrdenar,
+} from "./icons";
 import ImageUpload from "./ImageUpload";
 import SectionManager from "./SectionManager";
 import GaleriaAdmin from "./GaleriaAdmin";
@@ -67,23 +76,28 @@ const campo =
   "mt-1.5 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20";
 const etiqueta = "mt-4 block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
 
-const TABS: { id: TabId; label: string; icon: string; descripcion: string }[] = [
+const TABS: {
+  id: TabId;
+  label: string;
+  icono: ComponentType<{ className?: string }>;
+  descripcion: string;
+}[] = [
   {
     id: "productos",
     label: "Productos",
-    icon: "✦",
+    icono: IconoGema,
     descripcion: "Crea, edita y organiza las piezas del catálogo",
   },
   {
     id: "secciones",
     label: "Secciones",
-    icon: "☰",
+    icono: IconoOrdenar,
     descripcion: "Edita los textos y el orden de la web",
   },
   {
     id: "imagenes",
     label: "Imágenes",
-    icon: "▣",
+    icono: IconoCaja,
     descripcion: "Sube, copia y elimina las fotos del catálogo",
   },
 ];
@@ -140,10 +154,18 @@ export default function AdminPanel({
       setFormMostrar(false);
       setErrores([]);
       setForm(FORM_VACIO);
+      setFormInicial(FORM_VACIO);
       setIdBorrando(null);
       setActiveTab("productos");
+      setGuardado(false);
     }
   }, [abierto]);
+
+  useEffect(() => {
+    if (!guardado) return;
+    const temporizador = window.setTimeout(() => setGuardado(false), 2600);
+    return () => window.clearTimeout(temporizador);
+  }, [guardado]);
 
   if (!abierto) return null;
 
@@ -264,42 +286,46 @@ export default function AdminPanel({
           </p>
 
           <nav className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:mt-10 lg:flex-col lg:gap-2 lg:overflow-visible lg:pb-0">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  const sucio = formMostrar && JSON.stringify(form) !== JSON.stringify(formInicial);
-                  if (
-                    sucio &&
-                    !window.confirm(
-                      "Tienes cambios sin guardar. ¿Descartarlos y cambiar de sección?",
-                    )
-                  ) {
-                    return;
-                  }
-                  setActiveTab(tab.id);
-                  setFormMostrar(false);
-                }}
-                aria-current={activeTab === tab.id ? "page" : undefined}
-                className={`min-w-max rounded-xl border px-4 py-3 text-left transition lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
-                  activeTab === tab.id
-                    ? "border-oro-400 bg-oro-400 text-vino-950 shadow-lg"
-                    : "border-oro-400/20 text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900"
-                }`}
-              >
-                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em]">
-                  <span aria-hidden="true">{tab.icon}</span>
-                  {tab.label}
-                </span>
-                <span
-                  className={`mt-1 hidden text-[11px] leading-snug lg:block ${
-                    activeTab === tab.id ? "text-vino-900/70" : "text-marfil-100/50"
+            {TABS.map((tab) => {
+              const IconoTab = tab.icono;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    const sucio =
+                      formMostrar && JSON.stringify(form) !== JSON.stringify(formInicial);
+                    if (
+                      sucio &&
+                      !window.confirm(
+                        "Tienes cambios sin guardar. ¿Descartarlos y cambiar de sección?",
+                      )
+                    ) {
+                      return;
+                    }
+                    setActiveTab(tab.id);
+                    setFormMostrar(false);
+                  }}
+                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  className={`min-w-max rounded-xl border px-4 py-3 text-left transition lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
+                    activeTab === tab.id
+                      ? "border-oro-400 bg-oro-400 text-vino-950 shadow-lg"
+                      : "border-oro-400/20 text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900"
                   }`}
                 >
-                  {tab.descripcion}
-                </span>
-              </button>
-            ))}
+                  <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em]">
+                    <IconoTab className="h-4 w-4 shrink-0" />
+                    {tab.label}
+                  </span>
+                  <span
+                    className={`mt-1.5 hidden text-[11px] leading-snug lg:block ${
+                      activeTab === tab.id ? "text-vino-900/70" : "text-marfil-100/50"
+                    }`}
+                  >
+                    {tab.descripcion}
+                  </span>
+                </button>
+              );
+            })}
           </nav>
 
           <div className="mt-8 hidden rounded-xl border border-oro-400/20 bg-vino-950/60 p-4 lg:block">
@@ -321,14 +347,14 @@ export default function AdminPanel({
 
         {/* Contenido */}
         <main className="min-w-0 flex-1 px-5 py-6 lg:px-10 lg:py-10">
-          <div className="mb-6">
+          <div className="mb-7 border-b border-oro-400/15 pb-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-oro-400">
               Administración
             </p>
-            <h3 className="mt-1 font-display text-2xl text-marfil-50 sm:text-3xl">
+            <h3 className="mt-1.5 font-display text-2xl text-marfil-50 sm:text-3xl">
               {activo?.label}
             </h3>
-            <p className="mt-1 text-sm text-marfil-100/60">{activo?.descripcion}</p>
+            <p className="mt-2 text-sm text-marfil-100/60">{activo?.descripcion}</p>
           </div>
 
           {/* Tab Content */}
@@ -337,7 +363,7 @@ export default function AdminPanel({
               {formMostrar ? (
                 <form
                   onSubmit={manejarEnvio}
-                  className="rounded-xl border border-stone-200 bg-white p-4 sm:p-8"
+                  className="max-w-3xl rounded-xl border border-stone-200 bg-white p-5 sm:p-8"
                 >
                   <h3 className="font-display text-xl font-bold text-vino-900">
                     {form.id ? "Editar producto" : "Nuevo producto"}
@@ -353,7 +379,10 @@ export default function AdminPanel({
                     </div>
                   )}
 
-                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <p className="mt-7 border-b border-stone-200 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                    Datos de la pieza
+                  </p>
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="admin-nombre" className={etiqueta}>
                         Nombre *
@@ -514,7 +543,7 @@ export default function AdminPanel({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          "✝"
+                          <IconoCruz className="h-8 w-8" />
                         )}
                       </div>
                       <div>
@@ -749,7 +778,7 @@ export default function AdminPanel({
                       </div>
                     ))}
                     {productos.length === 0 && (
-                      <div className="py-16 text-center">
+                      <div className="rounded-xl border border-dashed border-stone-300 py-14 text-center">
                         <p className="text-stone-500">
                           Aún no hay piezas. Crea la primera para probar el catálogo.
                         </p>

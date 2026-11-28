@@ -83,8 +83,8 @@ describe("diseño del carrito", () => {
   it("muestra el botón principal con alto contraste y sin ocultarlo", () => {
     render(<CarritoModal abierto onClose={vi.fn()} />);
     const boton = screen.getByRole("link", { name: /pedir por whatsapp/i });
-    expect(boton.className).toContain("bg-oro-400");
-    expect(boton.className).toContain("text-vino-950");
+    expect(boton.className).toContain("bg-emerald-600");
+    expect(boton.className).toContain("text-white");
     expect(boton.className).not.toContain("opacity-0");
     expect(screen.getAllByText(/disponible/i).length).toBeGreaterThan(0);
   });
