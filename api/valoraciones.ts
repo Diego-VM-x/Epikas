@@ -21,6 +21,15 @@ interface CuerpoValoracion {
   comentario?: string;
 }
 
+const ID_PRODUCTO = /^[A-Za-z0-9_-]{1,128}$/;
+function tieneControl(valor: string): boolean {
+  for (const caracter of valor) {
+    const codigo = caracter.charCodeAt(0);
+    if (codigo <= 0x1f || codigo === 0x7f) return true;
+  }
+  return false;
+}
+
 /** Lee un parámetro tanto de `req.query` (Vercel) como de la URL. */
 function parametro(req: SolicitudAPI, nombre: string): string {
   const desdeQuery = req.query?.[nombre];
@@ -107,10 +116,15 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
         res.status(400).json({ error: "Falta el producto" });
         return;
       }
+      if (!ID_PRODUCTO.test(productoId)) {
+        res.status(400).json({ error: "Producto inválido" });
+        return;
+      }
 
       const snap = await obtenerFirestore()
         .collection("valoraciones")
         .where("productoId", "==", productoId)
+        .limit(200)
         .get();
       const valoraciones = snap.docs.map((doc) => {
         const data = doc.data();
@@ -137,11 +151,11 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       const nombre = typeof autor === "string" ? autor.trim() : "";
       const texto = typeof comentario === "string" ? comentario.trim() : "";
 
-      if (!id) {
+      if (!id || !ID_PRODUCTO.test(id)) {
         res.status(400).json({ error: "Producto inválido" });
         return;
       }
-      if (!nombre || nombre.length > 60) {
+      if (!nombre || nombre.length > 60 || tieneControl(nombre)) {
         res.status(400).json({ error: "Nombre inválido" });
         return;
       }
@@ -154,13 +168,13 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
         res.status(400).json({ error: "Las estrellas deben estar entre 1 y 5" });
         return;
       }
-      if (texto.length > 500) {
+      if (texto.length > 500 || tieneControl(texto)) {
         res.status(400).json({ error: "El comentario es demasiado largo" });
         return;
       }
 
       const coleccion = obtenerFirestore().collection("valoraciones");
-      const existentes = await coleccion.where("productoId", "==", id).get();
+      const existentes = await coleccion.where("productoId", "==", id).limit(200).get();
       if (existentes.docs.some((doc) => doc.data().uid === uid)) {
         res.status(409).json({ error: "Ya valoraste esta pieza" });
         return;

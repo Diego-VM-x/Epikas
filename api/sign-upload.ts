@@ -23,6 +23,30 @@ interface Cuerpo {
 
 const MAXIMO = 5 * 1024 * 1024;
 const TIPOS_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp"]);
+const ID_PRODUCTO = /^[A-Za-z0-9_-]{1,64}$/;
+function tieneControl(valor: string): boolean {
+  for (const caracter of valor) {
+    const codigo = caracter.charCodeAt(0);
+    if (codigo <= 0x1f || codigo === 0x7f) return true;
+  }
+  return false;
+}
+/** La extensión depende del tipo MIME verificado, nunca del nombre enviado por el cliente. */
+const EXTENSIONES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+function nombreValido(nombre: string): boolean {
+  return (
+    nombre.length > 0 &&
+    nombre.length <= 200 &&
+    !nombre.includes("/") &&
+    !nombre.includes("\\") &&
+    !tieneControl(nombre)
+  );
+}
 
 async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<string | null> {
   const authorization = req.headers.authorization;
@@ -80,21 +104,22 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
 
     const { productoId, fileName, contentType, size } = (req.body ?? {}) as Cuerpo;
     if (
-      !productoId ||
-      !fileName ||
-      !contentType ||
-      !size ||
-      size > MAXIMO ||
-      !TIPOS_PERMITIDOS.has(contentType)
+      typeof productoId !== "string" ||
+      !ID_PRODUCTO.test(productoId) ||
+      typeof fileName !== "string" ||
+      !nombreValido(fileName) ||
+      typeof contentType !== "string" ||
+      !TIPOS_PERMITIDOS.has(contentType) ||
+      typeof size !== "number" ||
+      !Number.isInteger(size) ||
+      size <= 0 ||
+      size > MAXIMO
     ) {
       res.status(400).json({ error: "Archivo inválido" });
       return;
     }
 
-    const extension = (fileName.split(".").pop() ?? "webp")
-      .replace(/[^a-z0-9]/gi, "")
-      .toLowerCase();
-    const key = `catalogo/${productoId}/${Date.now()}.${extension || "webp"}`;
+    const key = `catalogo/${productoId}/${Date.now()}.${EXTENSIONES[contentType] ?? "webp"}`;
 
     const client = new S3Client({
       endpoint: process.env.TIGRIS_ENDPOINT,

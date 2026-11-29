@@ -1,13 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const estado = vi.hoisted(() => ({ send: vi.fn() }));
 
 vi.mock("@aws-sdk/client-s3", () => ({
   S3Client: class {
-    send = vi.fn(async () => ({
-      ContentType: "image/jpeg",
-      Body: {
-        transformToByteArray: async () => new Uint8Array([1, 2, 3]),
-      },
-    }));
+    send = estado.send;
   },
   GetObjectCommand: vi.fn(),
 }));
@@ -34,6 +31,14 @@ function crearRespuesta() {
   };
 }
 
+beforeEach(() => {
+  estado.send.mockReset();
+  estado.send.mockResolvedValue({
+    ContentType: "image/jpeg",
+    Body: { transformToByteArray: async () => new Uint8Array([1, 2, 3]) },
+  });
+});
+
 describe("/api/image", () => {
   it("sirve una imagen del bucket por su clave", async () => {
     vi.stubEnv("TIGRIS_BUCKET", "epikas-catalogo");
@@ -57,4 +62,21 @@ describe("/api/image", () => {
     await handler({ method: "GET", query: { key: "../secreto.jpg" } }, res);
     expect(status).toHaveBeenCalledWith(400);
   });
+
+  it("rechaza traversal dentro de catalogo/ antes de consultar S3", async () => {
+    const { res, status } = crearRespuesta();
+    await handler({ method: "GET", query: { key: "catalogo/../x.jpg" } }, res);
+    expect(status).toHaveBeenCalledWith(400);
+    expect(estado.send).not.toHaveBeenCalled();
+  });
+
+  it.each(["catalogo\\p-1\\foto.jpg", "catalogo/p-1/foto.jpg\u0000", "catalogo/p-1/foto.jpg\n"])(
+    "rechaza la clave no canónica %j sin consultar S3",
+    async (key) => {
+      const { res, status } = crearRespuesta();
+      await handler({ method: "GET", query: { key } }, res);
+      expect(status).toHaveBeenCalledWith(400);
+      expect(estado.send).not.toHaveBeenCalled();
+    },
+  );
 });

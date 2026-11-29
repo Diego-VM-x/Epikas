@@ -7,6 +7,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function esTexto(valor, maximo) {
+      return valor is string && valor.size() >= 1 && valor.size() <= maximo;
+    }
+
+    function esEstrellas(n) {
+      return n is int && n >= 1 && n <= 5;
+    }
+
     // Catálogo y configuración: lectura pública, escritura solo administradores.
     match /productos/{id} {
       allow read: if true;
@@ -40,10 +48,26 @@ service cloud.firestore {
     }
 
     // Valoraciones: lectura pública; cada usuario solo gestiona la suya.
+    // El API usa Admin SDK (las reglas no se aplican), por lo que estas reglas
+    // son la única barrera para escrituras directas desde el cliente.
     match /valoraciones/{id} {
       allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.uid;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.uid;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['productoId', 'uid', 'autor', 'estrellas', 'comentario', 'fecha'])
+        && esTexto(request.resource.data.productoId, 128)
+        && esTexto(request.resource.data.autor, 60)
+        && esEstrellas(request.resource.data.estrellas)
+        && (!('comentario' in request.resource.data) || (request.resource.data.comentario is string && request.resource.data.comentario.size() <= 500));
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['productoId', 'uid', 'autor', 'estrellas', 'comentario', 'fecha'])
+        && esTexto(request.resource.data.productoId, 128)
+        && esTexto(request.resource.data.autor, 60)
+        && esEstrellas(request.resource.data.estrellas)
+        && (!('comentario' in request.resource.data) || (request.resource.data.comentario is string && request.resource.data.comentario.size() <= 500));
+      allow delete: if request.auth != null && request.auth.uid == resource.data.uid;
     }
   }
 }

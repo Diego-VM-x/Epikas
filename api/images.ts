@@ -17,6 +17,26 @@ interface CuerpoEliminar {
   key?: string;
 }
 
+const CLAVE_CATALOGO = /^catalogo\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_.-]+)+$/;
+function tieneControl(valor: string): boolean {
+  for (const caracter of valor) {
+    const codigo = caracter.charCodeAt(0);
+    if (codigo <= 0x1f || codigo === 0x7f) return true;
+  }
+  return false;
+}
+
+function claveValida(key: unknown): key is string {
+  return (
+    typeof key === "string" &&
+    key.length <= 200 &&
+    CLAVE_CATALOGO.test(key) &&
+    !key.includes("..") &&
+    !key.includes("\\") &&
+    !tieneControl(key)
+  );
+}
+
 async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<string | null> {
   const authorization = req.headers.authorization;
   if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
@@ -106,7 +126,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
 
     if (req.method === "DELETE") {
       const { key } = (req.body ?? {}) as CuerpoEliminar;
-      if (!key || !key.startsWith("catalogo/") || key.includes("..")) {
+      if (!claveValida(key)) {
         res.status(400).json({ error: "Clave inválida" });
         return;
       }

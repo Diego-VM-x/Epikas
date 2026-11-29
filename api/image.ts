@@ -28,32 +28,74 @@ const TIPOS: Record<string, string> = {
   gif: "image/gif",
 };
 
+const CLAVE_CATALOGO = /^catalogo\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_.-]+)+$/;
+const CACHE_CADUCIDAD_MS = 5 * 60 * 1000;
+const CACHE_MAXIMO = 200;
+const CACHE_PRODUCTOS = new Map<string, { id: string | null; expira: number }>();
+
+function tieneControl(valor: string): boolean {
+  for (const caracter of valor) {
+    const codigo = caracter.charCodeAt(0);
+    if (codigo <= 0x1f || codigo === 0x7f) return true;
+  }
+  return false;
+}
+
+function claveValida(key: unknown): key is string {
+  return (
+    typeof key === "string" &&
+    key.length <= 200 &&
+    CLAVE_CATALOGO.test(key) &&
+    !key.includes("..") &&
+    !key.includes("\\") &&
+    !tieneControl(key)
+  );
+}
+
 /**
  * Las piezas creadas con versiones anteriores guardaron una URL pública directa
  * de Tigris. Si esa clave ya no existe, localizamos el producto por la URL
  * guardada para poder servir otra foto suya.
  */
 async function productoDeClave(clave: string): Promise<string | null> {
+  const ahora = Date.now();
+  const guardado = CACHE_PRODUCTOS.get(clave);
+  if (guardado && guardado.expira > ahora) return guardado.id;
+
+  let id: string | null = null;
   try {
     const cuenta = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if (!cuenta) return null;
-    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(cuenta)) });
-    const instantanea = await getFirestore(app)
-      .collection("productos")
-      .where("activo", "==", true)
-      .get();
-    const aguja = `/${clave}`;
-    for (const documento of instantanea.docs) {
-      const datos = documento.data();
-      const urls = [datos.imagen, ...(Array.isArray(datos.imagenes) ? datos.imagenes : [])].filter(
-        (url): url is string => typeof url === "string" && url.length > 0,
-      );
-      if (urls.some((url) => url.includes(aguja))) return documento.id;
+    if (cuenta) {
+      const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(cuenta)) });
+      const consulta = getFirestore(app).collection("productos").where("activo", "==", true);
+      const instantanea = await (
+        typeof consulta.limit === "function" ? consulta.limit(200) : consulta
+      ).get();
+      const aguja = `/${clave}`;
+      for (const documento of instantanea.docs) {
+        const datos = documento.data();
+        const urls = [
+          datos.imagen,
+          ...(Array.isArray(datos.imagenes) ? datos.imagenes : []),
+        ].filter((url): url is string => typeof url === "string" && url.length > 0);
+        if (urls.some((url) => url.includes(aguja))) {
+          id = documento.id;
+          break;
+        }
+      }
     }
   } catch {
     // Sin acceso a Firestore seguimos con el marcador visual.
   }
-  return null;
+
+  // Las respuestas (incluidos los fallos) se cachean para no repetir la consulta.
+  CACHE_PRODUCTOS.delete(clave);
+  CACHE_PRODUCTOS.set(clave, { id, expira: ahora + CACHE_CADUCIDAD_MS });
+  if (CACHE_PRODUCTOS.size > CACHE_MAXIMO) {
+    const masAntigua = CACHE_PRODUCTOS.keys().next().value;
+    if (masAntigua !== undefined) CACHE_PRODUCTOS.delete(masAntigua);
+  }
+  return id;
 }
 
 async function otraImagenDelProducto(
@@ -92,7 +134,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
 
   const valor = req.query?.key;
   const key = Array.isArray(valor) ? valor[0] : valor;
-  if (!key || !key.startsWith("catalogo/") || key.includes("..")) {
+  if (!claveValida(key)) {
     res.status(400).json({ error: "Imagen no válida" });
     return;
   }
@@ -121,9 +163,12 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     }
     res.status(200).send(Buffer.from(bytes));
   } catch {
+    // Solo las claves de subida antigua (producto/archivo) justifican consultar Firestore.
+    const segmentos = key.slice("catalogo/".length).split("/").filter(Boolean);
+
     // La clave antigua puede no existir: buscamos otra foto del mismo producto.
     try {
-      const idProducto = await productoDeClave(key);
+      const idProducto = segmentos.length >= 2 ? await productoDeClave(key) : null;
       const alternativa =
         bucket && idProducto ? await otraImagenDelProducto(client, bucket, idProducto) : null;
       if (alternativa?.Body) {

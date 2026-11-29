@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const estado = vi.hoisted(() => ({
   getObject: vi.fn(),
   listObjects: vi.fn(),
+  consultasFirestore: vi.fn(),
+  limiteFirestore: vi.fn(),
 }));
 
 vi.mock("@aws-sdk/client-s3", () => {
@@ -35,9 +37,10 @@ vi.mock("firebase-admin/app", () => ({
 }));
 vi.mock("firebase-admin/firestore", () => ({
   getFirestore: () => ({
-    collection: () => ({
-      where: () => ({
-        get: async () => ({
+    collection: () => {
+      const get = async () => {
+        estado.consultasFirestore();
+        return {
           docs: [
             {
               id: "p-1",
@@ -46,9 +49,18 @@ vi.mock("firebase-admin/firestore", () => ({
               }),
             },
           ],
-        }),
-      }),
-    }),
+        };
+      };
+      const consulta = {
+        where: () => consulta,
+        limit: (maximo: number) => {
+          estado.limiteFirestore(maximo);
+          return consulta;
+        },
+        get,
+      };
+      return consulta;
+    },
   }),
 }));
 
@@ -78,6 +90,8 @@ beforeEach(() => {
   vi.stubEnv("VITE_FIREBASE_PROJECT_ID", "epikas");
   estado.getObject.mockReset();
   estado.listObjects.mockReset();
+  estado.consultasFirestore.mockReset();
+  estado.limiteFirestore.mockReset();
 });
 
 describe("/api/image con claves antiguas", () => {
@@ -117,5 +131,20 @@ describe("/api/image con claves antiguas", () => {
     expect(status).toHaveBeenCalledWith(200);
     expect(headers["Content-Type"]).toBe("image/svg+xml");
     expect(String(send.mock.calls[0][0])).toContain("Imagen no disponible");
+  });
+
+  it("consulta Firestore una sola vez para la misma clave ausente y acota la búsqueda", async () => {
+    estado.getObject.mockRejectedValue(new Error("NoSuchKey"));
+    estado.listObjects.mockResolvedValue({ Contents: [] });
+
+    const primera = crearRespuesta();
+    await handler({ method: "GET", query: { key: "catalogo/repetida-abc/foto.jpg" } }, primera.res);
+    const segunda = crearRespuesta();
+    await handler({ method: "GET", query: { key: "catalogo/repetida-abc/foto.jpg" } }, segunda.res);
+
+    expect(estado.consultasFirestore).toHaveBeenCalledTimes(1);
+    expect(estado.limiteFirestore).toHaveBeenCalledWith(200);
+    expect(primera.status).toHaveBeenCalledWith(200);
+    expect(segunda.status).toHaveBeenCalledWith(200);
   });
 });
