@@ -1,15 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../components/Portada", () => ({ default: () => "PORTADA-STUB" }));
-vi.mock("../components/Colecciones", () => ({ default: () => "COLECCIONES-STUB" }));
 vi.mock("../components/Catalogo", () => ({ default: () => "CATALOGO-STUB" }));
 vi.mock("../components/Sacramentos", () => ({ default: () => "SACRAMENTOS-STUB" }));
 vi.mock("../components/Nosotros", () => ({ default: () => "NOSOTROS-STUB" }));
+vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => ({ usd: n, ves: n * 36.5 }),
+    }),
+  };
+});
+vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
+vi.mock("../lib/galeria", () => ({
+  urlImagen: (url: string) => `/proxy?src=${encodeURIComponent(url)}`,
+  subirImagenAGaleria: vi.fn(async () => "https://tigris.example/nueva.webp"),
+}));
 
 import EpikasDynamicPage from "../components/EpikasDynamicPage";
 import { DEFAULT_SECTIONS, esSeccionValida, SECTION_LABELS } from "../types";
-import type { Categoria, Producto } from "../types";
+import type { Categoria, PageSection, Producto } from "../types";
 
 const producto: Producto = {
   id: "p-1",
@@ -67,16 +84,31 @@ describe("coherencia de secciones", () => {
     cleanup();
   });
 
-  it("muestra Colecciones solo en pantallas grandes", () => {
-    renderPagina(DEFAULT_SECTIONS);
+  it("muestra Colecciones también en móvil y abre la historia al pulsar una tarjeta", () => {
+    const secciones: PageSection[] = DEFAULT_SECTIONS.map((s) =>
+      s.component_name === "Colecciones"
+        ? { ...s, config_data: { colecciones: [{ id: "rosarios", producto_ids: ["p-1"] }] } }
+        : s,
+    );
+    renderPagina(secciones);
 
-    const marca = screen.getByText("COLECCIONES-STUB");
-    const candidatos = [marca, marca.parentElement, marca.parentElement?.parentElement];
-    const envoltorio = candidatos.find((elemento) => elemento?.className.includes("lg:block"));
-    expect(envoltorio?.className).toContain("hidden");
-    expect(envoltorio?.className).toContain("lg:block");
+    const titulo = screen.getByText("Colecciones Destacadas del Atelier");
+    const ancestros: HTMLElement[] = [];
+    for (let n: HTMLElement | null = titulo; n; n = n.parentElement) ancestros.push(n);
+    expect(
+      ancestros.some((n) => n.className.includes("hidden") && n.className.includes("lg:block")),
+    ).toBe(false);
+
+    const tarjeta = screen.getByText("Rosarios de Gala").closest("button");
+    expect(tarjeta).not.toBeNull();
+    const fila = document.querySelector('[data-testid="colecciones-grid"]');
+    expect(fila?.className).toContain("overflow-x-auto");
+    expect(fila?.className).not.toContain("hidden");
+
+    fireEvent.click(tarjeta!);
+    expect(screen.getByTestId("historia-coleccion")).not.toBeNull();
+    expect(screen.getByText("Pieza")).not.toBeNull();
     expect(screen.getByText("PORTADA-STUB")).not.toBeNull();
-    expect(screen.getByText("CATALOGO-STUB")).not.toBeNull();
     cleanup();
   });
 });

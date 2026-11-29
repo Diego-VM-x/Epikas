@@ -1,16 +1,26 @@
-import { nombreCategoria, type Categoria } from "../types";
+import { useState } from "react";
+import { nombreCategoria, type Categoria, type Producto } from "../types";
 import { urlImagen } from "../lib/galeria";
-import { leerColecciones } from "../lib/colecciones";
+import { leerColecciones, type ColeccionConfig } from "../lib/colecciones";
 import ImagenSegura from "./ImagenSegura";
 import Reveal from "./Reveal";
+import ColeccionesHistorias from "./ColeccionesHistorias";
 
 interface ColeccionesProps {
-  onCategoria: (c: Categoria) => void;
-  irA: (id: string) => void;
+  onCategoria?: (c: Categoria) => void;
+  irA?: (id: string) => void;
+  /** Catálogo completo: el administrador elige qué piezas aparecen en cada historia. */
+  productos: Producto[];
+  onVerProducto?: (p: Producto) => void;
   config_data?: Record<string, unknown>;
 }
 
-export default function Colecciones({ onCategoria, irA, config_data }: ColeccionesProps) {
+export default function Colecciones({
+  productos = [],
+  onVerProducto,
+  config_data,
+}: ColeccionesProps) {
+  const [historia, setHistoria] = useState<ColeccionConfig | null>(null);
   const eyebrow =
     typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "Explora por Devoción y Tipo";
   const title =
@@ -31,23 +41,35 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-2 gap-4 text-center sm:grid-cols-3 sm:gap-6 lg:grid-cols-5 xl:gap-8">
+        {/* En móvil, una fila de destacadas deslizables; en escritorio, la rejilla de cinco columnas. */}
+        <div
+          data-testid="colecciones-grid"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 text-center lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible lg:pb-0 xl:gap-8"
+        >
           {colecciones.map((c, i) => (
-            <Reveal key={c.id} delay={i * 80}>
+            <Reveal key={c.id} delay={i * 80} className="w-32 shrink-0 snap-start lg:w-auto">
               <button
-                onClick={() => {
-                  onCategoria(c.tipo_prenda);
-                  irA("catalogo");
-                }}
+                onClick={() => setHistoria(c)}
+                aria-label={`Ver historia de ${c.nombre}`}
                 className="group flex h-full w-full flex-col items-center rounded-lg border border-oro-500/15 bg-vino-900/40 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:bg-vino-900/80 hover:shadow-xl hover:shadow-oro-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400/60 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none"
               >
-                <div className="h-20 w-full overflow-hidden rounded-lg border border-oro-500/40 bg-vino-950 p-1 shadow-lg transition-colors duration-300 group-hover:border-oro-400 motion-reduce:transition-none sm:h-24">
+                <div className="relative h-20 w-full overflow-hidden rounded-lg border border-oro-400/55 bg-vino-950 p-1 shadow-lg ring-1 ring-oro-400/35 transition-colors duration-300 group-hover:border-oro-400 group-hover:ring-oro-400/60 motion-reduce:transition-none sm:h-24">
                   <ImagenSegura
                     src={urlImagen(c.imagen)}
                     alt={c.nombre}
                     className="h-full w-full rounded-md object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
                     loading="lazy"
                   />
+                  <span className="absolute bottom-1 left-1 flex items-center gap-1 rounded-sm border border-oro-400/40 bg-vino-950/85 px-1 py-0.5 text-[7px] font-semibold uppercase tracking-[0.1em] text-oro-200">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 fill-current"
+                    >
+                      <path d="M8 5.5 18 12 8 18.5Z" />
+                    </svg>
+                    Ver historia
+                  </span>
                 </div>
                 <span className="mt-2.5 font-display text-xs font-semibold tracking-wide text-marfil-100 transition-colors duration-300 group-hover:text-oro-300 motion-reduce:transition-none">
                   {c.nombre}
@@ -64,6 +86,18 @@ export default function Colecciones({ onCategoria, irA, config_data }: Coleccion
           ))}
         </div>
       </div>
+
+      {historia && (
+        <ColeccionesHistorias
+          coleccion={historia}
+          productos={productos}
+          onClose={() => setHistoria(null)}
+          onVerProducto={(p) => {
+            setHistoria(null);
+            onVerProducto?.(p);
+          }}
+        />
+      )}
     </section>
   );
 }

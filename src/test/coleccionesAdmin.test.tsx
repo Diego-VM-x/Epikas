@@ -1,6 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => ({ usd: n, ves: n * 36.5 }),
+    }),
+  };
+});
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 vi.mock("../lib/galeria", () => ({
   subirImagenAGaleria: vi.fn(async () => "https://tigris.example/nueva.webp"),
@@ -143,6 +156,7 @@ describe("colecciones editables", () => {
       <Colecciones
         onCategoria={vi.fn()}
         irA={vi.fn()}
+        productos={productos}
         config_data={{
           eyebrow: "Colecciones de Autor",
           title: "Nuestras Colecciones",
@@ -228,26 +242,28 @@ describe("colecciones editables", () => {
     expect(lista.map((c) => c.id)).toEqual(CATEGORIAS_COLECCION);
   });
 
-  it("filtra por el tipo de prenda configurado al pulsar una tarjeta", () => {
+  it("abre la historia con el primer producto elegido por el administrador", () => {
     const onCategoria = vi.fn();
     const irA = vi.fn();
     render(
       <Colecciones
         onCategoria={onCategoria}
         irA={irA}
+        productos={productos}
         config_data={{
-          colecciones: [{ id: "rosarios", tipo_prenda: "collares" }],
+          colecciones: [{ id: "rosarios", tipo_prenda: "collares", producto_ids: ["p1"] }],
         }}
       />,
     );
 
     const tarjetas = document.querySelectorAll("button");
     expect(tarjetas.length).toBeGreaterThanOrEqual(5);
-    expect(screen.getAllByText("Collares").length).toBeGreaterThan(0);
 
     fireEvent.click(tarjetas[0]);
-    expect(onCategoria).toHaveBeenCalledWith("collares");
-    expect(irA).toHaveBeenCalledWith("catalogo");
+    expect(screen.getByTestId("historia-coleccion")).not.toBeNull();
+    expect(screen.getByText("Rosario Luz")).not.toBeNull();
+    expect(onCategoria).not.toHaveBeenCalled();
+    expect(irA).not.toHaveBeenCalled();
   });
 
   it("guarda desde el administrador el tipo de prenda seleccionado", async () => {

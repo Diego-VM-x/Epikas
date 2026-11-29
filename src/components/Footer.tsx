@@ -14,6 +14,7 @@ import {
   IconoTrofeo,
   IconoWhatsApp,
 } from "./icons";
+import ControlAnimaciones from "./ControlAnimaciones";
 
 interface FooterProps {
   esAdmin: boolean;
@@ -201,14 +202,15 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 <span>Lun — Sáb · 9:00 a 19:00</span>
               </li>
             </ul>
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <button
                 onClick={onAdmin}
-                className="inline-flex items-center space-x-1.5 rounded-lg border border-oro-500/30 bg-vino-900/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-stone-300 transition hover:bg-oro-500 hover:text-vino-950"
+                className="inline-flex min-h-11 items-center space-x-1.5 rounded-lg border border-oro-500/30 bg-vino-900/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-stone-300 transition hover:bg-oro-500 hover:text-vino-950"
               >
                 <IconoCandado className="h-3.5 w-3.5" />
                 <span>Acceso Administración</span>
               </button>
+              <ControlAnimaciones />
             </div>
           </div>
         </div>

@@ -469,15 +469,17 @@ body {
   background: linear-gradient(180deg, #14050b 0%, #33101d 100%);
 }
 
-/* ---------- Reduced motion: contenido visible y sin movimiento ---------- */
+/* ---------- Reduced motion: contenido visible y sin movimiento ----------
+   Solo se aplica si el usuario NO ha activado las animaciones explícitamente
+   (data-animaciones="on"); el opt-in gana sobre la preferencia del sistema. */
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-animaciones="on"]) {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  html:not([data-animaciones="on"]) *,
+  html:not([data-animaciones="on"]) *::before,
+  html:not([data-animaciones="on"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -485,27 +487,27 @@ body {
     scroll-behavior: auto !important;
   }
 
-  .revelar,
-  .revelar.visible {
+  html:not([data-animaciones="on"]) .revelar,
+  html:not([data-animaciones="on"]) .revelar.visible {
     opacity: 1;
     transform: none;
     transition: none !important;
   }
 
-  .rayos {
+  html:not([data-animaciones="on"]) .rayos {
     animation: none !important;
   }
 }
 
 /* Respaldos de las utilidades nuevas: sin desplazamientos ni esperas. */
 @media (prefers-reduced-motion: reduce) {
-  .animar-entrada,
-  .animar-linea,
-  .animar-toast-item {
+  html:not([data-animaciones="on"]) .animar-entrada,
+  html:not([data-animaciones="on"]) .animar-linea,
+  html:not([data-animaciones="on"]) .animar-toast-item {
     animation-delay: 0ms !important;
   }
-  .control-suave:active,
-  .elevar:active {
+  html:not([data-animaciones="on"]) .control-suave:active,
+  html:not([data-animaciones="on"]) .elevar:active {
     transform: none !important;
   }
 }

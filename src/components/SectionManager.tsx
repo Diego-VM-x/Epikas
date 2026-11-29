@@ -250,6 +250,7 @@ const BOTON_SECUNDARIO =
 
 export default function SectionManager({
   sections,
+  productos,
   onToggle,
   onReorder,
   onUpdateConfig,
@@ -723,6 +724,7 @@ export default function SectionManager({
                     <div className="mt-5 border-t border-oro-400/15 pt-5">
                       <ColeccionesEditor
                         colecciones={leerColecciones(editForm)}
+                        productos={productos}
                         onChange={(lista) =>
                           setEditForm((prev) => ({
                             ...prev,

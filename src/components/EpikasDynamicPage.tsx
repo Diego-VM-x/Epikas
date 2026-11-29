@@ -41,18 +41,17 @@ function renderSection(
         />
       );
     case "Colecciones":
-      // Solo desktop: en móvil se navega directamente al catálogo desde la cabecera.
       return (
-        <div className="hidden lg:block">
-          <Colecciones
-            onCategoria={(c) => {
-              props.onCategoria(c);
-              props.irA("catalogo");
-            }}
-            irA={props.irA}
-            config_data={config}
-          />
-        </div>
+        <Colecciones
+          onCategoria={(c) => {
+            props.onCategoria(c);
+            props.irA("catalogo");
+          }}
+          irA={props.irA}
+          productos={props.productos}
+          onVerProducto={props.onVer}
+          config_data={config}
+        />
       );
     case "Catalogo":
       return (

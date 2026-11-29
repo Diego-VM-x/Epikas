@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { animacionesActivas } from "../lib/animaciones";
 
 interface RevealProps {
   children: ReactNode;
@@ -9,9 +10,26 @@ interface RevealProps {
 /** Margen de seguridad: si el observer no responde, el contenido nunca queda oculto. */
 const TIEMPO_SEGURIDAD = 1500;
 
+/** El opt-in explícito del usuario gana aunque el SO pida movimiento reducido. */
+function animacionesHabilitadas(): boolean {
+  const optIn =
+    typeof document !== "undefined" && document.documentElement.dataset.animaciones === "on";
+  return optIn || animacionesActivas();
+}
+
 export default function Reveal({ children, delay = 0, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
+  const [animaciones, setAnimaciones] = useState(animacionesHabilitadas);
+
+  // El control del footer avisa sin recargar: el observer se (re)configura al instante.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const alCambiar = () => setAnimaciones(animacionesHabilitadas());
+    window.addEventListener("epikas:animaciones", alCambiar);
+    return () => window.removeEventListener("epikas:animaciones", alCambiar);
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -33,11 +51,12 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
 
     const mostrar = () => {
       cancelarSeguridad();
+      visibleRef.current = true;
       setVisible(true);
     };
 
     // Sin animación (o sin IntersectionObserver): se muestra de inmediato.
-    if (mq?.matches || typeof IntersectionObserver === "undefined") {
+    if (!animaciones || visibleRef.current || typeof IntersectionObserver === "undefined") {
       mostrar();
       return;
     }
@@ -88,7 +107,7 @@ export default function Reveal({ children, delay = 0, className = "" }: RevealPr
       io.unobserve(el);
       io.disconnect();
     };
-  }, []);
+  }, [animaciones]);
 
   return (
     <div

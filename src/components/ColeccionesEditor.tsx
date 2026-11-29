@@ -1,11 +1,16 @@
 import { useState, type ComponentType } from "react";
-import type { Categoria } from "../types";
+import type { Categoria, Producto } from "../types";
 import { CATEGORIAS, nombreCategoria } from "../types";
 import type { ColeccionConfig } from "../lib/colecciones";
+import { MAX_PRODUCTOS_HISTORIA } from "../lib/colecciones";
 import { subirImagenAGaleria, urlImagen } from "../lib/galeria";
 import {
   IconoAnillo,
+  IconoBorrar,
+  IconoBuscar,
+  IconoCheck,
   IconoCollar,
+  IconoGema,
   IconoMedalla,
   IconoPulsera,
   IconoRosario,
@@ -14,6 +19,7 @@ import {
 
 interface ColeccionesEditorProps {
   colecciones: ColeccionConfig[];
+  productos: Producto[];
   onChange: (lista: ColeccionConfig[]) => void;
 }
 
@@ -32,9 +38,15 @@ const CLASE_CAMPO =
 const CLASE_ETIQUETA =
   "block text-[10px] font-semibold uppercase tracking-[0.18em] text-oro-300/80";
 
-export default function ColeccionesEditor({ colecciones, onChange }: ColeccionesEditorProps) {
+export default function ColeccionesEditor({
+  colecciones,
+  productos,
+  onChange,
+}: ColeccionesEditorProps) {
   const [subiendo, setSubiendo] = useState<Categoria | null>(null);
   const [errores, setErrores] = useState<Partial<Record<Categoria, string>>>({});
+  const [busquedas, setBusquedas] = useState<Partial<Record<Categoria, string>>>({});
+  const [erroresProductos, setErroresProductos] = useState<Partial<Record<Categoria, string>>>({});
 
   function actualizar(id: Categoria, campo: keyof ColeccionConfig, valor: string) {
     onChange(colecciones.map((c) => (c.id === id ? { ...c, [campo]: valor } : c)));
@@ -42,6 +54,30 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
 
   function setError(id: Categoria, mensaje: string | null) {
     setErrores((prev) => ({ ...prev, [id]: mensaje ?? undefined }));
+  }
+
+  function actualizarProductos(id: Categoria, ids: string[]) {
+    setErroresProductos((prev) => ({ ...prev, [id]: undefined }));
+    onChange(colecciones.map((c) => (c.id === id ? { ...c, producto_ids: ids } : c)));
+  }
+
+  function alternarProducto(coleccion: ColeccionConfig, producto: Producto) {
+    const seleccionados = Array.isArray(coleccion.producto_ids) ? coleccion.producto_ids : [];
+    if (seleccionados.includes(producto.id)) {
+      actualizarProductos(
+        coleccion.id,
+        seleccionados.filter((id) => id !== producto.id),
+      );
+      return;
+    }
+    if (seleccionados.length >= MAX_PRODUCTOS_HISTORIA) {
+      setErroresProductos((prev) => ({
+        ...prev,
+        [coleccion.id]: `Máximo ${MAX_PRODUCTOS_HISTORIA} productos por historia.`,
+      }));
+      return;
+    }
+    actualizarProductos(coleccion.id, [...seleccionados, producto.id]);
   }
 
   async function subirImagen(id: Categoria, archivo: File) {
@@ -79,6 +115,18 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
         const error = errores[c.id];
         const idBase = `coleccion-${c.id}`;
         const inputArchivoId = `${idBase}-archivo`;
+        const nombreColeccion = c.nombre || nombreCategoria(c.tipo_prenda);
+        const seleccionados = Array.isArray(c.producto_ids) ? c.producto_ids : [];
+        const busqueda = (busquedas[c.id] ?? "").trim().toLocaleLowerCase("es");
+        const productosVisibles = productos.filter((producto) => {
+          if (!busqueda) return true;
+          return `${producto.nombre} ${producto.categoria}`
+            .toLocaleLowerCase("es")
+            .includes(busqueda);
+        });
+        const conteo = `${seleccionados.length} seleccionado${
+          seleccionados.length === 1 ? "" : "s"
+        }`;
 
         return (
           <div
@@ -217,6 +265,99 @@ export default function ColeccionesEditor({ colecciones, onChange }: Colecciones
                     )}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <div data-testid={`productos-${c.id}`} className="mt-4 border-t border-oro-400/15 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-oro-300/80">
+                  <IconoGema className="h-3.5 w-3.5 shrink-0" />
+                  Productos de la historia
+                </p>
+                <span className="rounded-full bg-oro-400/15 px-2.5 py-1 text-[10px] font-semibold text-oro-300">
+                  {conteo}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-marfil-100/45">
+                Elige hasta {MAX_PRODUCTOS_HISTORIA} productos para el carrusel de esta historia.
+              </p>
+
+              <div className="relative mt-3">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-oro-300/60">
+                  <IconoBuscar className="h-4 w-4" />
+                </span>
+                <input
+                  type="search"
+                  aria-label={`Buscar productos para ${nombreColeccion}`}
+                  value={busquedas[c.id] ?? ""}
+                  onChange={(e) => setBusquedas((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                  placeholder="Buscar producto…"
+                  className={`${CLASE_CAMPO} pl-9`}
+                />
+              </div>
+
+              <div className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-oro-400/20 bg-vino-950/50 p-1.5">
+                {productosVisibles.length === 0 ? (
+                  <p className="px-2 py-3 text-center text-[11px] text-marfil-100/45">
+                    No hay productos que coincidan con la búsqueda.
+                  </p>
+                ) : (
+                  <ul className="space-y-1">
+                    {productosVisibles.map((producto) => {
+                      const marcado = seleccionados.includes(producto.id);
+                      return (
+                        <li key={producto.id}>
+                          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-oro-400/10 motion-reduce:transition-none">
+                            <input
+                              type="checkbox"
+                              aria-label={`Producto ${producto.nombre} para ${nombreColeccion}`}
+                              checked={marcado}
+                              onChange={() => alternarProducto(c, producto)}
+                              className="h-4 w-4 shrink-0 accent-oro-400"
+                            />
+                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-oro-400/25 bg-vino-900">
+                              {producto.imagen && (
+                                <img
+                                  src={urlImagen(producto.imagen)}
+                                  alt=""
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-xs font-medium text-marfil-50">
+                                {producto.nombre}
+                              </span>
+                              <span className="block truncate text-[10px] uppercase tracking-wider text-marfil-100/40">
+                                {nombreCategoria(producto.categoria)}
+                              </span>
+                            </span>
+                            {marcado && (
+                              <IconoCheck className="h-3.5 w-3.5 shrink-0 text-oro-300" />
+                            )}
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => actualizarProductos(c.id, [])}
+                  disabled={seleccionados.length === 0}
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-stone-600 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-marfil-100/70 transition-all duration-200 hover:border-stone-400 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stone-500/30 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <IconoBorrar className="h-3.5 w-3.5" />
+                  Quitar todos
+                </button>
+                {erroresProductos[c.id] && (
+                  <p role="alert" className="text-xs text-red-400">
+                    {erroresProductos[c.id]}
+                  </p>
+                )}
               </div>
             </div>
           </div>
