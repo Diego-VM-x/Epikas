@@ -13,7 +13,11 @@ vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 
 import Header from "../components/Header";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-animaciones");
+});
 beforeEach(() => toggleMoneda.mockClear());
 
 interface Opciones {
@@ -361,5 +365,28 @@ describe("controles superiores de la cabecera", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByTestId("menu-movil")).toBeNull();
     expect(document.body.style.overflow).toBe("");
+  });
+
+  it("ofrece el control de animaciones en la cabecera y en el menú móvil", () => {
+    localStorage.setItem("epikas_animaciones", "off");
+    renderHeader();
+
+    const cabecera = screen.getByRole("button", { name: "Animaciones (cabecera)" });
+    expect(cabecera.getAttribute("aria-pressed")).toBe("false");
+    expect(cabecera.querySelector("svg")).not.toBeNull();
+    expect(cabecera.className).toContain("min-h-11");
+    expect(cabecera.title).toContain(
+      "Activa/desactiva animaciones incluso si el sistema pide reducir movimiento",
+    );
+
+    fireEvent.click(cabecera);
+    expect(localStorage.getItem("epikas_animaciones")).toBe("on");
+    expect(cabecera.getAttribute("aria-pressed")).toBe("true");
+
+    const fila = within(abrirMenu()).getByRole("button", { name: /^animaciones/i });
+    expect(fila.className).toContain("min-h-12");
+    fireEvent.click(fila);
+    expect(localStorage.getItem("epikas_animaciones")).toBe("off");
+    expect(cabecera.getAttribute("aria-pressed")).toBe("false");
   });
 });

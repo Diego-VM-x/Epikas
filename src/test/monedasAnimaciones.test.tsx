@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Reveal from "../components/Reveal";
 import PrecioDual from "../components/PrecioDual";
+import { PREFERENCIA_ANIMACIONES } from "../lib/animaciones";
 import {
   CurrencyProvider,
   TASA_VES_FALLBACK,
@@ -152,13 +153,23 @@ describe("CurrencyProvider", () => {
 });
 
 describe("Reveal y animaciones", () => {
-  it("muestra el contenido de inmediato con prefers-reduced-motion", () => {
+  it("muestra el contenido de inmediato cuando el usuario desactiva las animaciones", () => {
+    localStorage.setItem(PREFERENCIA_ANIMACIONES, "off");
     stubMatchMedia(true);
     vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
 
     const { container } = render(<Reveal>Hola</Reveal>);
     expect((container.firstChild as HTMLElement).classList.contains("visible")).toBe(true);
     expect(IntersectionObserverStub.instancias).toHaveLength(0);
+  });
+
+  it("por defecto anima aunque el SO pida reducir movimiento", () => {
+    stubMatchMedia(true);
+    vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
+
+    const { container } = render(<Reveal>Hola</Reveal>);
+    expect((container.firstChild as HTMLElement).classList.contains("visible")).toBe(false);
+    expect(IntersectionObserverStub.instancias).toHaveLength(1);
   });
 
   it("revela al entrar en pantalla, deja de observar y limpia al desmontar", () => {

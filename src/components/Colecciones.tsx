@@ -50,7 +50,7 @@ export default function Colecciones({
             <Reveal key={c.id} delay={i * 80} className="w-32 shrink-0 snap-start lg:w-auto">
               <button
                 onClick={() => setHistoria(c)}
-                aria-label={`Ver historia de ${c.nombre}`}
+                aria-label={`Ver colección de ${c.nombre}`}
                 className="group flex h-full w-full flex-col items-center rounded-lg border border-oro-500/15 bg-vino-900/40 p-2.5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-oro-400/60 hover:bg-vino-900/80 hover:shadow-xl hover:shadow-oro-400/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400/60 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none"
               >
                 <div className="relative h-20 w-full overflow-hidden rounded-lg border border-oro-400/55 bg-vino-950 p-1 shadow-lg ring-1 ring-oro-400/35 transition-colors duration-300 group-hover:border-oro-400 group-hover:ring-oro-400/60 motion-reduce:transition-none sm:h-24">
@@ -68,7 +68,7 @@ export default function Colecciones({
                     >
                       <path d="M8 5.5 18 12 8 18.5Z" />
                     </svg>
-                    Ver historia
+                    Ver colección
                   </span>
                 </div>
                 <span className="mt-2.5 font-display text-xs font-semibold tracking-wide text-marfil-100 transition-colors duration-300 group-hover:text-oro-300 motion-reduce:transition-none">

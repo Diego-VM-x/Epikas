@@ -18,6 +18,7 @@ import {
   IconoEditar,
   IconoEscudo,
   IconoGema,
+  IconoLogo,
   IconoMas,
   IconoOrdenar,
   IconoSubir,
@@ -81,18 +82,20 @@ const FORM_VACIO: Formulario = {
   favorito: false,
 };
 
+/* Superficies y controles del panel: mismo lenguaje visual que la web pública. */
 const campo =
-  "mt-1.5 min-h-11 w-full rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none transition-all duration-200 placeholder:text-stone-400 focus:border-oro-500 focus:ring-4 focus:ring-oro-400/20 motion-reduce:transition-none";
-const etiqueta = "block text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-500";
-const etiquetaOscura = "block text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300";
+  "mt-2 min-h-11 w-full rounded-lg border border-oro-400/20 bg-vino-950/70 px-4 py-3 text-sm text-marfil-50 outline-none transition-colors duration-200 placeholder:text-marfil-100/35 focus:border-oro-400 focus:ring-4 focus:ring-oro-400/15 motion-reduce:transition-none";
+const etiqueta = "block text-[11px] font-semibold uppercase tracking-[0.18em] text-oro-300";
+const SUPERFICIE =
+  "rounded-lg border border-oro-400/20 bg-gradient-to-br from-vino-900/60 to-vino-950/50 shadow-lg shadow-vino-950/20";
 
 /** Mismo ancho para las tres pestañas: evita saltos de layout al cambiar de sección. */
 const ANCHO_CONTENIDO = "mx-auto w-full max-w-5xl";
 
 const BOTON_PRIMARIO =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-oro-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-vino-950 shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/40 active:translate-y-0 motion-reduce:transition-none sm:px-8 sm:text-sm";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-oro-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-vino-950 shadow-lg shadow-vino-950/30 transition-colors duration-200 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/40 motion-reduce:transition-none sm:text-sm";
 const BOTON_SECUNDARIO =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-300 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-stone-600 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stone-300/40 motion-reduce:transition-none sm:px-8 sm:text-sm";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-oro-400/30 bg-vino-900/40 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-marfil-100 transition-colors duration-200 hover:border-oro-400/60 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none sm:text-sm";
 
 const TABS: {
   id: TabId;
@@ -200,22 +203,19 @@ export default function AdminPanel({
 
   if (!esAdmin) {
     return (
-      <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
-        <button
-          onClick={onClose}
-          className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
-        />
-        <div className="relative w-full max-w-sm rounded-xl bg-white p-8 text-center shadow-2xl">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-stone-100">
-            <IconoCruz className="h-8 w-8 text-stone-400" />
+      <div className="fixed inset-0 z-[90] flex items-center justify-center bg-vino-950 p-4">
+        <button onClick={onClose} className="absolute inset-0 cursor-default bg-vino-950/90" />
+        <div className="relative w-full max-w-md rounded-lg border border-oro-400/25 bg-[#1F1018] p-8 text-center shadow-2xl shadow-vino-950/60">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-lg border border-oro-400/30 bg-vino-900 text-oro-400">
+            <IconoCruz className="h-7 w-7" />
           </div>
-          <h3 className="font-display text-xl font-bold text-vino-900">Acceso restringido</h3>
-          <p className="mt-3 text-sm text-stone-500">
+          <h3 className="font-display text-xl text-marfil-50">Acceso restringido</h3>
+          <p className="mt-3 text-sm leading-relaxed text-marfil-100/60">
             Solo los administradores de Epikas pueden acceder a este panel.
           </p>
           <button
             onClick={onClose}
-            className="mt-6 min-h-11 w-full rounded-full bg-vino-900 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-oro-200 transition-all duration-200 hover:bg-vino-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-900/30 motion-reduce:transition-none"
+            className="mt-6 min-h-11 w-full rounded-lg bg-oro-400 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-vino-950 transition-colors duration-200 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/40 motion-reduce:transition-none"
           >
             Cerrar
           </button>
@@ -357,31 +357,46 @@ export default function AdminPanel({
   const activo = TABS.find((t) => t.id === activeTab);
 
   return (
-    <div className="fixed inset-0 z-[90] overflow-y-auto bg-vino-950/97 backdrop-blur-sm">
-      <div className="mx-auto flex min-h-full w-full max-w-[1700px] flex-col lg:flex-row">
-        {/* Menú lateral */}
-        <aside className="flex shrink-0 flex-col border-b border-oro-400/20 bg-vino-900/60 px-5 py-6 lg:w-72 lg:border-b-0 lg:border-r lg:px-6 lg:py-10">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-oro-400">
-                Epikas Atelier
-              </p>
-              <h2 className="mt-1 font-display text-2xl text-marfil-50">Panel de administración</h2>
+    <div className="fixed inset-0 z-[90] overflow-y-auto bg-vino-950 text-marfil-50">
+      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col px-4 pb-16 sm:px-8 lg:px-12">
+        {/* Cabecera de marca */}
+        <header className="border-b border-oro-400/15 pb-6 pt-7 sm:pt-10">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-oro-400/35 bg-vino-900 text-oro-400"
+              >
+                <IconoLogo className="h-7 w-7" />
+              </span>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-oro-400">
+                  Epikas Atelier
+                </p>
+                <h2 className="mt-1 font-display text-2xl text-marfil-50 sm:text-3xl">
+                  Panel de administración
+                </h2>
+              </div>
             </div>
             <button
               onClick={onClose}
               aria-label="Cerrar panel"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 text-oro-300 transition-colors duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
             >
               <IconoCerrar className="h-5 w-5" />
             </button>
           </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-marfil-100/60">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-marfil-100/60">
             Todo lo que editas aquí se guarda en la web al instante.
           </p>
+        </header>
 
-          <nav className="mt-6 flex gap-2 overflow-x-auto pb-2 lg:mt-10 lg:flex-col lg:gap-2 lg:overflow-visible lg:pb-0">
+        {/* Pestañas segmentadas */}
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <nav
+            aria-label="Secciones del panel"
+            className="flex w-full gap-1 rounded-lg border border-oro-400/20 bg-vino-900/50 p-1 sm:w-auto"
+          >
             {TABS.map((tab) => {
               const IconoTab = tab.icono;
               return (
@@ -401,87 +416,77 @@ export default function AdminPanel({
                     setActiveTab(tab.id);
                     setFormMostrar(false);
                   }}
+                  aria-label={tab.label}
                   aria-current={activeTab === tab.id ? "page" : undefined}
-                  className={`min-h-11 min-w-max rounded-xl border px-4 py-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none lg:min-w-0 lg:w-full lg:px-4 lg:py-4 ${
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none sm:flex-none sm:px-5 ${
                     activeTab === tab.id
-                      ? "border-oro-400 bg-oro-400 text-vino-950 shadow-lg"
-                      : "border-oro-400/20 text-marfil-100 hover:border-oro-400/60 hover:bg-vino-900"
+                      ? "bg-oro-400 text-vino-950 shadow-md shadow-vino-950/30"
+                      : "text-marfil-100/65 hover:bg-vino-900 hover:text-marfil-50"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em]">
-                    <IconoTab className="h-4 w-4 shrink-0" />
-                    {tab.label}
-                  </span>
-                  <span
-                    className={`mt-1.5 hidden text-[11px] leading-snug lg:block ${
-                      activeTab === tab.id ? "text-vino-900/70" : "text-marfil-100/50"
-                    }`}
-                  >
-                    {tab.descripcion}
-                  </span>
+                  <IconoTab className="h-4 w-4 shrink-0" />
+                  <span>{tab.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="mt-6 rounded-xl border border-oro-400/20 bg-vino-950/60 p-4 lg:mt-auto">
-            <div className="flex items-center gap-2">
-              <IconoEscudo className="h-4 w-4 shrink-0 text-oro-400" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-oro-400">
-                Acceso seguro
-              </p>
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-marfil-100/60">
-              Solo los correos autorizados pueden entrar aquí. Las imágenes y los datos están
-              protegidos por reglas de Firebase.
+          <div className="flex items-center justify-between gap-4 sm:justify-end">
+            <p className="hidden items-center gap-2 text-[11px] text-marfil-100/50 lg:flex">
+              <IconoEscudo className="h-4 w-4 shrink-0 text-oro-400/80" />
+              Acceso seguro
             </p>
             <button
               onClick={onLogout}
-              className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-oro-400/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-oro-300 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+              className="inline-flex min-h-11 items-center rounded-lg border border-oro-400/25 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition-colors duration-200 hover:border-oro-400/60 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
             >
               Cerrar sesión
             </button>
           </div>
-        </aside>
+        </div>
 
         {/* Contenido */}
-        <main className="min-w-0 flex-1 px-5 py-6 lg:px-10 lg:py-10">
+        <main className="mt-8 flex-1">
           <div className={`${ANCHO_CONTENIDO} mb-7 border-b border-oro-400/15 pb-6`}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-oro-400">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-oro-400">
               Administración
             </p>
-            <h3 className="mt-1.5 font-display text-2xl text-marfil-50 sm:text-3xl">
+            <h3 className="mt-2 font-display text-2xl text-marfil-50 sm:text-3xl">
               {activo?.label}
             </h3>
             <p className="mt-2 text-sm text-marfil-100/60">{activo?.descripcion}</p>
           </div>
 
-          {/* Tab Content */}
           {activeTab === "productos" && (
             <div className={ANCHO_CONTENIDO}>
               {formMostrar ? (
-                <form
-                  onSubmit={manejarEnvio}
-                  className="w-full rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8"
-                >
-                  <h3 className="font-display text-xl font-bold text-vino-900">
-                    {form.id ? "Editar producto" : "Nuevo producto"}
-                  </h3>
+                <form onSubmit={manejarEnvio} className={`w-full ${SUPERFICIE} p-5 sm:p-8`}>
+                  <div className="flex items-center gap-3 border-b border-oro-400/15 pb-5">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg bg-oro-400/10 text-oro-400"
+                    >
+                      <IconoGema className="h-5 w-5" />
+                    </span>
+                    <h3 className="font-display text-xl text-marfil-50">
+                      {form.id ? "Editar producto" : "Nuevo producto"}
+                    </h3>
+                  </div>
 
                   {errores.length > 0 && (
                     <div
                       role="alert"
-                      className="mt-5 space-y-1 rounded-lg border border-red-200 bg-red-50 p-4"
+                      className="mt-5 space-y-1 rounded-lg border border-red-400/35 bg-red-500/10 p-4"
                     >
                       {errores.map((err, i) => (
-                        <p key={i} className="text-sm text-red-600">
+                        <p key={i} className="text-sm text-red-200">
                           {err}
                         </p>
                       ))}
                     </div>
                   )}
 
-                  <p className="mt-7 border-b border-stone-200 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                  <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.2em] text-oro-400/80">
                     Datos de la pieza
                   </p>
                   <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
@@ -546,7 +551,7 @@ export default function AdminPanel({
                         className={campo}
                         placeholder="Plata .925 · baño de oro"
                       />
-                      <p className="mt-1 text-[11px] text-stone-400">
+                      <p className="mt-1 text-[11px] text-marfil-100/45">
                         Texto exacto que verá el cliente.
                       </p>
                     </div>
@@ -563,7 +568,7 @@ export default function AdminPanel({
                         className={campo}
                         placeholder="6"
                       />
-                      <p className="mt-1 text-[11px] text-stone-400">
+                      <p className="mt-1 text-[11px] text-marfil-100/45">
                         0 = Agotado: se deshabilita la compra.
                       </p>
                     </div>
@@ -588,12 +593,12 @@ export default function AdminPanel({
                     </div>
                     <div>
                       <span className={etiqueta}>Ocasiones</span>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div className="mt-3 flex flex-wrap gap-2">
                         {OCASIONES.map((o) => (
                           <label
                             key={o.id}
                             htmlFor={`admin-ocasion-${o.id}`}
-                            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 px-3 py-1.5 text-[11px] font-medium text-stone-700 has-[:checked]:border-oro-500 has-[:checked]:bg-oro-500/10"
+                            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-oro-400/20 bg-vino-950/40 px-3 py-2 text-[11px] font-medium text-marfil-100/75 transition-colors duration-200 hover:border-oro-400/50 has-[:checked]:border-oro-400/60 has-[:checked]:bg-oro-400/10 has-[:checked]:text-oro-200 motion-reduce:transition-none"
                           >
                             <input
                               id={`admin-ocasion-${o.id}`}
@@ -607,7 +612,7 @@ export default function AdminPanel({
                                     : p.ocasion.filter((x) => x !== o.id),
                                 }))
                               }
-                              className="h-3.5 w-3.5 accent-[#D4AF37]"
+                              className="h-4 w-4 accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
                             />
                             {o.label}
                           </label>
@@ -627,17 +632,17 @@ export default function AdminPanel({
                       className={`${campo} min-h-[100px] resize-y`}
                       placeholder="Material + significado + bendición..."
                     />
-                    <p className="mt-1 text-[11px] text-stone-400">
+                    <p className="mt-1 text-[11px] text-marfil-100/45">
                       Así se verá en la ficha del catálogo.
                     </p>
                   </div>
 
-                  <div className="mt-6 rounded-xl border border-oro-500/30 bg-vino-950 p-4 text-marfil-100 sm:p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-oro-300">
+                  <div className="mt-8 rounded-lg border border-oro-400/20 bg-vino-950/60 p-4 sm:p-5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-oro-400">
                       Vista previa en vivo
                     </p>
-                    <div className="mt-3 flex items-center gap-4">
-                      <div className="cathedral-arch flex h-20 w-16 shrink-0 items-center justify-center bg-vino-900 text-2xl text-oro-400">
+                    <div className="mt-4 flex items-center gap-4">
+                      <div className="cathedral-arch flex h-20 w-16 shrink-0 items-center justify-center bg-vino-900 text-oro-400">
                         {form.imagen ? (
                           <img
                             src={urlImagen(form.imagen)}
@@ -649,11 +654,11 @@ export default function AdminPanel({
                         )}
                       </div>
                       <div>
-                        <p className="font-display text-sm text-white">
+                        <p className="font-display text-sm text-marfil-50">
                           {form.nombre || "Nombre de la pieza"}
                         </p>
-                        <p className="text-[11px] text-oro-200">{form.material || "Material"}</p>
-                        <p className="mt-1 text-xs font-semibold text-white">
+                        <p className="text-[11px] text-oro-200/75">{form.material || "Material"}</p>
+                        <p className="mt-1 text-xs font-semibold text-marfil-50">
                           {form.precio
                             ? `Bs. ${Number(form.precio).toLocaleString("es-VE")}`
                             : "Bs. —"}
@@ -665,7 +670,7 @@ export default function AdminPanel({
                     </div>
                   </div>
 
-                  <div className="mt-6">
+                  <div className="mt-8">
                     <label className={etiqueta}>Imagen</label>
                     <ImageUpload
                       productoId={form.id || "nuevo-" + Date.now()}
@@ -687,33 +692,37 @@ export default function AdminPanel({
                   </div>
 
                   {/* Galería: varias URLs; la primera se usa como portada. */}
-                  <div className="mt-6 rounded-lg border border-oro-500/30 bg-vino-950/60 p-4">
-                    <p className={etiquetaOscura}>Galería de imágenes</p>
-                    <p className="mt-1 text-[11px] text-marfil-100/60">
+                  <div className="mt-8 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4 sm:p-5">
+                    <p className={etiqueta}>Galería de imágenes</p>
+                    <p className="mt-1 text-xs text-marfil-100/55">
                       La primera imagen de la lista es la portada de la pieza.
                     </p>
                     {form.imagenes.length > 0 && (
-                      <ul className="mt-3 space-y-2">
+                      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {form.imagenes.map((url, i) => (
                           <li
                             key={`${url}-${i}`}
-                            className="flex items-center gap-2 rounded-lg border border-oro-400/20 bg-vino-900/70 px-3 py-2"
+                            className="flex items-center gap-3 rounded-lg border border-oro-400/15 bg-vino-900/50 p-3"
                           >
-                            <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-oro-300">
-                              {i === 0 ? "Portada" : `#${i + 1}`}
-                            </span>
-                            <span
-                              className="min-w-0 flex-1 truncate text-xs text-marfil-100"
-                              title={url}
-                            >
-                              {url}
-                            </span>
+                            <img
+                              src={urlImagen(url)}
+                              alt=""
+                              className="h-12 w-12 shrink-0 rounded-lg border border-oro-400/20 object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-oro-300">
+                                {i === 0 ? "Portada" : `#${i + 1}`}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs text-marfil-100/75" title={url}>
+                                {url}
+                              </p>
+                            </div>
                             <button
                               type="button"
                               onClick={() => quitarImagen(i)}
                               aria-label={`Quitar imagen ${i + 1}`}
                               title="Quitar imagen"
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-oro-400/30 text-oro-300 transition hover:bg-vino-600 hover:text-white"
+                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-oro-400/25 text-oro-300 transition-colors duration-200 hover:bg-vino-700 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
                             >
                               <IconoBorrar className="h-4 w-4" />
                             </button>
@@ -721,7 +730,7 @@ export default function AdminPanel({
                         ))}
                       </ul>
                     )}
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                       <span className="sr-only">Añadir imagen</span>
                       <input
                         id="admin-nueva-imagen"
@@ -736,7 +745,7 @@ export default function AdminPanel({
                           }
                         }}
                         placeholder="https://.../imagen.webp"
-                        className="min-h-11 flex-1 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-oro-500"
+                        className="min-h-11 flex-1 rounded-lg border border-oro-400/20 bg-vino-950/70 px-4 py-3 text-sm text-marfil-50 outline-none placeholder:text-marfil-100/35 focus:border-oro-400 focus:ring-4 focus:ring-oro-400/15"
                       />
                       <button
                         type="button"
@@ -752,7 +761,7 @@ export default function AdminPanel({
                     <div className="mt-4 border-t border-oro-400/15 pt-4">
                       <label
                         htmlFor="admin-fotos-galeria"
-                        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-oro-400/50 bg-vino-950/60 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-oro-300 transition-all duration-200 hover:bg-oro-400/10 focus-within:ring-4 focus-within:ring-oro-400/30 motion-reduce:transition-none ${
+                        className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-oro-400/35 bg-vino-900/40 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-oro-300 transition-colors duration-200 hover:bg-oro-400/10 focus-within:ring-4 focus-within:ring-oro-400/30 motion-reduce:transition-none ${
                           subiendoFotos ? "pointer-events-none opacity-60" : ""
                         }`}
                       >
@@ -772,12 +781,12 @@ export default function AdminPanel({
                           }}
                         />
                       </label>
-                      <p className="mt-1.5 text-[11px] text-marfil-100/50">
+                      <p className="mt-2 text-[11px] leading-relaxed text-marfil-100/50">
                         Puedes seleccionar varias a la vez; se añaden a la galería sin borrar las
                         anteriores. JPG, PNG o WebP · máximo 5 MB cada una.
                       </p>
                       {errorFotos && (
-                        <p role="alert" className="mt-1.5 text-xs text-red-400">
+                        <p role="alert" className="mt-2 text-xs text-red-300">
                           {errorFotos}
                         </p>
                       )}
@@ -785,9 +794,9 @@ export default function AdminPanel({
                   </div>
 
                   {/* Las valoraciones las publican los clientes, no el administrador. */}
-                  <div className="mt-6 rounded-lg border border-oro-500/30 bg-vino-950/60 p-4">
-                    <p className={etiquetaOscura}>Valoraciones</p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-marfil-100/60">
+                  <div className="mt-8 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4 sm:p-5">
+                    <p className={etiqueta}>Valoraciones</p>
+                    <p className="mt-2 text-xs leading-relaxed text-marfil-100/55">
                       Las estrellas y los comentarios los publican los clientes desde el detalle de
                       cada pieza. Aquí solo se conservan las valoraciones antiguas; este panel ya no
                       las crea ni las modifica.
@@ -800,27 +809,27 @@ export default function AdminPanel({
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-tinta/70">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-marfil-100/75">
                       <input
                         type="checkbox"
                         checked={form.nuevo}
                         onChange={(e) => setForm((p) => ({ ...p, nuevo: e.target.checked }))}
-                        className="h-4 w-4 rounded border-tinta/30 text-oro-500"
+                        className="h-4 w-4 rounded accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
                       />
                       Marcar como nuevo
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-tinta/70">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-marfil-100/75">
                       <input
                         type="checkbox"
                         checked={form.favorito}
                         onChange={(e) => setForm((p) => ({ ...p, favorito: e.target.checked }))}
-                        className="h-4 w-4 rounded border-tinta/30 text-oro-500"
+                        className="h-4 w-4 rounded accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
                       />
                       Favorito del admin
                     </label>
                   </div>
 
-                  <div className="mt-6 flex flex-col gap-3 border-t border-stone-200 pt-6 sm:mt-8 sm:flex-row sm:gap-4">
+                  <div className="mt-6 flex flex-col gap-3 border-t border-oro-400/15 pt-6 sm:mt-8 sm:flex-row sm:gap-4">
                     <button type="submit" className={`${BOTON_PRIMARIO} w-full sm:w-auto`}>
                       {form.id ? "Guardar cambios" : "Agregar producto"}
                     </button>
@@ -835,7 +844,14 @@ export default function AdminPanel({
                 </form>
               ) : (
                 <>
-                  <div className="mb-6 flex justify-end">
+                  <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <h4 className="font-display text-lg text-marfil-50">Catálogo</h4>
+                      <p className="mt-1 text-xs text-marfil-100/55">
+                        {productos.length} {productos.length === 1 ? "pieza" : "piezas"} en la
+                        colección
+                      </p>
+                    </div>
                     <button
                       onClick={() => {
                         setForm(FORM_VACIO);
@@ -845,183 +861,102 @@ export default function AdminPanel({
                       }}
                       className={BOTON_PRIMARIO}
                     >
-                      <IconoMas className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                      <IconoMas className="h-4 w-4" />
                       Nuevo producto
                     </button>
                   </div>
 
-                  {/* Desktop table */}
-                  <div className="hidden overflow-x-auto rounded-xl border border-oro-400/20 sm:block">
-                    <table className="w-full">
-                      <thead className="bg-vino-900/50">
-                        <tr>
-                          <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300">
-                            Producto
-                          </th>
-                          <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300">
-                            Categoría
-                          </th>
-                          <th className="px-5 py-4 text-left text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300">
-                            Precio
-                          </th>
-                          <th className="px-5 py-4 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300">
-                            Etiquetas
-                          </th>
-                          <th className="px-5 py-4 text-right text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-300">
-                            Acciones
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-stone-200 bg-white">
-                        {productos.map((p) => (
-                          <tr key={p.id} className="group">
-                            <td className="px-5 py-4">
-                              <div className="flex items-center gap-4">
-                                {p.imagen && (
-                                  <img
-                                    src={urlImagen(p.imagen)}
-                                    alt={p.nombre}
-                                    className="h-12 w-12 rounded-lg object-cover"
-                                  />
-                                )}
-                                <div>
-                                  <p className="font-medium text-vino-900">{p.nombre}</p>
-                                  <p className="text-xs text-stone-500">{p.material}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="px-5 py-4 text-sm text-stone-600">
-                              {nombreCategoria(p.categoria)}
-                            </td>
-                            <td className="px-5 py-4 text-sm font-semibold text-vino-800">
-                              {formatearPrecio(p.precio)}
-                            </td>
-                            <td className="px-5 py-4 text-center">
-                              <div className="flex justify-center gap-2">
-                                {p.nuevo && (
-                                  <span className="rounded-full bg-oro-400 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-vino-950">
-                                    Nuevo
-                                  </span>
-                                )}
-                                {p.favorito && (
-                                  <span className="rounded-full border border-oro-400/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-oro-600">
-                                    Favorito
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-5 py-4 text-right">
-                              <div className="flex justify-end gap-2">
-                                <button
-                                  onClick={() => iniciarEdicion(p)}
-                                  className="flex h-9 items-center gap-1.5 rounded-full bg-stone-100 px-3 text-[11px] font-semibold text-stone-700 transition hover:bg-oro-400 hover:text-vino-950"
-                                  title="Editar"
-                                >
-                                  <IconoEditar className="h-4 w-4" />
-                                  Editar
-                                </button>
-                                <button
-                                  onClick={() => setIdBorrando(p.id)}
-                                  className="flex h-9 items-center gap-1.5 rounded-full border border-vino-600/30 px-3 text-[11px] font-semibold text-vino-700 transition hover:bg-vino-600 hover:text-white"
-                                  title="Eliminar"
-                                >
-                                  <IconoBorrar className="h-4 w-4" />
-                                  Eliminar
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {productos.length === 0 && (
-                      <div className="px-5 py-16 text-center">
-                        <IconoCaja className="mx-auto h-9 w-9 text-stone-300" />
-                        <p className="mt-3 font-medium text-vino-900">Aún no hay piezas</p>
-                        <p className="mt-1 text-sm text-stone-500">
-                          Crea la primera para probar el catálogo.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Mobile cards */}
-                  <div className="space-y-3 sm:hidden">
-                    {productos.map((p) => (
-                      <div
-                        key={p.id}
-                        className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md motion-reduce:transition-none"
-                      >
-                        <div className="flex items-start gap-3">
-                          {p.imagen && (
+                  {productos.length > 0 ? (
+                    <ul className="space-y-3">
+                      {productos.map((p) => (
+                        <li
+                          key={p.id}
+                          className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5 ${SUPERFICIE}`}
+                        >
+                          {p.imagen ? (
                             <img
                               src={urlImagen(p.imagen)}
-                              alt={p.nombre}
-                              className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                              alt=""
+                              className="h-16 w-16 shrink-0 rounded-lg border border-oro-400/20 object-cover"
                             />
+                          ) : (
+                            <div
+                              aria-hidden="true"
+                              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-oro-400/20 bg-vino-950 text-oro-400"
+                            >
+                              <IconoGema className="h-7 w-7" />
+                            </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-medium text-vino-900">{p.nombre}</p>
-                            <p className="truncate text-xs text-stone-500">{p.material}</p>
-                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className="text-sm font-semibold text-vino-800">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h4 className="font-display text-base text-marfil-50 sm:text-lg">
+                                {p.nombre}
+                              </h4>
+                              {p.nuevo && (
+                                <span className="rounded-lg border border-oro-400/40 bg-oro-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-oro-300">
+                                  Nuevo
+                                </span>
+                              )}
+                              {p.favorito && (
+                                <span className="rounded-lg border border-oro-400/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-oro-300/80">
+                                  Favorito
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 truncate text-xs text-marfil-100/55">{p.material}</p>
+                            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px]">
+                              <span className="text-marfil-100/55">
+                                {nombreCategoria(p.categoria)}
+                              </span>
+                              <span className="font-semibold text-oro-300">
                                 {formatearPrecio(p.precio)}
                               </span>
-                              <span className="text-[10px] text-stone-400">
-                                {nombreCategoria(p.categoria)}
+                              <span
+                                className={p.stock > 0 ? "text-marfil-100/55" : "text-vino-200"}
+                              >
+                                {p.stock > 0 ? `${p.stock} uds.` : "Agotado"}
                               </span>
                             </div>
                           </div>
-                        </div>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {p.nuevo && (
-                            <span className="rounded-full bg-oro-400 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-vino-950">
-                              Nuevo
-                            </span>
-                          )}
-                          {p.favorito && (
-                            <span className="rounded-full border border-oro-400/50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-oro-600">
-                              Favorito
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-stone-100 pt-4">
-                          <button
-                            onClick={() => iniciarEdicion(p)}
-                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-stone-100 px-2 text-[11px] font-semibold text-stone-700 transition-all duration-200 hover:bg-oro-400 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
-                            title="Editar"
-                          >
-                            <IconoEditar className="h-4 w-4" />
-                            Editar
-                          </button>
-                          <button
-                            onClick={() => setIdBorrando(p.id)}
-                            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-vino-600/30 px-2 text-[11px] font-semibold text-vino-700 transition-all duration-200 hover:bg-vino-600 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-600/30 motion-reduce:transition-none"
-                            title="Eliminar"
-                          >
-                            <IconoBorrar className="h-4 w-4" />
-                            Eliminar
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                    {productos.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-stone-300 px-5 py-14 text-center">
-                        <IconoCaja className="mx-auto h-9 w-9 text-stone-300" />
-                        <p className="mt-3 font-medium text-vino-900">Aún no hay piezas</p>
-                        <p className="mt-1 text-sm text-stone-500">
-                          Crea la primera para probar el catálogo.
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                          <div className="grid grid-cols-2 gap-2 border-t border-oro-400/15 pt-4 sm:w-auto sm:border-t-0 sm:pt-0">
+                            <button
+                              onClick={() => iniciarEdicion(p)}
+                              title="Editar"
+                              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-oro-400/25 bg-vino-900/40 px-3 text-[11px] font-semibold uppercase tracking-wider text-marfil-100 transition-colors duration-200 hover:border-oro-400/60 hover:text-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+                            >
+                              <IconoEditar className="h-4 w-4" />
+                              Editar
+                            </button>
+                            <button
+                              onClick={() => setIdBorrando(p.id)}
+                              title="Eliminar"
+                              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-vino-300/25 px-3 text-[11px] font-semibold uppercase tracking-wider text-vino-200 transition-colors duration-200 hover:bg-vino-700 hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-300/30 motion-reduce:transition-none"
+                            >
+                              <IconoBorrar className="h-4 w-4" />
+                              Eliminar
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className={`${SUPERFICIE} border-dashed px-6 py-16 text-center`}>
+                      <IconoCaja className="mx-auto h-9 w-9 text-oro-400/60" />
+                      <p className="mt-4 font-display text-base text-marfil-50">
+                        Aún no hay piezas
+                      </p>
+                      <p className="mt-2 text-sm text-marfil-100/55">
+                        Crea la primera para probar el catálogo.
+                      </p>
+                    </div>
+                  )}
                 </>
               )}
             </div>
           )}
 
           {activeTab === "secciones" && (
-            <div className={ANCHO_CONTENIDO}>
+            <div className={`${ANCHO_CONTENIDO} ${SUPERFICIE} p-4 sm:p-6`}>
               <SectionManager
                 sections={sections}
                 productos={productos}
@@ -1033,61 +968,62 @@ export default function AdminPanel({
           )}
 
           {activeTab === "imagenes" && (
-            <div className={ANCHO_CONTENIDO}>
+            <div className={`${ANCHO_CONTENIDO} ${SUPERFICIE} p-4 sm:p-6`}>
               <GaleriaAdmin />
             </div>
           )}
         </main>
+      </div>
 
-        {guardado && (
+      {guardado && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-2 rounded-lg bg-oro-400 px-6 py-3 text-xs font-bold uppercase tracking-wider text-vino-950 shadow-xl shadow-vino-950/50"
+        >
+          <IconoCheck className="h-4 w-4 shrink-0" />
+          Cambios guardados
+        </div>
+      )}
+
+      {idBorrando && (
+        <div className="fixed inset-0 z-[96] flex items-center justify-center bg-vino-950 p-4">
+          <button
+            aria-label="Cerrar confirmación"
+            onClick={() => setIdBorrando(null)}
+            className="absolute inset-0 cursor-default bg-vino-950/90"
+          />
           <div
-            role="status"
-            className="fixed bottom-6 left-1/2 z-[95] flex -translate-x-1/2 items-center gap-2 rounded-full bg-oro-400 px-6 py-3 text-xs font-bold uppercase tracking-wider text-vino-950 shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-md rounded-lg border border-oro-400/25 bg-[#1F1018] p-7 text-center shadow-2xl shadow-vino-950/60"
           >
-            <IconoCheck className="h-4 w-4 shrink-0" />
-            Cambios guardados
-          </div>
-        )}
-
-        {idBorrando && (
-          <div className="fixed inset-0 z-[96] flex items-center justify-center p-4">
-            <button
-              aria-label="Cerrar confirmación"
-              onClick={() => setIdBorrando(null)}
-              className="absolute inset-0 cursor-default bg-vino-950/85 backdrop-blur-sm"
-            />
-            <div
-              role="dialog"
-              aria-modal="true"
-              className="relative w-full max-w-sm rounded-xl bg-white p-7 text-center shadow-2xl"
-            >
-              <h3 className="font-display text-xl font-bold text-vino-900">
-                ¿Eliminar esta pieza?
-              </h3>
-              <p className="mt-2 text-sm text-stone-500">
-                La pieza dejará de mostrarse en el catálogo. Esta acción no se puede deshacer.
-              </p>
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  onClick={() => setIdBorrando(null)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-600 transition-all duration-200 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-stone-300/40 motion-reduce:transition-none"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={() => {
-                    onDelete(idBorrando);
-                    setIdBorrando(null);
-                  }}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-vino-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-oro-200 transition-all duration-200 hover:bg-vino-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vino-900/30 motion-reduce:transition-none"
-                >
-                  Eliminar pieza
-                </button>
-              </div>
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg border border-vino-300/25 bg-vino-900 text-vino-200">
+              <IconoBorrar className="h-5 w-5" />
+            </div>
+            <h3 className="font-display text-xl text-marfil-50">¿Eliminar esta pieza?</h3>
+            <p className="mt-2 text-sm leading-relaxed text-marfil-100/60">
+              La pieza dejará de mostrarse en el catálogo. Esta acción no se puede deshacer.
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                onClick={() => setIdBorrando(null)}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-oro-400/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-marfil-100 transition-colors duration-200 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => {
+                  onDelete(idBorrando);
+                  setIdBorrando(null);
+                }}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-oro-400 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-vino-950 transition-colors duration-200 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/40 motion-reduce:transition-none"
+              >
+                Eliminar pieza
+              </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

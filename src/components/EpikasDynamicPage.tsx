@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { PageSection, SectionComponentName, Categoria, Producto } from "../types";
 import Portada from "./Portada";
 import Colecciones from "./Colecciones";
-import Reveal from "./Reveal";
 import Catalogo from "./Catalogo";
 import Sacramentos from "./Sacramentos";
 import Nosotros from "./Nosotros";
@@ -85,14 +84,12 @@ export default function EpikasDynamicPage(props: DynamicPageProps) {
     .filter((s) => s.is_active)
     .sort((a, b) => a.order_index - b.order_index);
 
+  // Cada sección ya anima sus propios bloques con Reveal. Envolver aquí cada
+  // sección creaba reveals anidados (opacity compuesta y transiciones duplicadas).
   return (
     <>
-      {sorted.map((section, i) => (
-        <section key={section.id}>
-          <Reveal delay={Math.min(i, 3) * 70}>
-            {renderSection(section.component_name, props, section)}
-          </Reveal>
-        </section>
+      {sorted.map((section) => (
+        <section key={section.id}>{renderSection(section.component_name, props, section)}</section>
       ))}
     </>
   );

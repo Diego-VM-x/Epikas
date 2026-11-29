@@ -16,17 +16,13 @@ export function leerOverrides(): boolean | null {
 }
 
 /**
- * Una preferencia explícita gana siempre; si no hay ninguna, se respeta el SO.
+ * Una preferencia explícita gana siempre; si no hay ninguna, las animaciones
+ * están activas por defecto (incluso si el SO pide movimiento reducido).
+ * Quien quiera movimiento reducido puede guardar 'off' desde el control.
  */
 export function animacionesActivas(): boolean {
   const override = leerOverrides();
-  if (override !== null) return override;
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
-  try {
-    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch {
-    return true;
-  }
+  return override === null ? true : override;
 }
 
 /** Expone la decisión al CSS antes del primer paint. */
@@ -49,4 +45,14 @@ export function activarAnimaciones(forzar: boolean | null): void {
     }
   }
   aplicarAnimaciones();
+}
+
+/** Alterna la preferencia, la persiste, aplica el dataset y avisa a la UI. */
+export function alternarAnimaciones(): boolean {
+  const siguiente = !animacionesActivas();
+  activarAnimaciones(siguiente);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("epikas:animaciones"));
+  }
+  return siguiente;
 }

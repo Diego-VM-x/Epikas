@@ -23,6 +23,24 @@ afterEach(() => {
 });
 
 describe("preferencia explícita de animaciones", () => {
+  it("sin preferencia guardada, las animaciones están activas aunque el SO pida reducir movimiento", () => {
+    stubMatchMedia(true);
+    expect(localStorage.getItem(PREFERENCIA_ANIMACIONES)).toBeNull();
+
+    expect(animacionesActivas()).toBe(true);
+    aplicarAnimaciones();
+    expect(document.documentElement.dataset.animaciones).toBe("on");
+  });
+
+  it("con 'off' guardado, las animaciones se desactivan aunque el SO permita movimiento", () => {
+    stubMatchMedia(false);
+    localStorage.setItem(PREFERENCIA_ANIMACIONES, "off");
+
+    expect(animacionesActivas()).toBe(false);
+    aplicarAnimaciones();
+    expect(document.documentElement.dataset.animaciones).toBe("off");
+  });
+
   it("con 'on' guardado y reduce=true del SO, las animaciones están activas", () => {
     stubMatchMedia(true);
     localStorage.setItem(PREFERENCIA_ANIMACIONES, "on");
@@ -32,15 +50,7 @@ describe("preferencia explícita de animaciones", () => {
     expect(document.documentElement.dataset.animaciones).toBe("on");
   });
 
-  it("sin preferencia y reduce=true del SO, se mantiene el comportamiento accesible", () => {
-    stubMatchMedia(true);
-
-    expect(animacionesActivas()).toBe(false);
-    aplicarAnimaciones();
-    expect(document.documentElement.dataset.animaciones).toBe("off");
-  });
-
-  it("el control alterna la preferencia persistida y aria-pressed", () => {
+  it("el control alterna la preferencia persistida, aria-pressed y el evento", () => {
     stubMatchMedia(true);
     localStorage.setItem(PREFERENCIA_ANIMACIONES, "off");
     const evento = vi.fn();
@@ -49,6 +59,9 @@ describe("preferencia explícita de animaciones", () => {
     render(<ControlAnimaciones />);
     const desactivadas = screen.getByRole("button", { name: "Animaciones desactivadas" });
     expect(desactivadas.getAttribute("aria-pressed")).toBe("false");
+    expect(desactivadas.title).toContain(
+      "Activa/desactiva animaciones incluso si el sistema pide reducir movimiento",
+    );
 
     fireEvent.click(desactivadas);
     expect(localStorage.getItem(PREFERENCIA_ANIMACIONES)).toBe("on");
@@ -70,8 +83,9 @@ describe("preferencia explícita de animaciones", () => {
 });
 
 describe("CSS de movimiento reducido", () => {
+  const css = readFileSync("src/index.css", "utf8");
+
   it('condiciona los resets a html:not([data-animaciones="on"])', () => {
-    const css = readFileSync("src/index.css", "utf8");
     const bloque =
       css.match(/@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
@@ -83,5 +97,39 @@ describe("CSS de movimiento reducido", () => {
     expect(bloque).not.toMatch(/(^|\n)\s*\*::before/);
     // Las definiciones base de .revelar se conservan.
     expect(css).toContain(".revelar {");
+  });
+
+  it("neutraliza las utilidades de Tailwind solo cuando hay opt-in", () => {
+    const inicioImport = css.indexOf('@import "tailwindcss"');
+    const inicioOptIn = css.indexOf('html[data-animaciones="on"] .motion-reduce\\:transition-none');
+    expect(inicioImport).toBeGreaterThanOrEqual(0);
+    expect(inicioOptIn).toBeGreaterThan(inicioImport);
+
+    expect(css).toMatch(
+      /html\[data-animaciones="on"\] \.motion-reduce\\:transition-none\s*\{[^}]*transition-property:\s*transform, opacity, box-shadow, border-color, background-color, color\s*!important/,
+    );
+    expect(css).toMatch(
+      /html\[data-animaciones="on"\] \.motion-reduce\\:transform-none\s*\{[^}]*transform:[^;}]*!important/,
+    );
+    expect(css).toMatch(
+      /html\[data-animaciones="on"\] \.motion-reduce\\:animate-none\s*\{[^}]*animation:[^;}]*!important/,
+    );
+    expect(css).toMatch(
+      /html\[data-animaciones="on"\] \.motion-reduce\\:hover\\:translate-y-0:hover\s*\{[^}]*--tw-translate-y:[^;}]*!important/,
+    );
+    expect(css).toMatch(
+      /html\[data-animaciones="on"\] \.motion-reduce\\:active\\:scale-100:active\s*\{[^}]*--tw-scale-x:[^;}]*!important/,
+    );
+  });
+
+  it("no deja una regla suelta de transition-property: none para elementos con opt-in", () => {
+    const reglasSinScope = css
+      .split("}")
+      .filter(
+        (regla) =>
+          /transition-property\s*:\s*none/.test(regla) &&
+          !/data-animaciones/.test(regla.slice(0, regla.lastIndexOf("{"))),
+      );
+    expect(reglasSinScope).toEqual([]);
   });
 });

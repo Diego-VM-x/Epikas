@@ -111,4 +111,11 @@ describe("coherencia de secciones", () => {
     expect(screen.getByText("PORTADA-STUB")).not.toBeNull();
     cleanup();
   });
+
+  it("no anida reveals de sección con los reveals internos de cada bloque", () => {
+    const { container } = renderPagina(DEFAULT_SECTIONS);
+    expect(container.querySelectorAll(".revelar").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".revelar .revelar")).toHaveLength(0);
+    cleanup();
+  });
 });

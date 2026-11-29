@@ -6,7 +6,7 @@ vi.mock("../lib/uploadImage", () => ({
   eliminarImagen: vi.fn(async () => undefined),
   extraerRutaStorage: vi.fn(() => null),
 }));
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { subirImagen } from "../lib/uploadImage";
 import AdminPanel from "../components/AdminPanel";
 
@@ -251,5 +251,33 @@ describe("formulario del panel de administración", () => {
       "/subidas/uno.webp",
       "/subidas/dos.webp",
     ]);
+  });
+
+  it("presenta una cabecera con marca y una barra segmentada con las tres pestañas", () => {
+    const { container } = renderPanel();
+
+    const cabecera = container.querySelector("header");
+    expect(cabecera).not.toBeNull();
+    expect(cabecera?.querySelector("svg")).not.toBeNull();
+
+    const navegacion = screen.getByRole("navigation", { name: /secciones del panel/i });
+    const pestañas = within(navegacion).getAllByRole("button");
+    expect(pestañas.map((p) => p.getAttribute("aria-label"))).toEqual([
+      "Productos",
+      "Secciones",
+      "Imágenes",
+    ]);
+    expect(screen.getByRole("button", { name: "Productos" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+  });
+
+  it("usa bordes suaves en lugar de píldoras en las acciones principales", () => {
+    const { container } = renderPanel();
+
+    expect(container.firstElementChild?.className).toContain("bg-vino-950");
+    const nuevo = screen.getByRole("button", { name: /nuevo producto/i });
+    expect(nuevo.className).toContain("rounded-lg");
+    expect(nuevo.className).not.toContain("rounded-full");
   });
 });

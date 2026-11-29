@@ -16,6 +16,8 @@ import { useCurrency } from "../contexts/CurrencyContext";
 import { trackEvent } from "../lib/analytics";
 import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor } from "../lib/whatsappMensajes";
+import { alternarAnimaciones, animacionesActivas } from "../lib/animaciones";
+import ControlAnimaciones from "./ControlAnimaciones";
 
 interface HeaderProps {
   user: { email?: string | null } | null;
@@ -87,6 +89,17 @@ export default function Header({
   const [scroll, setScroll] = useState(false);
   const [menu, setMenu] = useState(false);
   const [seccionActiva, setSeccionActiva] = useState("inicio");
+  const [animaciones, setAnimaciones] = useState(animacionesActivas);
+
+  useEffect(() => {
+    const alCambiar = () => setAnimaciones(animacionesActivas());
+    window.addEventListener("epikas:animaciones", alCambiar);
+    return () => window.removeEventListener("epikas:animaciones", alCambiar);
+  }, []);
+
+  function cambiarAnimaciones() {
+    setAnimaciones(alternarAnimaciones());
+  }
 
   useEffect(() => {
     let cuadro = 0;
@@ -264,6 +277,9 @@ export default function Header({
                 </svg>
               </button>
 
+              {/* Opt-in de animaciones a la vista, sin tener que bajar al pie. */}
+              <ControlAnimaciones nombreAccesible="Animaciones (cabecera)" compacto />
+
               {esAdmin ? (
                 <button
                   type="button"
@@ -422,6 +438,30 @@ export default function Header({
               badge={monedaActual}
               onClick={() => cerrarY(toggle)}
               disabled={cargando}
+            />
+            <FilaMovil
+              etiqueta="Animaciones"
+              icono={
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M4 12a8 8 0 0 1 13.6-5.7" />
+                  <path d="M20 12a8 8 0 0 1-13.6 5.7" />
+                  <path d="M17.6 3.4v2.9h2.9" />
+                  <path d="M6.4 20.6v-2.9H3.5" />
+                  <circle cx="12" cy="12" r="2.2" />
+                </svg>
+              }
+              badge={animaciones ? "Activadas" : "Desactivadas"}
+              onClick={() => cerrarY(cambiarAnimaciones)}
             />
             {user ? (
               <>

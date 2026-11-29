@@ -511,3 +511,38 @@ body {
     transform: none !important;
   }
 }
+
+/* ---------- Opt-in explícito: neutralizar utilidades de Tailwind ----------
+   Las utilidades `motion-reduce:*` viven en @layer utilities y NO llevan el
+   dataset, por lo que siguen cancelando hover/active aunque el usuario haya
+   activado las animaciones. Estas reglas van sin capa (después del import) y
+   solo aplican con html[data-animaciones="on"]. Quien elige "off" conserva el
+   comportamiento accesible de los bloques anteriores. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-animaciones="on"] .motion-reduce\:transition-none {
+    transition-property:
+      transform, opacity, box-shadow, border-color, background-color, color !important;
+  }
+
+  /* Identidad: no bloquea las longhands `translate`/`scale` que Tailwind usa
+     para el hover/press (transform/translate/scale se componen). */
+  html[data-animaciones="on"] .motion-reduce\:transform-none {
+    transform: translate3d(0, 0, 0) !important;
+  }
+
+  html[data-animaciones="on"] .motion-reduce\:animate-none {
+    animation: revert-layer !important;
+  }
+
+  html[data-animaciones="on"] .motion-reduce\:hover\:translate-y-0:hover {
+    --tw-translate-y: calc(var(--spacing) * -0.5) !important;
+    translate: var(--tw-translate-x) var(--tw-translate-y) !important;
+  }
+
+  html[data-animaciones="on"] .motion-reduce\:active\:scale-100:active {
+    --tw-scale-x: 95% !important;
+    --tw-scale-y: 95% !important;
+    --tw-scale-z: 95% !important;
+    scale: var(--tw-scale-x) var(--tw-scale-y) !important;
+  }
+}

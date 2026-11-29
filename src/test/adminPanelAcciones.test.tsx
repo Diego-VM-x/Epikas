@@ -85,4 +85,15 @@ describe("acciones del panel de administración", () => {
     expect(accionesEnGrilla).toBe(true);
     expect(screen.getAllByLabelText("Cerrar panel")).toHaveLength(1);
   });
+
+  it("muestra categoría, precio y stock en cada pieza con botones de 44 px", () => {
+    renderPanel();
+
+    const fila = screen.getByText("Rosario Luz de María").closest("li");
+    expect(fila).not.toBeNull();
+    expect(fila?.textContent).toContain("Rosarios");
+    expect(fila?.textContent).toContain("Bs. 549,00");
+    expect(fila?.textContent).toContain("4 uds.");
+    expect(screen.getAllByTitle("Editar")[0].className).toContain("min-h-11");
+  });
 });
