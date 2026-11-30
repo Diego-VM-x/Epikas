@@ -123,6 +123,7 @@ describe("configuración de la portada", () => {
     const base = normalizarPortadaConfig({});
     const legacy = normalizarPortadaConfig({
       titulo_linea1: "TU FE,",
+      titulo_joya: "joya",
       subtitulo: "oro 18k",
       escritura: "orfebrería devocional",
       taller_texto: "14 piezas disponibles",
@@ -130,6 +131,8 @@ describe("configuración de la portada", () => {
       badge2: "bendecida",
     });
 
+    expect(legacy.titulo_joya).toBe(base.titulo_joya);
+    expect(legacy.titulo_joya).not.toMatch(/joya/i);
     expect(legacy.subtitulo).toBe(base.subtitulo);
     expect(legacy.escritura).toBe(base.escritura);
     expect(legacy.taller_texto).toBe(base.taller_texto);

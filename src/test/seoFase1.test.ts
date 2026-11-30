@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import type { Producto } from "../types";
-import { SITE_URL } from "../lib/config";
+import { SITE_NAME, SITE_URL } from "../lib/config";
 
 // ---------------------------------------------------------------------------
 // Mocks de Firebase Admin para el handler de sitemap.
@@ -304,6 +304,8 @@ describe("metadatos por ruta de App (fase 1)", () => {
     terminos();
 
     const inicio = aplicarMetaRuta({});
+    expect(document.title).toBe(SITE_NAME);
+    expect(document.title).not.toMatch(/lujo|joyería|oro|plata/i);
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
       `${SITE_URL}/`,
     );

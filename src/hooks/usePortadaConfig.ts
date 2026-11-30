@@ -58,6 +58,7 @@ const TEXTOS_RETIRADOS = [
   "entrega de lujo",
   "alta joyería",
   "joyería fina",
+  "joya",
   "piedras preciosas",
   "metales preciosos",
   "inversión",

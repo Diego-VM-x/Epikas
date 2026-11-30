@@ -27,7 +27,7 @@ const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
 import CarritoModal from "./components/CarritoModal";
 
 const META_POR_DEFECTO = {
-  titulo: `${SITE_NAME} · Bisutería Católica de Lujo`,
+  titulo: SITE_NAME,
   descripcion: SITE_DESCRIPTION,
   canonical: `${SITE_URL}/`,
 };
