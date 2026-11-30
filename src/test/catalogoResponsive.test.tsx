@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
 vi.mock("../contexts/CurrencyContext", () => ({
@@ -26,23 +26,35 @@ import type { Producto } from "../types";
 
 const producto: Producto = {
   id: "p-1",
-  nombre: "Rosario Luz de María",
+  nombre: "Rosario Piedra Natural",
   categoria: "rosarios",
   precio: 549,
-  material: "Baño de oro 18k",
+  material: "Acero inoxidable · piedras naturales",
   descripcion: "Rosario artesanal.",
   imagen: "/img.webp",
   stock: 6,
 };
 
-function renderCatalogo() {
-  return render(
+interface OpcionesRender {
+  productos?: Producto[];
+  busqueda?: string;
+  categoria?: Producto["categoria"] | "todos";
+  onBusqueda?: (b: string) => void;
+  onCategoria?: (c: Producto["categoria"] | "todos") => void;
+}
+
+function renderCatalogo(opciones: OpcionesRender = {}) {
+  const onBusqueda = opciones.onBusqueda ?? vi.fn();
+  const onCategoria = opciones.onCategoria ?? vi.fn();
+  const utils = render(
     <Catalogo
-      productos={Array.from({ length: 8 }, (_, i) => ({ ...producto, id: `p-${i}` }))}
-      categoria="todos"
-      onCategoria={vi.fn()}
-      busqueda=""
-      onBusqueda={vi.fn()}
+      productos={
+        opciones.productos ?? Array.from({ length: 8 }, (_, i) => ({ ...producto, id: `p-${i}` }))
+      }
+      categoria={opciones.categoria ?? "todos"}
+      onCategoria={onCategoria}
+      busqueda={opciones.busqueda ?? ""}
+      onBusqueda={onBusqueda}
       onVer={vi.fn()}
       esAdmin={false}
       onEditar={vi.fn()}
@@ -52,6 +64,7 @@ function renderCatalogo() {
       esFavorito={vi.fn(() => false)}
     />,
   );
+  return { ...utils, onBusqueda, onCategoria };
 }
 
 afterEach(cleanup);
@@ -64,5 +77,58 @@ describe("catálogo responsive", () => {
     const clases = grid?.className ?? "";
     expect(clases).toContain("grid-cols-2");
     expect(clases).toContain("xl:grid-cols-5");
+  });
+
+  it("no muestra el contador 0–0 de 0 y ofrece un estado vacío honesto con WhatsApp", () => {
+    const { container } = renderCatalogo({ productos: [] });
+
+    expect(container.textContent).not.toContain("0–0 de 0");
+    expect(screen.queryByText(/Mostrando/)).toBeNull();
+    expect(screen.queryByText(/bendecid/i)).toBeNull();
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Todavía no tenemos piezas publicadas" }),
+    ).not.toBeNull();
+    expect(
+      screen.getByText(/Escríbenos por WhatsApp y te mostramos las disponibles/),
+    ).not.toBeNull();
+
+    const cta = screen.getByRole("link", { name: /Escríbenos por WhatsApp/i });
+    expect(cta.getAttribute("href")).toContain("https://wa.me/");
+    expect(cta.getAttribute("href")).not.toMatch(/🙏|%F0%9F%99%8F/);
+    expect(cta.className).toContain("bg-emerald-600");
+    expect(cta.querySelector("svg")).not.toBeNull();
+  });
+
+  it("mantiene los filtros accesibles y ofrece Ver todas cuando no hay resultados", () => {
+    const { onBusqueda, onCategoria } = renderCatalogo({ busqueda: "no-existe" });
+
+    const material = screen.getByRole("combobox", { name: "Material" });
+    fireEvent.change(material, { target: { value: "piedras-naturales" } });
+
+    const verTodas = screen.getByRole("button", { name: "Ver todas" });
+    fireEvent.click(verTodas);
+
+    expect(onBusqueda).toHaveBeenCalledWith("");
+    expect(onCategoria).toHaveBeenCalledWith("todos");
+    expect((screen.getByRole("combobox", { name: "Material" }) as HTMLSelectElement).value).toBe(
+      "todos",
+    );
+  });
+
+  it("todos los selects tienen nombre accesible", () => {
+    renderCatalogo();
+
+    const comboboxes = screen.getAllByRole("combobox");
+    expect(comboboxes.length).toBeGreaterThanOrEqual(4);
+    for (const combobox of comboboxes) {
+      expect(combobox.getAttribute("aria-label")?.trim()).toBeTruthy();
+    }
+    expect(screen.getByRole("combobox", { name: "Material" })).not.toBeNull();
+    expect(screen.getByRole("combobox", { name: "Ocasión" })).not.toBeNull();
+    expect(screen.getByRole("combobox", { name: "Ordenar" })).not.toBeNull();
+    const cantidades = screen.getAllByRole("combobox", { name: "Cantidad" });
+    expect(cantidades.length).toBeGreaterThan(0);
+    expect(cantidades.every((s) => s.getAttribute("aria-label") === "Cantidad")).toBe(true);
   });
 });

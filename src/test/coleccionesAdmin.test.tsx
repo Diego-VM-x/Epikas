@@ -70,6 +70,16 @@ afterEach(() => {
 });
 
 describe("colecciones editables", () => {
+  it("las descripciones por defecto hablan de piedras naturales, acero y trabajo manual", () => {
+    for (const coleccion of COLECCIONES_DEFAULT) {
+      expect(coleccion.descripcion).toMatch(/piedras naturales|acero inoxidable|hecho a mano/i);
+      expect(coleccion.descripcion).not.toMatch(/\b(oro|plata|cristal)\b/i);
+      expect(`${coleccion.nombre} ${coleccion.subtitulo}`).not.toMatch(
+        /\b(oro|plata|cristal|sacro)\b/i,
+      );
+    }
+  });
+
   it("mezcla los valores guardados por id y conserva los valores por defecto", () => {
     const lista = leerColecciones({
       colecciones: [

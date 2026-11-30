@@ -48,6 +48,19 @@ const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
   medallas: IconoMedalla,
 };
 
+/** Texto llano (sin emoji) para consultar disponibilidad real: no inventamos piezas. */
+const MENSAJE_DISPONIBILIDAD = "Hola Epikas, ¿qué piezas tienen disponibles?";
+
+const COPIA_PROHIBIDA =
+  /\b(bendici[oó]n|bendecid[oa]s?|consagrad[oa]s?|lujo|alta joyer[ií]a|joyer[ií]a fina|oro|plata|piedras preciosas|metales preciosos)\b/i;
+
+/** El copy configurado en Firestore no puede reintroducir reclamos prohibidos. */
+function copiaHonesta(valor: unknown, fallback: string): string {
+  return typeof valor === "string" && valor.trim() !== "" && !COPIA_PROHIBIDA.test(valor)
+    ? valor
+    : fallback;
+}
+
 interface CatalogoProps {
   productos: Producto[];
   categoria: Categoria | "todos";
@@ -79,19 +92,17 @@ export default function Catalogo({
   esFavorito,
   config_data,
 }: CatalogoProps) {
-  const eyebrow =
-    typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "— ATELIER CATALOGUE";
-  const title = typeof config_data?.title === "string" ? config_data.title : "PIEZAS CON";
-  const titleHighlight =
-    typeof config_data?.title_highlight === "string" ? config_data.title_highlight : "alma";
-  const description =
-    typeof config_data?.description === "string"
-      ? config_data.description
-      : "Cada creación se prepara en pequeñas series artesanales, lista para bendición personal y entrega de lujo.";
-  const searchPlaceholder =
-    typeof config_data?.search_placeholder === "string"
-      ? config_data.search_placeholder
-      : "Buscar por advocación, metal o pieza...";
+  const eyebrow = copiaHonesta(config_data?.eyebrow, "— CATÁLOGO ARTESANAL");
+  const title = copiaHonesta(config_data?.title, "PIEZAS CON");
+  const titleHighlight = copiaHonesta(config_data?.title_highlight, "alma");
+  const description = copiaHonesta(
+    config_data?.description,
+    "Piezas hechas a mano con piedras naturales y acero inoxidable.",
+  );
+  const searchPlaceholder = copiaHonesta(
+    config_data?.search_placeholder,
+    "Buscar por piedra, acero o pieza...",
+  );
 
   const [orden, setOrden] = useState<TipoOrden>("nuevos");
   const [pagina, setPagina] = useState(1);
@@ -150,6 +161,19 @@ export default function Catalogo({
     return nums;
   }, [totalPaginas, paginaActual]);
 
+  const filtrosActivos =
+    categoria !== "todos" ||
+    busqueda.trim() !== "" ||
+    materialGrupo !== "todos" ||
+    ocasion !== "todos";
+
+  const limpiarFiltros = () => {
+    onBusqueda("");
+    onCategoria("todos");
+    setMaterialGrupo("todos");
+    setOcasion("todos");
+  };
+
   const conteo = (c: Categoria) => productos.filter((p) => p.categoria === c).length;
 
   return (
@@ -178,10 +202,12 @@ export default function Catalogo({
                   <IconoBuscar className="h-3.5 w-3.5" />
                 </span>
                 <input
+                  type="search"
                   value={busqueda}
                   onChange={(e) => onBusqueda(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-9 pr-4 text-xs text-stone-800 placeholder-stone-400 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  aria-label="Buscar piezas"
+                  className="foco-oro min-h-11 w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-9 pr-4 text-xs text-stone-800 placeholder-stone-400 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
                 />
               </div>
 
@@ -190,9 +216,10 @@ export default function Catalogo({
                 <select
                   value={materialGrupo}
                   onChange={(e) => setMaterialGrupo(e.target.value as MaterialGrupo | "todos")}
-                  className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  aria-label="Material"
+                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
                 >
-                  <option value="todos">Metal: Todos los materiales</option>
+                  <option value="todos">Material: Todos</option>
                   {MATERIAL_GRUPOS.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label}
@@ -206,7 +233,8 @@ export default function Catalogo({
                 <select
                   value={ocasion}
                   onChange={(e) => setOcasion(e.target.value as Ocasion | "todos")}
-                  className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  aria-label="Ocasión"
+                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
                 >
                   <option value="todos">Ocasión: Todos los sacramentos</option>
                   {OCASIONES.map((o) => (
@@ -222,7 +250,8 @@ export default function Catalogo({
                 <select
                   value={orden}
                   onChange={(e) => setOrden(e.target.value as TipoOrden)}
-                  className="w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  aria-label="Ordenar"
+                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
                 >
                   {OPCIONES_ORDEN.map((op) => (
                     <option key={op.id} value={op.id}>
@@ -242,7 +271,7 @@ export default function Catalogo({
                 <button
                   onClick={() => onCategoria("todos")}
                   aria-pressed={categoria === "todos"}
-                  className={`transicion-suave foco-oro rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
+                  className={`transicion-suave foco-oro min-h-11 rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
                     categoria === "todos"
                       ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                       : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -255,7 +284,7 @@ export default function Catalogo({
                     key={c.id}
                     onClick={() => onCategoria(c.id)}
                     aria-pressed={categoria === c.id}
-                    className={`transicion-suave foco-oro rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
+                    className={`transicion-suave foco-oro min-h-11 rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
                       categoria === c.id
                         ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                         : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -265,13 +294,14 @@ export default function Catalogo({
                   </button>
                 ))}
               </div>
-              <div className="text-[11px] font-medium text-stone-500">
-                Mostrando{" "}
-                <strong>
-                  {rangoDesde}–{rangoHasta} de {visibles.length} piezas
-                </strong>{" "}
-                bendecidas
-              </div>
+              {visibles.length > 0 && (
+                <div className="text-[11px] font-medium text-stone-500">
+                  Mostrando{" "}
+                  <strong>
+                    {rangoDesde}–{rangoHasta} de {visibles.length} piezas
+                  </strong>
+                </div>
+              )}
             </div>
           </div>
         </Reveal>
@@ -280,21 +310,33 @@ export default function Catalogo({
         {visibles.length === 0 ? (
           <div className="animar-entrada mt-16 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-20 text-center">
             <IconoBuscar className="h-12 w-12 text-oro-500/50" />
-            <p className="mt-5 font-display text-xl font-semibold text-stone-900">
-              No encontramos piezas con ese criterio
-            </p>
+            <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
+              Todavía no tenemos piezas publicadas
+            </h3>
             <p className="mt-2 max-w-sm text-sm text-stone-600">
-              Prueba con otra palabra, o vuelve al catálogo completo.
+              Escríbenos por WhatsApp y te mostramos las disponibles
             </p>
-            <button
-              onClick={() => {
-                onBusqueda("");
-                onCategoria("todos");
-              }}
-              className="control-suave foco-oro mt-7 rounded-full bg-vino-900 px-7 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-oro-200 hover:bg-vino-800"
-            >
-              Ver todo el catálogo
-            </button>
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
+              {filtrosActivos && (
+                <button
+                  onClick={limpiarFiltros}
+                  className="control-suave foco-oro min-h-11 rounded-lg border border-stone-300 bg-white px-6 text-xs font-semibold uppercase tracking-[0.15em] text-stone-700 hover:bg-stone-100"
+                >
+                  Ver todas
+                </button>
+              )}
+              <a
+                href={enlaceWhatsApp(MENSAJE_DISPONIBILIDAD)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Escríbenos por WhatsApp"
+                title="Escríbenos por WhatsApp"
+                className="control-suave foco-oro inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-700"
+              >
+                <IconoWhatsApp className="h-5 w-5 shrink-0" />
+                <span>Escríbenos por WhatsApp</span>
+              </a>
+            </div>
           </div>
         ) : (
           <>
@@ -414,9 +456,9 @@ export default function Catalogo({
                 <IconoRegalo className="h-6 w-6" />
               </div>
               <div>
-                <h4 className="font-display text-sm font-semibold tracking-wide text-white">
+                <h3 className="font-display text-sm font-semibold tracking-wide text-white">
                   ¿Es para un obsequio o sacramento especial?
-                </h4>
+                </h3>
                 <p className="mt-0.5 text-xs text-stone-300">
                   Incluimos tarjeta personalizada con el nombre del festejado y su fecha de bautizo
                   o comunión sin costo adicional.
@@ -601,7 +643,7 @@ function Tarjeta({
             className="text-lg font-semibold text-oro-200 sm:text-xl"
             classNamePequeno="text-xs!"
           />
-          <span className="font-serif text-xs italic text-pearl/70">Bendición incluida</span>
+          <span className="font-serif text-xs italic text-pearl/70">Hecho a mano</span>
         </div>
 
         {/* Cantidad y acciones */}
@@ -614,7 +656,8 @@ function Tarjeta({
               value={cantidad}
               disabled={agotado}
               onChange={(e) => setCantidadSeleccionada(Number(e.target.value))}
-              className="rounded-lg border border-oro-400/30 bg-vino-950 px-2 py-1.5 text-xs font-medium text-pearl focus:border-oro-400 focus:ring-1 focus:ring-oro-400 disabled:opacity-40"
+              aria-label="Cantidad"
+              className="foco-oro min-h-11 rounded-lg border border-oro-400/30 bg-vino-950 px-2 py-1.5 text-xs font-medium text-pearl focus:border-oro-400 focus:ring-1 focus:ring-oro-400 disabled:opacity-40"
             >
               {Array.from({ length: Math.max(1, producto.stock) }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
@@ -673,7 +716,7 @@ function Tarjeta({
               }}
               aria-label="Agregar al carrito"
               title="Agregar al carrito"
-              className="control-suave foco-oro inline-flex h-11 items-center justify-center rounded-lg border border-oro-400/60 bg-vino-950 px-1.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:bg-oro-400 hover:text-vino-950 disabled:cursor-not-allowed disabled:opacity-40"
+              className="control-suave foco-oro inline-flex h-11 items-center justify-center rounded-lg border border-oro-400 bg-oro-400 px-1.5 text-xs font-semibold uppercase tracking-wide text-vino-950 hover:bg-oro-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {/* Móvil: únicamente el SVG del carrito (sin texto). */}
               <span className="flex items-center justify-center sm:hidden" aria-hidden="true">

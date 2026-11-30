@@ -13,30 +13,29 @@ const VALORES: Valor[] = [
   {
     num: "01",
     Icono: IconoGema,
-    titulo: "Materiales nobles",
+    titulo: "Piedras y acero",
     texto:
-      "Plata .925, baños de oro de 18 quilates, perlas de río y madera de olivo. Nada que no pondríamos en nuestras propias manos.",
+      "Trabajamos con piedras naturales y acero inoxidable: materiales elegidos por su resistencia y por cómo se ven en el día a día.",
   },
   {
     num: "02",
     Icono: IconoBendicion,
-    titulo: "Bendición incluida",
+    titulo: "Hecho a mano",
     texto:
-      "Antes de salir del taller, cada pieza es bendecida y viaja con una tarjeta que lleva una oración para quien la recibirá.",
+      "Ensartamos las cuentas, armamos cada pieza y revisamos el acabado antes de guardarla en su bolsita.",
   },
   {
     num: "03",
     Icono: IconoRosario,
-    titulo: "Hecho a mano",
+    titulo: "Inspiración católica",
     texto:
-      "Ensamblamos, anudamos y pulimos en lotes pequeños. Ninguna pieza es idéntica a otra, como ninguna oración lo es.",
+      "Diseños sencillos pensados para la oración diaria y para regalar en bautizos, comuniones y bodas.",
   },
   {
     num: "04",
     Icono: IconoCaja,
     titulo: "Envío con cuidado",
-    texto:
-      "Bolsita de terciopelo y caja rígida, con guía rastreable a todo Venezuela y al extranjero. Llega lista para regalar.",
+    texto: "Cada pieza se empaca en bolsita y caja, lista para llegar a tus manos o para regalar.",
   },
 ];
 
@@ -54,7 +53,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
   const description =
     typeof config_data?.description === "string"
       ? config_data.description
-      : "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas despacio, con la certeza de que una joya de fe acompaña bautizos, primeras comuniones, bodas, aniversarios y despedidas.";
+      : "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas a mano con piedras naturales y acero inoxidable, pensadas para acompañar bautizos, primeras comuniones, bodas y aniversarios.";
   const quote =
     typeof config_data?.quote === "string"
       ? config_data.quote

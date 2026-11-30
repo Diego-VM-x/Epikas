@@ -4,10 +4,9 @@ import type { MaterialGrupo, Ocasion, Producto } from "../types";
 /** Normaliza el texto libre de `material` a uno de los grupos del filtro. */
 export function normalizarMaterialGrupo(material: string): MaterialGrupo | null {
   const texto = material.toLowerCase();
-  if (texto.includes("plata")) return "plata-925";
-  if (texto.includes("olivo")) return "olivo";
-  if (texto.includes("perla")) return "perlas";
-  if (texto.includes("oro")) return "oro-18k";
+  // Solo materiales honestos: acero inoxidable y piedras naturales.
+  if (texto.includes("acero") || texto.includes("inoxidable")) return "acero-inoxidable";
+  if (texto.includes("piedra")) return "piedras-naturales";
   return null;
 }
 

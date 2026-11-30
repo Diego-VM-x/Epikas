@@ -19,11 +19,79 @@ import { useCartSupabase } from "./hooks/useCartSupabase";
 import { useEpikasTheme } from "./hooks/useEpikasTheme";
 import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./lib/config";
 
 const AdminPanel = lazy(() => import("./components/AdminPanel"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
 import CarritoModal from "./components/CarritoModal";
+
+const META_POR_DEFECTO = {
+  titulo: `${SITE_NAME} · Bisutería Católica de Lujo`,
+  descripcion: SITE_DESCRIPTION,
+  canonical: `${SITE_URL}/`,
+};
+
+export interface OpcionesMetaRuta {
+  slugRuta?: string | null;
+  rutaLegal?: "privacidad" | "terminos" | null;
+  producto?: Producto | null;
+}
+
+/**
+ * Aplica título, descripción, canonical y metadatos sociales de la ruta activa.
+ * Se exporta para poder verificarlo sin montar toda la aplicación. Devuelve
+ * una función que restaura los valores sensibles por defecto.
+ */
+export function aplicarMetaRuta({
+  slugRuta = null,
+  rutaLegal = null,
+  producto = null,
+}: OpcionesMetaRuta): () => void {
+  const productoDeRuta = slugRuta ? producto : null;
+  const titulo = productoDeRuta ? `${productoDeRuta.nombre} | Epikas` : META_POR_DEFECTO.titulo;
+  const descripcion = productoDeRuta?.descripcion?.slice(0, 160) || META_POR_DEFECTO.descripcion;
+  const canonical = slugRuta
+    ? `${SITE_URL}/producto/${slugRuta}`
+    : rutaLegal
+      ? `${SITE_URL}/${rutaLegal}`
+      : `${SITE_URL}/`;
+
+  const establecerMeta = (selector: string, atributo: "name" | "property", valor: string) => {
+    let elemento = document.querySelector<HTMLMetaElement>(selector);
+    if (!elemento) {
+      elemento = document.createElement("meta");
+      elemento.setAttribute(atributo, selector.replace(/^meta\[(?:name|property)="|"\]$/g, ""));
+      document.head.appendChild(elemento);
+    }
+    elemento.setAttribute("content", valor);
+  };
+
+  const aplicar = (tituloAplicado: string, desc: string, url: string) => {
+    document.title = tituloAplicado;
+    establecerMeta('meta[name="description"]', "name", desc);
+    establecerMeta('meta[property="og:title"]', "property", tituloAplicado);
+    establecerMeta('meta[property="og:description"]', "property", desc);
+    establecerMeta('meta[property="og:url"]', "property", url);
+    establecerMeta('meta[name="twitter:title"]', "name", tituloAplicado);
+    establecerMeta('meta[name="twitter:description"]', "name", desc);
+    establecerMeta('meta[name="twitter:card"]', "name", "summary");
+
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+  };
+
+  aplicar(titulo, descripcion, canonical);
+
+  return () => {
+    aplicar(META_POR_DEFECTO.titulo, META_POR_DEFECTO.descripcion, META_POR_DEFECTO.canonical);
+  };
+}
 
 function AppContent() {
   const { user, isAdmin, signOut } = useAuth();
@@ -79,6 +147,11 @@ function AppContent() {
   useEffect(() => {
     setPaginaLegal(rutaLegal);
   }, [rutaLegal]);
+
+  useEffect(
+    () => aplicarMetaRuta({ slugRuta, rutaLegal, producto: slugRuta ? detalle : null }),
+    [slugRuta, rutaLegal, detalle],
+  );
 
   const metaTitulo = slugRuta && detalle ? detalle.nombre : undefined;
   const metaDescripcion = slugRuta && detalle ? detalle.descripcion?.slice(0, 160) : undefined;

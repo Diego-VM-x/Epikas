@@ -2,8 +2,29 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { renderHook, waitFor } from "@testing-library/react";
 import { firebaseConfigCompleto, getFirebaseConfig, usarFirebase } from "../lib/env";
-import { usePortadaConfig } from "../hooks/usePortadaConfig";
+import { normalizarPortadaConfig, usePortadaConfig } from "../hooks/usePortadaConfig";
 import { leerConfig } from "../lib/firestore/config";
+
+/** Copy retirado: bisutería artesanal católica, sin lujo, metales preciosos ni bendiciones. */
+const PROHIBIDAS: RegExp[] = [
+  /\blujo\b/i,
+  /\balta joyería\b/i,
+  /\bjoyería fina\b/i,
+  /\bpiedras preciosas\b/i,
+  /\boro\b/i,
+  /\bplata\b/i,
+  /\bmetales preciosos\b/i,
+  /\binversión\b/i,
+  /\bpieza única\b/i,
+  /\bbendici[oó]n\b/i,
+  /\bbendecid[ao]s?\b/i,
+  /\b14 piezas\b/i,
+  /\bdías hábiles\b/i,
+  /\borfebrería devocional\b/i,
+  /\bcristal facetado\b/i,
+  /\basesor sacro\b/i,
+  /\btu fe, hecha joya\b/i,
+];
 
 vi.mock("../lib/firestore/config", () => ({
   leerConfig: vi.fn(async () => null),
@@ -81,5 +102,50 @@ describe("configuración de la portada", () => {
     expect(result.current.config.destacados_ids).toEqual([]);
     expect(result.current.config.banner_url).toBe("/hero-banner.png");
     expect(result.current.config.titulo_linea1).toBe("TU FE,");
+  });
+
+  it("los DEFAULTS y el HTML no contienen copy prohibido", async () => {
+    const { result } = renderHook(() => usePortadaConfig());
+    const html = readFileSync("index.html", "utf8");
+    const fuentes: [string, string][] = [
+      ["DEFAULTS", JSON.stringify(result.current.defaults)],
+      ["index.html", html],
+    ];
+
+    for (const [nombre, texto] of fuentes) {
+      for (const patron of PROHIBIDAS) {
+        expect(patron.test(texto), `${nombre} contiene ${patron.source}`).toBe(false);
+      }
+    }
+  });
+
+  it("sanea una configuración legacy con oro 18k y bendecida al normalizarla", () => {
+    const base = normalizarPortadaConfig({});
+    const legacy = normalizarPortadaConfig({
+      titulo_linea1: "TU FE,",
+      subtitulo: "oro 18k",
+      escritura: "orfebrería devocional",
+      taller_texto: "14 piezas disponibles",
+      badge1: "Entrega de lujo",
+      badge2: "bendecida",
+    });
+
+    expect(legacy.subtitulo).toBe(base.subtitulo);
+    expect(legacy.escritura).toBe(base.escritura);
+    expect(legacy.taller_texto).toBe(base.taller_texto);
+    expect(legacy.badge1).toBe(base.badge1);
+    expect(legacy.badge2).toBe(base.badge2);
+
+    for (const valor of [
+      legacy.subtitulo,
+      legacy.escritura,
+      legacy.taller_texto,
+      legacy.badge1,
+      legacy.badge2,
+    ]) {
+      for (const patron of PROHIBIDAS) {
+        expect(patron.test(valor), `quedó ${patron.source} en "${valor}"`).toBe(false);
+      }
+    }
   });
 });

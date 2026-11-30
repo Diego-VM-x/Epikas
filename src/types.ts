@@ -11,14 +11,14 @@ export interface UsuarioApp {
   nombre: string | null;
 }
 
-export type MaterialGrupo = "plata-925" | "oro-18k" | "olivo" | "perlas";
+/** Grupos de material honestos: bisutería artesanal con piedras naturales y acero. */
+export type MaterialGrupo = "acero-inoxidable" | "piedras-naturales" | "otro";
 export type Ocasion = "bautizo" | "comunion" | "confirmacion" | "boda" | "devocion";
 
 export const MATERIAL_GRUPOS: readonly { id: MaterialGrupo; label: string }[] = [
-  { id: "plata-925", label: "Plata .925" },
-  { id: "oro-18k", label: "Oro 18k y laminado" },
-  { id: "olivo", label: "Madera de olivo" },
-  { id: "perlas", label: "Perlas de río" },
+  { id: "acero-inoxidable", label: "Acero inoxidable" },
+  { id: "piedras-naturales", label: "Piedras naturales" },
+  { id: "otro", label: "Otro material" },
 ] as const;
 
 export const OCASIONES: readonly { id: Ocasion; label: string }[] = [

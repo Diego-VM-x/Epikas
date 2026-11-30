@@ -12,13 +12,17 @@ vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 
 import Header from "../components/Header";
+import { trackEvent } from "../lib/analytics";
 
 afterEach(() => {
   cleanup();
   localStorage.clear();
   document.documentElement.removeAttribute("data-animaciones");
 });
-beforeEach(() => toggleMoneda.mockClear());
+beforeEach(() => {
+  toggleMoneda.mockClear();
+  vi.mocked(trackEvent).mockClear();
+});
 
 interface Opciones {
   esAdmin?: boolean;
@@ -210,6 +214,21 @@ describe("controles superiores de la cabecera", () => {
     expect(screen.queryByText(/\+58 424 530 7377/)).toBeNull();
     expect(screen.getByRole("button", { name: /cambiar moneda/i })).not.toBeNull();
     expect(screen.getByRole("link", { name: /contacta por whatsapp/i })).not.toBeNull();
+  });
+
+  it("usa copy honesto en la marca y en el enlace del asesor", () => {
+    renderHeader();
+    const menu = abrirMenu();
+    expect(menu.textContent).toContain("Bisutería artesanal");
+    expect(menu.textContent).not.toMatch(/tu fe, hecha joya/i);
+    expect(menu.textContent).not.toMatch(/asesor sacro/i);
+
+    const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
+    const mensaje = decodeURIComponent(whatsapp.getAttribute("href") ?? "");
+    expect(mensaje).toMatch(/asesor/i);
+    expect(mensaje).not.toMatch(/asesor sacro|sacro|🙏/i);
+    fireEvent.click(whatsapp);
+    expect(trackEvent).toHaveBeenCalledWith("Asesor");
   });
 
   it("muestra un logo grande sin el subtítulo dorado", () => {

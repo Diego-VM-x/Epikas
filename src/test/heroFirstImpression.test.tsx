@@ -7,13 +7,13 @@ const estadoHero = { cargando: false };
 const config = {
   titulo_linea1: "TU FE,",
   titulo_linea2: "HECHA",
-  titulo_joya: "joya",
-  subtitulo: "Piezas hechas a mano.",
+  titulo_joya: "a mano",
+  subtitulo: "Piezas de bisutería artesanal católica con piedras naturales y acero inoxidable.",
   escritura: "«Yo soy la luz del mundo.»",
   referencia: "— San Juan 8, 12",
-  taller_texto: "Taller activo",
-  badge1: "Colección Sacra 2026",
-  badge2: "Hecho a mano",
+  taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
+  badge1: "Bisutería Artesanal Católica",
+  badge2: "Piedras naturales y acero inoxidable",
   banner_url: "/hero-banner.png",
   producto_destacado_id: null as string | null,
   destacados_ids: [] as string[],
@@ -125,7 +125,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     const titular = screen.getByRole("heading", { level: 1 });
     expect(titular.textContent).toContain("TU FE,");
     expect(titular.textContent).toContain("HECHA");
-    expect(titular.textContent).toContain("joya");
+    expect(titular.textContent).toContain("a mano");
     expect(titular.className).toContain("text-center");
     expect(titular.className).toContain("mx-auto");
   });
@@ -176,11 +176,11 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     expect(descripcion.className).toContain("max-w-3xl");
     expect(descripcion.className).toContain("flex-col");
 
-    expect(screen.getByText("Piezas hechas a mano.").className).toContain("text-center");
-    expect(screen.getByText("Piezas hechas a mano.").className).toContain("text-marfil-100");
+    expect(screen.getByText(config.subtitulo).className).toContain("text-center");
+    expect(screen.getByText(config.subtitulo).className).toContain("text-marfil-100");
     expect(screen.getByText(/Yo soy la luz del mundo/i).className).toContain("text-center");
     expect(screen.getByText("— San Juan 8, 12").className).toContain("text-oro-400");
-    expect(screen.getByText("Taller activo")).not.toBeNull();
+    expect(screen.getByText(config.taller_texto)).not.toBeNull();
     expect(screen.getByText(/Artesanía Mexicana de Fe/i)).not.toBeNull();
     expect(descripcion.querySelector(".animate-pulse.bg-emerald-400")).not.toBeNull();
     expect(screen.queryByTestId("hero-beneficios")).toBeNull();

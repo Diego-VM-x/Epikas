@@ -19,14 +19,14 @@ export interface PortadaConfig {
 const DEFAULTS: PortadaConfig = {
   titulo_linea1: "TU FE,",
   titulo_linea2: "HECHA",
-  titulo_joya: "joya",
+  titulo_joya: "a mano",
   subtitulo:
-    "Piezas de orfebrería devocional forjadas a mano en plata .925 y oro de 18 quilates. Cada pieza porta una historia sagrada, lista para acompañarte.",
-  escritura: "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
-  referencia: "— San Juan 8, 12",
-  taller_texto: "Taller activo: Solo 14 piezas disponibles esta semana",
-  badge1: "Colección Sacra 2026",
-  badge2: "Hecho a mano",
+    "Piezas de bisutería artesanal católica, hechas a mano con piedras naturales y acero inoxidable para el día a día.",
+  escritura: "«Todo lo que hagan, háganlo con amor.»",
+  referencia: "— 1 Corintios 16, 14",
+  taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
+  badge1: "Bisutería Artesanal Católica",
+  badge2: "Piedras naturales y acero inoxidable",
   banner_url: "/hero-banner.png",
   producto_destacado_id: null,
   destacados_ids: [],
@@ -49,6 +49,27 @@ const TEXTOS_RETIRADOS = [
   "Materiales nobles, sin excepciones",
   "Envío a todo Venezuela",
   "Rastreable, hasta tu puerta",
+  // Copy retirado por decisión editorial: ni metales preciosos ni promesas espirituales.
+  "plata .925",
+  "plata pura",
+  "oro de 18 quilates",
+  "oro 18k",
+  "baño de oro",
+  "entrega de lujo",
+  "alta joyería",
+  "joyería fina",
+  "piedras preciosas",
+  "metales preciosos",
+  "inversión",
+  "pieza única",
+  "orfebrería devocional",
+  "cristal facetado",
+  "bendición",
+  "bendecida",
+  "bendecido",
+  "14 piezas disponibles",
+  "3-5 días hábiles",
+  "Envíos a todo Venezuela",
 ] as const;
 
 function sinTextosRetirados(valor: string, porDefecto: string): string {
@@ -56,7 +77,9 @@ function sinTextosRetirados(valor: string, porDefecto: string): string {
     (acc, textoRetirado) =>
       acc.replace(new RegExp(textoRetirado.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), ""),
     valor,
-  ).trim();
+  )
+    .replace(/\s+/g, " ")
+    .trim();
   return limpio || porDefecto;
 }
 
@@ -70,14 +93,29 @@ export function normalizarPortadaConfig(raw: unknown): PortadaConfig {
   return {
     ...DEFAULTS,
     ...datos,
-    titulo_linea1: texto(datos.titulo_linea1, DEFAULTS.titulo_linea1),
-    titulo_linea2: texto(datos.titulo_linea2, DEFAULTS.titulo_linea2),
-    titulo_joya: texto(datos.titulo_joya, DEFAULTS.titulo_joya),
+    titulo_linea1: sinTextosRetirados(
+      texto(datos.titulo_linea1, DEFAULTS.titulo_linea1),
+      DEFAULTS.titulo_linea1,
+    ),
+    titulo_linea2: sinTextosRetirados(
+      texto(datos.titulo_linea2, DEFAULTS.titulo_linea2),
+      DEFAULTS.titulo_linea2,
+    ),
+    titulo_joya: sinTextosRetirados(
+      texto(datos.titulo_joya, DEFAULTS.titulo_joya),
+      DEFAULTS.titulo_joya,
+    ),
     subtitulo: sinTextosRetirados(texto(datos.subtitulo, DEFAULTS.subtitulo), DEFAULTS.subtitulo),
-    escritura: texto(datos.escritura, DEFAULTS.escritura),
-    referencia: texto(datos.referencia, DEFAULTS.referencia),
-    taller_texto: texto(datos.taller_texto, DEFAULTS.taller_texto),
-    badge1: texto(datos.badge1, DEFAULTS.badge1),
+    escritura: sinTextosRetirados(texto(datos.escritura, DEFAULTS.escritura), DEFAULTS.escritura),
+    referencia: sinTextosRetirados(
+      texto(datos.referencia, DEFAULTS.referencia),
+      DEFAULTS.referencia,
+    ),
+    taller_texto: sinTextosRetirados(
+      texto(datos.taller_texto, DEFAULTS.taller_texto),
+      DEFAULTS.taller_texto,
+    ),
+    badge1: sinTextosRetirados(texto(datos.badge1, DEFAULTS.badge1), DEFAULTS.badge1),
     badge2: sinTextosRetirados(texto(datos.badge2, DEFAULTS.badge2), DEFAULTS.badge2),
     banner_url: texto(datos.banner_url, DEFAULTS.banner_url),
     producto_destacado_id:

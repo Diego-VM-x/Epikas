@@ -5,6 +5,7 @@ import {
   inferirOcasion,
   normalizarMaterialGrupo,
 } from "../lib/filtros";
+import { MATERIAL_GRUPOS } from "../types";
 import type { Producto } from "../types";
 
 const producto: Producto = {
@@ -12,18 +13,27 @@ const producto: Producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios",
   precio: 549,
-  material: "Baño de oro 18k · cuentas de cristal",
+  material: "Acero inoxidable · cuentas de piedra natural",
   descripcion: "Ideal para primera comunión.",
   imagen: "https://example.com/rosario.webp",
   stock: 6,
 };
 
 describe("filtros del catálogo", () => {
+  it("usa grupos de material honestos, sin metales preciosos", () => {
+    expect(MATERIAL_GRUPOS.map((m) => m.id)).toEqual([
+      "acero-inoxidable",
+      "piedras-naturales",
+      "otro",
+    ]);
+    for (const grupo of MATERIAL_GRUPOS) {
+      expect(grupo.label).not.toMatch(/oro|plata|perla|precioso/i);
+    }
+  });
+
   it("normaliza el material a un grupo conocido", () => {
-    expect(normalizarMaterialGrupo("Plata .925 bañada en oro")).toBe("plata-925");
-    expect(normalizarMaterialGrupo("Bronce bañado en oro · acabado antiguo")).toBe("oro-18k");
-    expect(normalizarMaterialGrupo("Madera de olivo")).toBe("olivo");
-    expect(normalizarMaterialGrupo("Perlas de río")).toBe("perlas");
+    expect(normalizarMaterialGrupo("Acero inoxidable")).toBe("acero-inoxidable");
+    expect(normalizarMaterialGrupo("cuentas de piedras naturales")).toBe("piedras-naturales");
   });
 
   it("devuelve null para un material desconocido sin ocultar la pieza", () => {

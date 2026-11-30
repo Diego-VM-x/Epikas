@@ -1,29 +1,29 @@
 const en = {
   // Header
   colecciones: "Collections",
-  elAtelier: "The Atelier",
+  elAtelier: "The workshop",
   sacramentos: "Sacraments",
-  nuestraFe: "Our Faith",
+  nuestraFe: "Our faith",
   buscar: "Search",
   favoritos: "Wishlist",
   bolsa: "Bag",
-  asesorSacro: "Sacred Advisor",
+  asesorSacro: "Advisor",
   admin: "Admin",
   panel: "Dashboard",
 
   // Portada
-  tuFe: "YOUR FAITH, crafted into jewelry",
-  coleccionSacra: "Sacred Collection 2026",
-  bendecida: "Blessed in the Workshop",
-  explorarCatalogo: "Explore Sacred Catalog",
-  encargoPersonalizado: "Custom Order",
-  piezasDisponibles: "Active workshop: Only 14 pieces available this week",
+  tuFe: "YOUR FAITH, MADE by hand",
+  coleccionSacra: "Handmade Catholic pieces",
+  bendecida: "Handmade",
+  explorarCatalogo: "Explore catalog",
+  encargoPersonalizado: "Custom order",
+  piezasDisponibles: "Workshop open: handmade with natural stones and stainless steel",
 
   // Catalogo
   catalogoTitulo: "PIECES WITH soul",
-  buscarPlaceholder: "Search by devotion, metal, or piece...",
+  buscarPlaceholder: "Search by devotion, material, or piece...",
   todos: "All",
-  filtrarPorMaterial: "Metal: All materials",
+  filtrarPorMaterial: "Material: All materials",
   filtrarPorOcasion: "Occasion: All sacraments",
   ordenarPor: "Sort by",
   precioAsc: "Lowest price",
@@ -35,22 +35,22 @@ const en = {
   sinResultados: "No pieces found matching your criteria",
 
   // Taller
-  tallerTitulo: "THE ART OF the sacred workshop",
-  tallerSubtitulo: "Tradition & Devotion from Mexican Hands",
-  tallerPaso1: "Selection and Purity of Materials",
-  tallerPaso2: "Goldsmithing and Stringing in Prayer",
-  tallerPaso3: "The Rite of Blessing Before Shipping",
+  tallerTitulo: "THE ART OF the handmade workshop",
+  tallerSubtitulo: "Natural stones and stainless steel, made by hand",
+  tallerPaso1: "Selecting stones and steel",
+  tallerPaso2: "Assembly and hand finishing",
+  tallerPaso3: "Final check before shipping",
 
   // Sacramentos
-  sacramentoTitulo: "CUSTOM SACRAMENTAL ORDERS",
+  sacramentoTitulo: "CUSTOM ORDERS",
   sacramentoPaso1: "Select the Sacrament or Devotion",
-  sacramentoPaso2: "Desired Metal or Material",
-  sacramentoPaso3: "Desired Name or Engraving",
+  sacramentoPaso2: "Desired material",
+  sacramentoPaso3: "Desired name or engraving",
 
   // Footer
   confianza: "Trust",
-  newsletter: "Devotional Bulletin & Gospel",
-  catalogoFooter: "Sacred Catalog",
+  newsletter: "Workshop newsletter",
+  catalogoFooter: "Catalog",
   contacto: "Contact & Workshop",
 
   // Common

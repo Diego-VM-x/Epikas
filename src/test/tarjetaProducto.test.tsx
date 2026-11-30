@@ -29,8 +29,8 @@ const base: Producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios",
   precio: 549,
-  material: "Baño de oro 18k",
-  descripcion: "Rosario artesanal con detalles de filigrana y bendición personal.",
+  material: "Acero inoxidable · piedras naturales",
+  descripcion: "Rosario artesanal con detalles de acero inoxidable y piedras naturales.",
   imagen: "/img.webp",
   stock: 6,
 };
@@ -70,6 +70,8 @@ describe("tarjeta de producto", () => {
     const boton = screen.getByRole("button", { name: "Agregar al carrito" });
     expect(boton.getAttribute("title")).toBe("Agregar al carrito");
     expect(boton.className).toContain("h-11");
+    // Acción de compra principal: relleno dorado, por encima del enlace de WhatsApp.
+    expect(boton.className).toContain("bg-oro-400");
     expect((boton as HTMLButtonElement).disabled).toBe(false);
 
     const movil = Array.from(boton.querySelectorAll("span")).find((s) =>
@@ -132,8 +134,9 @@ describe("tarjeta de producto", () => {
 
   it("mantiene jerarquía visual, precio, confianza y stock", () => {
     renderTarjeta({ ...base, stock: 0, nuevo: true });
-    expect(screen.getByText("Baño de oro 18k")).not.toBeNull();
-    expect(screen.getByText("Bendición incluida")).not.toBeNull();
+    expect(screen.getByText("Acero inoxidable · piedras naturales")).not.toBeNull();
+    expect(screen.getByText("Hecho a mano")).not.toBeNull();
+    expect(screen.queryByText(/bendici|bendecid|lujo|oro|plata/i)).toBeNull();
     expect(screen.getAllByText("Agotado").length).toBeGreaterThan(0);
     expect(
       (screen.getByRole("button", { name: "Agregar al carrito" }) as HTMLButtonElement).disabled,

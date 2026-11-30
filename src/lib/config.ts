@@ -3,7 +3,7 @@ export const SITE_URL = (import.meta.env.VITE_SITE_URL || "https://epikas.vercel
   /\/$/,
   "",
 );
-export const SITE_NAME = "Epikas · Bisutería Católica";
+export const SITE_NAME = "Epikas · Bisutería Artesanal Católica";
 export const SITE_DESCRIPTION =
-  "Rosarios, medallas, collares, anillos y pulseras de bisutería católica hechos a mano con fe.";
+  "Bisutería artesanal católica con piedras naturales y acero inoxidable. Piezas hechas a mano para el día a día.";
 export const WHATSAPP_NUMBER = "584245307377";

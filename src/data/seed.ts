@@ -30,7 +30,7 @@ export const SEMILLA: Producto[] = [
       },
     ],
     stock: 6,
-    materialGrupo: "oro-18k",
+    materialGrupo: "piedras-naturales",
     ocasion: ["devocion"],
     favorito: true,
   },
@@ -57,7 +57,7 @@ export const SEMILLA: Producto[] = [
       },
     ],
     stock: 4,
-    materialGrupo: "oro-18k",
+    materialGrupo: "piedras-naturales",
     ocasion: ["bautizo", "devocion"],
   },
   {
@@ -71,7 +71,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/4ae093a5-fc13-49cc-9d9b-101e836e2e10/_result.png",
     stock: 3,
-    materialGrupo: "plata-925",
+    materialGrupo: "acero-inoxidable",
     ocasion: ["devocion"],
     nuevo: true,
   },
@@ -99,7 +99,7 @@ export const SEMILLA: Producto[] = [
       },
     ],
     stock: 5,
-    materialGrupo: "perlas",
+    materialGrupo: "piedras-naturales",
     ocasion: ["comunion", "confirmacion", "boda"],
     favorito: true,
   },
@@ -114,7 +114,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/bfbd4903-d24a-4d0a-b2a9-c38f84cca419/_result.png",
     stock: 2,
-    materialGrupo: "oro-18k",
+    materialGrupo: "piedras-naturales",
     ocasion: ["devocion"],
   },
   {
@@ -128,7 +128,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/fbb71c53-3d0b-4788-abd8-ce3a106db24c/_result.png",
     stock: 0,
-    materialGrupo: "plata-925",
+    materialGrupo: "acero-inoxidable",
     ocasion: ["devocion"],
   },
   {
@@ -142,7 +142,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/03548e33-97f6-417a-8583-70730cc21b30/_result.png",
     stock: 7,
-    materialGrupo: "olivo",
+    materialGrupo: "piedras-naturales",
     ocasion: ["devocion"],
     nuevo: true,
   },
@@ -157,7 +157,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/5699feec-e3bf-46b1-9c8b-570ef8c8b939/_result.png",
     stock: 4,
-    materialGrupo: "oro-18k",
+    materialGrupo: "piedras-naturales",
     ocasion: ["devocion"],
     favorito: true,
   },
@@ -172,7 +172,7 @@ export const SEMILLA: Producto[] = [
     imagen:
       "https://image.qwenlm.ai/generated-images/aa7f18d5-a9ef-421a-94fa-c9d7742686e2/_result.png",
     stock: 2,
-    materialGrupo: "oro-18k",
+    materialGrupo: "piedras-naturales",
     ocasion: ["devocion"],
     nuevo: true,
   },

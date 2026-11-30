@@ -331,7 +331,7 @@ export default function Header({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
-                trackEvent("Asesor Sacro");
+                trackEvent("Asesor");
                 setMenu(false);
               }}
               aria-label="Contacta por WhatsApp"
@@ -493,7 +493,7 @@ export default function Header({
           </div>
 
           <p className="mt-6 text-center font-quote text-sm italic text-oro-300/80">
-            Tu fe, hecha joya
+            Bisutería artesanal
           </p>
         </div>
       )}

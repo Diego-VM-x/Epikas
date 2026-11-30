@@ -16,7 +16,7 @@ const producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios" as const,
   precio: 549,
-  material: "Baño de oro 18k · cuentas de cristal",
+  material: "Acero inoxidable · piedras naturales",
   descripcion: "Rosario artesanal.",
   imagen: "https://example.com/rosario.webp",
   stock: 6,
@@ -32,7 +32,7 @@ const mensajes = [
   mensajeAsesor(),
   mensajeSacramento({
     sacramento: "bautizo",
-    material: "Plata .925",
+    material: "Acero inoxidable",
     cantidad: "12 piezas",
     grabado: "Santiago · 12.Oct.2026",
     whatsapp: "+58 424 123 4567",
@@ -40,11 +40,20 @@ const mensajes = [
 ];
 
 describe("mensajes de WhatsApp", () => {
-  it("todos los mensajes empiezan con Hola Epikas 🙏 y contienen exactamente un emoji", () => {
+  it("todos los mensajes empiezan con Hola Epikas y no usan emoji", () => {
     for (const mensaje of mensajes) {
-      expect(mensaje.startsWith("Hola Epikas 🙏")).toBe(true);
-      expect(mensaje.match(/\p{Extended_Pictographic}/gu) ?? []).toHaveLength(1);
+      expect(mensaje.startsWith("Hola Epikas")).toBe(true);
+      expect(mensaje).not.toContain("🙏");
+      expect(mensaje.match(/\p{Extended_Pictographic}/gu) ?? []).toHaveLength(0);
+      expect(mensaje).not.toMatch(/asesor sacro/i);
     }
+  });
+
+  it("el mensaje del asesor mantiene la finalidad católica sin términos retirados", () => {
+    const mensaje = mensajeAsesor();
+    expect(mensaje).toMatch(/asesor/i);
+    expect(mensaje).toMatch(/encargo personalizado/i);
+    expect(mensaje).not.toMatch(/sacro|bendici[oó]n|bendecid[ao]/i);
   });
 
   it("todos los enlaces usan el número oficial", () => {

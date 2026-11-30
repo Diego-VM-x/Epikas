@@ -30,18 +30,18 @@ const TRUST_BADGES: {
 }[] = [
   {
     Icono: IconoTrofeo,
-    titulo: "Metales Nobles Certificados",
-    subtitulo: "Plata pura .925 y oro 18k garantizados",
+    titulo: "Materiales honestos",
+    subtitulo: "Piedras naturales y acero inoxidable",
   },
   {
     Icono: IconoBendicion,
-    titulo: "Bendición Previa Incluida",
-    subtitulo: "Consagradas en rito eclesiástico",
+    titulo: "Hecho a mano",
+    subtitulo: "Cada pieza se termina en nuestro taller",
   },
   {
     Icono: IconoCamion,
-    titulo: "Envíos Asegurados",
-    subtitulo: "A todo Venezuela con rastreo en vivo",
+    titulo: "Envío con cuidado",
+    subtitulo: "Empacamos cada pieza para que llegue protegida",
   },
   {
     Icono: IconoEscudo,
@@ -50,13 +50,7 @@ const TRUST_BADGES: {
   },
 ];
 
-const CATALOGO_LINKS = [
-  "Rosarios de Gala",
-  "Medallas de Protección",
-  "Crucifijos y Relicarios",
-  "Pulseras Sacramentales",
-  "Encargos a Medida",
-];
+const CATALOGO_LINKS = ["Rosarios", "Medallas", "Crucifijos", "Pulseras", "Encargos a medida"];
 
 export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: FooterProps) {
   const [email, setEmail] = useState("");
@@ -107,13 +101,13 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                   EPIKAS
                 </span>
                 <span className="block text-[8px] font-medium uppercase tracking-[0.3em] text-oro-400">
-                  Atelier Sacro & Devocional
+                  Bisutería artesanal católica
                 </span>
               </div>
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-stone-400">
-              Taller de bisutería católica y alta orfebrería devocional. Forjamos rosarios, medallas
-              y cruces que trascienden el tiempo y fortalecen la oración familiar.
+              Taller de bisutería artesanal católica. Hacemos a mano rosarios, medallas y cruces con
+              piedras naturales y acero inoxidable, para acompañar la oración diaria.
             </p>
             <div className="flex items-center space-x-2 pt-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-oro-400">
@@ -121,11 +115,11 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
               </span>
               <span className="inline-flex items-center space-x-1 rounded border border-oro-500/30 bg-vino-900 px-2 py-0.5 text-[10px] text-stone-300">
                 <IconoCheck className="h-3 w-3 text-oro-400" />
-                <span>Orfebrería Mexicana</span>
+                <span>Hecho a mano</span>
               </span>
               <span className="inline-flex items-center space-x-1 rounded border border-oro-500/30 bg-vino-900 px-2 py-0.5 text-[10px] text-stone-300">
                 <IconoIglesia className="h-3 w-3 text-oro-400" />
-                <span>Tradición Sacra</span>
+                <span>Inspiración católica</span>
               </span>
             </div>
           </div>
@@ -133,11 +127,11 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           {/* Col 2: Newsletter */}
           <div className="space-y-3 lg:col-span-4">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-oro-400">
-              Boletín Devocional & Evangelio
+              Boletín del taller
             </p>
             <p className="text-[11px] leading-relaxed text-stone-400">
-              Recibe cada semana una reflexión bíblica, oraciones para rezar el Santo Rosario y
-              avisos de nuevas piezas bendecidas.
+              Recibe novedades del taller, piezas nuevas y consejos para cuidar tus rosarios y
+              medallas.
             </p>
             <form onSubmit={manejarNewsletter} className="space-y-2">
               <div className="flex items-center">
@@ -164,16 +158,14 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 </button>
               </div>
               <span className="block text-[10px] text-stone-500">
-                Respetamos tu privacidad. Solo contenido de devoción y paz.
+                Respetamos tu privacidad. Solo novedades del taller.
               </span>
             </form>
           </div>
 
           {/* Col 3: Catalog Links */}
           <div className="space-y-3 lg:col-span-2">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-oro-400">
-              Catálogo Sacro
-            </p>
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-oro-400">Catálogo</p>
             <ul className="space-y-2 text-xs text-stone-400">
               {CATALOGO_LINKS.map((link) => (
                 <li key={link}>
@@ -218,9 +210,9 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
         {/* Footer Bottom: Copyright & Payments */}
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-[11px] text-stone-500 md:flex-row">
           <div>
-            <p>© 2026 Epikas Atelier · Alta Joyería Devocional. Todos los derechos reservados.</p>
+            <p>© 2026 Epikas · Bisutería Artesanal Católica. Todos los derechos reservados.</p>
             <p className="mt-0.5 text-[10px] text-stone-600">
-              Hecho a mano con fe y devoción ·{" "}
+              Hecho a mano con piedras naturales y acero inoxidable ·{" "}
               <button
                 onClick={() => onVerLegal?.("privacidad")}
                 className="hover:text-stone-400 transition"

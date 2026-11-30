@@ -1,29 +1,29 @@
 const es = {
   // Header
   colecciones: "Colecciones",
-  elAtelier: "El Atelier",
+  elAtelier: "El taller",
   sacramentos: "Sacramentos",
-  nuestraFe: "Nuestra Fe",
+  nuestraFe: "Nuestra fe",
   buscar: "Buscar",
   favoritos: "Favoritos",
   bolsa: "Bolsa",
-  asesorSacro: "Asesor Sacro",
+  asesorSacro: "Asesor",
   admin: "Admin",
   panel: "Panel",
 
   // Portada
-  tuFe: "TU FE, HECHA joya",
-  coleccionSacra: "Colección Sacra 2026",
+  tuFe: "TU FE, HECHA a mano",
+  coleccionSacra: "Bisutería artesanal católica",
   bendecida: "Hecho a mano",
-  explorarCatalogo: "Explorar Catálogo Sacro",
+  explorarCatalogo: "Explorar catálogo",
   encargoPersonalizado: "Encargo Personalizado",
-  piezasDisponibles: "Taller activo: Solo 14 piezas disponibles esta semana",
+  piezasDisponibles: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
 
   // Catalogo
   catalogoTitulo: "PIEZAS CON alma",
-  buscarPlaceholder: "Buscar por advocación, metal o pieza...",
+  buscarPlaceholder: "Buscar por advocación, material o pieza...",
   todos: "Todas",
-  filtrarPorMaterial: "Metal: Todos los materiales",
+  filtrarPorMaterial: "Material: Todos los materiales",
   filtrarPorOcasion: "Ocasión: Todos los sacramentos",
   ordenarPor: "Ordenar",
   precioAsc: "Menor precio",
@@ -35,22 +35,22 @@ const es = {
   sinResultados: "No encontramos piezas con ese criterio",
 
   // Taller
-  tallerTitulo: "EL ARTE DEL taller sacro",
-  tallerSubtitulo: "Tradición & Devoción de Manos Mexicanas",
-  tallerPaso1: "Selección y Pureza de Materiales",
-  tallerPaso2: "Orfebrería y Enhebrado en Oración",
-  tallerPaso3: "El Rito de Bendición Previo al Envío",
+  tallerTitulo: "EL ARTE DEL taller artesanal",
+  tallerSubtitulo: "Piedras naturales y acero inoxidable, hechos a mano",
+  tallerPaso1: "Selección de piedras y acero",
+  tallerPaso2: "Armado y acabado a mano",
+  tallerPaso3: "Revisión final antes del envío",
 
   // Sacramentos
-  sacramentoTitulo: "ENCARGOS SACRAMENTALES personalizados",
+  sacramentoTitulo: "ENCARGOS personalizados",
   sacramentoPaso1: "Selecciona el Sacramento o Devoción",
-  sacramentoPaso2: "Metal o Material Deseado",
+  sacramentoPaso2: "Material deseado",
   sacramentoPaso3: "Nombre o Grabado Deseado",
 
   // Footer
   confianza: "Confianza",
-  newsletter: "Boletín Devocional & Evangelio",
-  catalogoFooter: "Catálogo Sacro",
+  newsletter: "Boletín del taller",
+  catalogoFooter: "Catálogo",
   contacto: "Contacto & Taller",
 
   // Common
