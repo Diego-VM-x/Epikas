@@ -16,6 +16,17 @@ export interface ColeccionConfig {
 export const MAX_PRODUCTOS_HISTORIA = 12;
 const MAX_PRODUCTOS_DEFAULT = 6;
 
+/** Copy heredado que no debe volver a mostrarse (metales, lujo, bendiciones). */
+const COPY_PROHIBIDO =
+  /\b(lujo|alta joyería|joyería fina|piedras preciosas|metales preciosos|inversión)\b|\b(oro|plata)(\s|\.)|\bbendecid|\bbendición|18\s*quilates|baño de oro/i;
+
+function textoHonesto(valor: unknown, porDefecto: string): string {
+  if (typeof valor !== "string") return porDefecto;
+  const limpio = valor.replace(/\s+/g, " ").trim();
+  if (!limpio || COPY_PROHIBIDO.test(limpio)) return porDefecto;
+  return limpio;
+}
+
 /** Hasta seis ids de la categoría; si no hay ninguna, los tres primeros de SEMILLA. */
 function idsPorDefecto(tipo: Categoria): string[] {
   const porCategoria = SEMILLA.filter((producto) => producto.categoria === tipo)
@@ -145,9 +156,9 @@ export function leerColecciones(config_data?: Record<string, unknown>): Coleccio
     return {
       id: defecto.id,
       tipo_prenda: categoriaValida(guardada.tipo_prenda) ? guardada.tipo_prenda : defecto.id,
-      nombre: texto(guardada.nombre, defecto.nombre),
-      subtitulo: texto(guardada.subtitulo, defecto.subtitulo),
-      descripcion: texto(guardada.descripcion, defecto.descripcion),
+      nombre: textoHonesto(guardada.nombre, defecto.nombre),
+      subtitulo: textoHonesto(guardada.subtitulo, defecto.subtitulo),
+      descripcion: textoHonesto(guardada.descripcion, defecto.descripcion),
       imagen: texto(guardada.imagen, defecto.imagen),
       producto_ids: idsProductos(guardada.producto_ids, defecto.producto_ids),
     };
@@ -163,9 +174,9 @@ export function serializarColecciones(lista: ColeccionConfig[]): ColeccionConfig
     return {
       id,
       tipo_prenda: categoriaValida(tipo) ? tipo : id,
-      nombre: texto(actual?.nombre, defecto.nombre),
-      subtitulo: texto(actual?.subtitulo, defecto.subtitulo),
-      descripcion: texto(actual?.descripcion, defecto.descripcion),
+      nombre: textoHonesto(actual?.nombre, defecto.nombre),
+      subtitulo: textoHonesto(actual?.subtitulo, defecto.subtitulo),
+      descripcion: textoHonesto(actual?.descripcion, defecto.descripcion),
       imagen: texto(actual?.imagen, defecto.imagen),
       producto_ids: idsProductos(actual?.producto_ids, defecto.producto_ids),
     };

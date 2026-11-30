@@ -80,6 +80,24 @@ describe("colecciones editables", () => {
     }
   });
 
+  it("descarta textos guardados con materiales o promesas prohibidas", () => {
+    const porDefecto = COLECCIONES_DEFAULT.find((c) => c.id === "anillos")!;
+    const lista = leerColecciones({
+      colecciones: [
+        {
+          id: "anillos",
+          nombre: "Plata .925 Fina",
+          subtitulo: "Oro 18k y laminado",
+          descripcion: "Entrega de lujo con bendición incluida",
+        },
+      ],
+    });
+    const anillos = lista.find((c) => c.id === "anillos")!;
+    expect(anillos.nombre).toBe(porDefecto.nombre);
+    expect(anillos.subtitulo).toBe(porDefecto.subtitulo);
+    expect(anillos.descripcion).toBe(porDefecto.descripcion);
+  });
+
   it("mezcla los valores guardados por id y conserva los valores por defecto", () => {
     const lista = leerColecciones({
       colecciones: [
