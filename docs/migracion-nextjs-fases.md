@@ -25,6 +25,14 @@ Crear `web-next/`, una app Next.js 15 App Router que convive con la app Vite:
 - `npm audit --omit=dev` en `web-next`: 0 vulnerabilidades (Next 16.4.6).
 - `/admin` redirige al alias de producción de la app Vite para no perder el panel durante la transición.
 
+## Corte a producción realizado
+
+- `epikas.vercel.app` apunta ahora al proyecto **`epikas-next`** (deploy de producción `2sRqCjDZSz3EjBeAwnCBiSmrHEdN`); el propio deploy muestra `Aliased https://epikas.vercel.app`.
+- Verificado con `webfetch` sin autenticación: `/`, `/productos/test` y `/rosarios` devuelven HTML con contenido real y sin JavaScript.
+- `sitemap.xml` público incluye categorías y `/productos/test`.
+- El panel admin sigue disponible en `/admin`, que redirige al alias de producción de la app Vite; se desactivó la protección SSO de ese proyecto para que el alias público funcione.
+- La app Vite original sigue desplegada en su proyecto `epikas` para administración; la tienda pública es Next.js.
+
 ## Fase 2 (siguiente)
 
 - Mover el panel admin a `web-next` (o dejarlo en un subdominio `admin.epikas...`) y definir la fuente de datos única.
