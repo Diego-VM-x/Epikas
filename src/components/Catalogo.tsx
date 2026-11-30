@@ -265,7 +265,7 @@ export default function Catalogo({
             {/* Category Chips */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-stone-400">
+                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-stone-600">
                   Filtrar:
                 </span>
                 <button
@@ -331,7 +331,7 @@ export default function Catalogo({
                 rel="noopener noreferrer"
                 aria-label="Escríbenos por WhatsApp"
                 title="Escríbenos por WhatsApp"
-                className="control-suave foco-oro inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-700"
+                className="control-suave foco-oro inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-800"
               >
                 <IconoWhatsApp className="h-5 w-5 shrink-0" />
                 <span>Escríbenos por WhatsApp</span>
@@ -471,7 +471,7 @@ export default function Catalogo({
               rel="noopener noreferrer"
               aria-label="Personalizar obsequio"
               title="Personalizar obsequio"
-              className="control-suave foco-oro inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-700"
+              className="control-suave foco-oro inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-800"
             >
               <IconoRegalo className="h-5 w-5 shrink-0" />
               <span>Personalizar obsequio</span>
@@ -693,7 +693,7 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-600 text-white hover:-translate-y-0.5 hover:bg-emerald-700 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
+                className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-700 text-white hover:-translate-y-0.5 hover:bg-emerald-800 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
               >
                 {/* Móvil: círculo verde de 44 px, solo el icono. El texto se oculta. */}
                 <span

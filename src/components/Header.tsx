@@ -257,7 +257,7 @@ export default function Header({
                 type="button"
                 onClick={toggle}
                 disabled={cargando}
-                aria-label="Cambiar moneda"
+                aria-label={`${monedaActual} · Cambiar moneda`}
                 title="Cambiar moneda entre USD y bolívares"
                 className="control-suave foco-oro flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-1.5 text-sm font-semibold text-oro-300 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
               >
@@ -335,7 +335,7 @@ export default function Header({
                 setMenu(false);
               }}
               aria-label="Contacta por WhatsApp"
-              className="control-suave foco-oro inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/40 ring-1 ring-emerald-300/40 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-emerald-600/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
+              className="control-suave foco-oro inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg shadow-emerald-700/40 ring-1 ring-emerald-300/40 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-emerald-700/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
             >
               <IconoWhatsApp className="h-5 w-5" />
               <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>

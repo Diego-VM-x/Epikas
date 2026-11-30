@@ -117,8 +117,8 @@ describe("catálogo con iconos y etiquetas visibles", () => {
     const enlaces = screen.getAllByRole("link", { name: /pedir por whatsapp/i });
     expect(enlaces.length).toBeGreaterThan(0);
     const boton = enlaces[0];
-    expect(boton.className).toContain("bg-emerald-600");
-    expect(boton.className).toContain("hover:bg-emerald-700");
+    expect(boton.className).toContain("bg-emerald-700");
+    expect(boton.className).toContain("hover:bg-emerald-800");
     expect(boton.querySelector("svg")).not.toBeNull();
     expect(screen.getAllByText("Pedir por WhatsApp").length).toBeGreaterThan(0);
     sinEmojis(container);
@@ -128,7 +128,7 @@ describe("catálogo con iconos y etiquetas visibles", () => {
     const { container } = renderCatalogo();
     expect(screen.getByText("Agregar")).not.toBeNull();
     const obsequio = screen.getByRole("link", { name: /personalizar obsequio/i });
-    expect(obsequio.className).toContain("bg-emerald-600");
+    expect(obsequio.className).toContain("bg-emerald-700");
     expect(obsequio.querySelector("svg")).not.toBeNull();
     expect(screen.getByText("Personalizar obsequio")).not.toBeNull();
     sinEmojis(container);
@@ -139,7 +139,7 @@ describe("encargos personalizados", () => {
   it("el submit conserva 'Enviar solicitud' con iconos y estilo WhatsApp", () => {
     const { container } = render(<Sacramentos />);
     const boton = screen.getByRole("button", { name: /enviar solicitud por whatsapp/i });
-    expect(boton.className).toContain("bg-emerald-600");
+    expect(boton.className).toContain("bg-emerald-700");
     expect(boton.querySelector("svg")).not.toBeNull();
     expect(screen.getByText("Enviar solicitud")).not.toBeNull();
     sinEmojis(container);

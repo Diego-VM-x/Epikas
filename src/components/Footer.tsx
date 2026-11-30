@@ -79,9 +79,9 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 <b.Icono className="h-5 w-5" />
               </div>
               <div>
-                <h5 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
+                <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
                   {b.titulo}
-                </h5>
+                </h3>
                 <p className="text-[11px] text-stone-400">{b.subtitulo}</p>
               </div>
             </div>

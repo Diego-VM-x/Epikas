@@ -41,6 +41,8 @@ vi.mock("firebase/firestore", () => ({
 }));
 
 import DetalleModal from "../components/DetalleModal";
+import ColeccionesHistorias from "../components/ColeccionesHistorias";
+import { COLECCIONES_DEFAULT } from "../lib/colecciones";
 import type { Producto } from "../types";
 import { guardarProducto, mapearProducto } from "../lib/firestore/productos";
 import { guardarValoracion, listarValoraciones } from "../lib/valoraciones";
@@ -123,9 +125,25 @@ describe("detalle multimodal", () => {
     render(<DetalleModal producto={producto} onClose={vi.fn()} />);
     expect(screen.getByRole("button", { name: /agregar al carrito/i })).not.toBeNull();
     const whatsapp = screen.getByRole("link", { name: "Pedir por WhatsApp" });
-    expect(whatsapp.className).toContain("bg-emerald-600");
+    expect(whatsapp.className).toContain("bg-emerald-700");
+    expect(whatsapp.className).not.toContain("bg-emerald-600");
     expect(whatsapp.querySelector("svg")).not.toBeNull();
     expect(whatsapp.querySelector('path[d^="M20.5 11.5"]')).not.toBeNull();
+  });
+
+  it("el CTA de WhatsApp en la historia de colección usa el verde oscuro accesible", () => {
+    render(
+      <ColeccionesHistorias
+        coleccion={{ ...COLECCIONES_DEFAULT[0], producto_ids: ["p-1"] }}
+        productos={[producto]}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const cta = screen.getByRole("link", { name: /pedir por whatsapp/i });
+    expect(cta.className).toContain("bg-emerald-700");
+    expect(cta.className).not.toContain("bg-emerald-600");
+    expect(cta.querySelector("svg")).not.toBeNull();
   });
 
   it("permite al usuario elegir 4 estrellas y publicar su valoración", async () => {

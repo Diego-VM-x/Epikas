@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
@@ -12,6 +13,8 @@ vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 
 import Header from "../components/Header";
+import Sacramentos from "../components/Sacramentos";
+import Footer from "../components/Footer";
 import { trackEvent } from "../lib/analytics";
 
 afterEach(() => {
@@ -160,7 +163,8 @@ describe("controles superiores de la cabecera", () => {
   it("destaca el botón verde de WhatsApp y el logo", () => {
     renderHeader();
     const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
-    expect(whatsapp.className).toContain("bg-emerald-600");
+    expect(whatsapp.className).toContain("bg-emerald-700");
+    expect(whatsapp.className).not.toContain("bg-emerald-600");
     const logo = screen.getByTestId("header-logo") as HTMLImageElement;
     expect(logo.className).toContain("drop-shadow");
     expect(logo.className).toContain("h-12");
@@ -173,7 +177,8 @@ describe("controles superiores de la cabecera", () => {
     expect(acciones.className).toContain("lg:flex");
 
     const whatsapp = screen.getByRole("link", { name: /contacta por whatsapp/i });
-    expect(whatsapp.className).toContain("bg-emerald-600");
+    expect(whatsapp.className).toContain("bg-emerald-700");
+    expect(whatsapp.className).not.toContain("bg-emerald-600");
     expect(whatsapp.className).not.toContain("hidden");
     expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain("2xl:hidden");
   });
@@ -190,7 +195,8 @@ describe("controles superiores de la cabecera", () => {
     // Un único acceso a WhatsApp (el circular de la barra), sin duplicados.
     const enlaces = screen.getAllByRole("link", { name: /contacta por whatsapp/i });
     expect(enlaces).toHaveLength(1);
-    expect(enlaces[0].className).toContain("bg-emerald-600");
+    expect(enlaces[0].className).toContain("bg-emerald-700");
+    expect(enlaces[0].className).not.toContain("bg-emerald-600");
   });
 
   it("oculta el panel de administración a usuarios normales", () => {
@@ -407,5 +413,55 @@ describe("controles superiores de la cabecera", () => {
     fireEvent.click(fila);
     expect(localStorage.getItem("epikas_animaciones")).toBe("off");
     expect(cabecera.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("accesibilidad (Lighthouse)", () => {
+  it("el nombre accesible del botón de moneda incluye el texto visible", () => {
+    renderHeader();
+    const boton = screen.getByRole("button", { name: /cambiar moneda/i });
+    const visible = boton.textContent?.trim() ?? "";
+
+    expect(visible).toBe("USD $");
+    expect(boton.getAttribute("aria-label")).toContain(visible);
+    expect(boton.getAttribute("aria-label")).toMatch(/cambiar moneda/i);
+  });
+
+  it("ningún CTA de WhatsApp de los componentes propios usa bg-emerald-600", () => {
+    const archivos = [
+      "src/components/Header.tsx",
+      "src/components/Catalogo.tsx",
+      "src/components/Sacramentos.tsx",
+      "src/components/Footer.tsx",
+      "src/components/DetalleModal.tsx",
+      "src/components/ColeccionesHistorias.tsx",
+      "src/components/Colecciones.tsx",
+    ];
+
+    for (const archivo of archivos) {
+      const fuente = readFileSync(archivo, "utf8");
+      expect(fuente, `${archivo} no debe usar bg-emerald-600`).not.toContain("bg-emerald-600");
+    }
+  });
+
+  it("los CTAs de Sacramentos usan el verde oscuro accesible", () => {
+    render(<Sacramentos />);
+
+    const ctas = [
+      screen.getByRole("link", { name: /hablar con un diseñador/i }),
+      screen.getByRole("button", { name: /enviar solicitud/i }),
+    ];
+    ctas.forEach((cta) => {
+      expect(cta.className).toContain("bg-emerald-700");
+      expect(cta.className).not.toContain("bg-emerald-600");
+    });
+  });
+
+  it("el pie usa encabezados jerárquicos sin saltos", () => {
+    render(<Footer esAdmin={false} onCategoria={vi.fn()} onAdmin={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { level: 3, name: "Materiales honestos" })).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 5 })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 6 })).toBeNull();
   });
 });

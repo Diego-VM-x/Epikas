@@ -130,7 +130,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                 rel="noopener noreferrer"
                 aria-label="Hablar con un diseñador"
                 title="Hablar con un diseñador"
-                className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
+                className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 px-5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-800"
               >
                 <IconoWhatsApp className="h-5 w-5 shrink-0" />
                 <span>Hablar con un diseñador</span>
@@ -277,7 +277,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                 type="submit"
                 aria-label="Enviar solicitud por WhatsApp"
                 title="Enviar solicitud por WhatsApp"
-                className="mt-6 flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-5 text-sm font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-700"
+                className="mt-6 flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-emerald-700 px-5 text-sm font-semibold uppercase tracking-wider text-white shadow-lg transition hover:bg-emerald-800"
               >
                 <IconoEnviar className="h-5 w-5 shrink-0" />
                 <span>Enviar solicitud</span>

@@ -243,7 +243,7 @@ export default function ColeccionesHistorias({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Pedir por WhatsApp"
-                  className="flex grow items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
+                  className="flex grow items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
                 >
                   <IconoWhatsApp className="h-4 w-4 shrink-0" />
                   Pedir por WhatsApp

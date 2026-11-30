@@ -163,7 +163,7 @@ describe("visor de historias de colecciones", () => {
 
     const whatsapp = screen.getByRole("link", { name: /whatsapp/i });
     expect(whatsapp.getAttribute("href")).toContain("wa.me/");
-    expect(whatsapp.className).toContain("bg-emerald-600");
+    expect(whatsapp.className).toContain("bg-emerald-700");
 
     fireEvent.click(screen.getByRole("button", { name: /ver detalle/i }));
     expect(onVerProducto).toHaveBeenCalledWith(productos[0]);

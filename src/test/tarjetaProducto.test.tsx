@@ -95,8 +95,8 @@ describe("tarjeta de producto", () => {
     renderTarjeta(base);
     const enlace = screen.getByRole("link", { name: "Pedir por WhatsApp" });
     expect(enlace.getAttribute("aria-label")).toBe("Pedir por WhatsApp");
-    expect(enlace.className).toContain("bg-emerald-600");
-    expect(enlace.className).toContain("hover:bg-emerald-700");
+    expect(enlace.className).toContain("bg-emerald-700");
+    expect(enlace.className).toContain("hover:bg-emerald-800");
     expect(enlace.className).toContain("text-white");
     expect(enlace.className).toContain("h-11");
     expect(enlace.className).toContain("w-11");

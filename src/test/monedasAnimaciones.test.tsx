@@ -200,4 +200,11 @@ describe("Reveal y animaciones", () => {
     expect(css).not.toContain("scale(1.25)");
     expect(css).not.toContain("border-top-left-radius: 9999px");
   });
+
+  it("el dorado en cursiva sobre marfil es lo suficientemente oscuro", () => {
+    const css = readFileSync("src/index.css", "utf8");
+
+    expect(css).toMatch(/\.italic-gold\s*\{[^}]*color:\s*#8a6d1f\b/i);
+    expect(css).not.toMatch(/\.italic-gold\s*\{[^}]*color:\s*#d4af37\b/i);
+  });
 });

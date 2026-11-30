@@ -13,7 +13,9 @@ export default defineConfig({
     },
   },
   build: {
-    sourcemap: false,
+    // Source maps válidos para los bundles grandes: Lighthouse los pide y
+    // facilitan depurar incidencias en producción sin costo en tiempo de ejecución.
+    sourcemap: true,
     minify: true,
     rollupOptions: {
       output: {

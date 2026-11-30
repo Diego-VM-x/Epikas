@@ -474,7 +474,7 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
               rel="noreferrer"
               aria-label="Pedir por WhatsApp"
               title="Pedir por WhatsApp"
-              className="flex grow items-center justify-center gap-2.5 rounded-lg bg-emerald-600 px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-700 sm:grow-0"
+              className="flex grow items-center justify-center gap-2.5 rounded-lg bg-emerald-700 px-5 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-700/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-800 sm:grow-0"
             >
               <IconoWhatsApp className="h-5 w-5" />
               Pedir por WhatsApp

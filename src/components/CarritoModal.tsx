@@ -290,7 +290,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                   href={enlaceWhatsApp(mensajeWhatsApp)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="control-suave foco-oro mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-600/25 hover:-translate-y-0.5 hover:bg-emerald-700"
+                  className="control-suave foco-oro mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-700/25 hover:-translate-y-0.5 hover:bg-emerald-800"
                 >
                   <IconoWhatsApp className="h-5 w-5 shrink-0" />
                   Pedir por WhatsApp

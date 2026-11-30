@@ -96,7 +96,8 @@ describe("catálogo responsive", () => {
     const cta = screen.getByRole("link", { name: /Escríbenos por WhatsApp/i });
     expect(cta.getAttribute("href")).toContain("https://wa.me/");
     expect(cta.getAttribute("href")).not.toMatch(/🙏|%F0%9F%99%8F/);
-    expect(cta.className).toContain("bg-emerald-600");
+    expect(cta.className).toContain("bg-emerald-700");
+    expect(cta.className).not.toContain("bg-emerald-600");
     expect(cta.querySelector("svg")).not.toBeNull();
   });
 
@@ -114,6 +115,29 @@ describe("catálogo responsive", () => {
     expect((screen.getByRole("combobox", { name: "Material" }) as HTMLSelectElement).value).toBe(
       "todos",
     );
+  });
+
+  it("la etiqueta Filtrar usa un tono con contraste suficiente sobre blanco", () => {
+    renderCatalogo();
+    const filtrar = screen.getByText("Filtrar:");
+
+    expect(filtrar.className).toContain("text-stone-600");
+    expect(filtrar.className).not.toContain("text-stone-400");
+  });
+
+  it("todos los CTA de WhatsApp del catálogo usan el verde oscuro accesible", () => {
+    renderCatalogo();
+
+    const personalizar = screen.getByRole("link", { name: /personalizar obsequio/i });
+    expect(personalizar.className).toContain("bg-emerald-700");
+    expect(personalizar.className).not.toContain("bg-emerald-600");
+
+    const pedir = screen.getAllByRole("link", { name: /pedir por whatsapp/i });
+    expect(pedir.length).toBeGreaterThan(0);
+    pedir.forEach((cta) => {
+      expect(cta.className).toContain("bg-emerald-700");
+      expect(cta.className).not.toContain("bg-emerald-600");
+    });
   });
 
   it("todos los selects tienen nombre accesible", () => {

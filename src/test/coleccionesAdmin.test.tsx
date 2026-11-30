@@ -292,14 +292,33 @@ describe("colecciones editables", () => {
       />,
     );
 
-    const tarjetas = document.querySelectorAll("button");
+    const tarjetas = screen.getAllByRole("button", { name: /ver colección/i });
     expect(tarjetas.length).toBeGreaterThanOrEqual(5);
+    expect(tarjetas[0].getAttribute("aria-label")).toBeNull();
+    expect(tarjetas[0].textContent).toContain("Ver colección");
 
     fireEvent.click(tarjetas[0]);
     expect(screen.getByTestId("historia-coleccion")).not.toBeNull();
     expect(screen.getByText("Rosario Luz")).not.toBeNull();
     expect(onCategoria).not.toHaveBeenCalled();
     expect(irA).not.toHaveBeenCalled();
+  });
+
+  it("usa un h2 para el título y nombres accesibles derivados del texto visible", () => {
+    render(<Colecciones productos={productos} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Colecciones Destacadas del Atelier" }),
+    ).not.toBeNull();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+
+    const tarjetas = screen.getByTestId("colecciones-grid").querySelectorAll("button");
+    expect(tarjetas.length).toBeGreaterThanOrEqual(5);
+    tarjetas.forEach((tarjeta, i) => {
+      expect(tarjeta.getAttribute("aria-label")).toBeNull();
+      expect(tarjeta.textContent).toContain("Ver colección");
+      expect(tarjeta.textContent).toContain(COLECCIONES_DEFAULT[i].nombre);
+    });
   });
 
   it("guarda desde el administrador el tipo de prenda seleccionado", async () => {
