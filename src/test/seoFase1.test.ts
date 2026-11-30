@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
@@ -317,8 +317,9 @@ describe("configuración de despliegue (fase 1)", () => {
       rewrites: { source: string; destination: string }[];
       headers: unknown[];
     };
-    // El rewrite específico va primero: Vercel puede servir el archivo estático
-    // antes que un rewrite, por eso public/sitemap.xml se mantiene como fallback.
+    // Vercel sirve archivos estáticos de public/ ANTES que los rewrites: si
+    // public/sitemap.xml existe, el endpoint dinámico nunca se ejecuta.
+    expect(existsSync(resolve(process.cwd(), "public/sitemap.xml"))).toBe(false);
     expect(vercel.rewrites[0]).toEqual({ source: "/sitemap.xml", destination: "/api/sitemap" });
     expect(vercel.rewrites).toContainEqual({
       source: "/((?!api/).*)",
