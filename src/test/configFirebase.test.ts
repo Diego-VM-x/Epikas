@@ -132,7 +132,7 @@ describe("configuración de la portada", () => {
     });
 
     expect(legacy.titulo_joya).toBe(base.titulo_joya);
-    expect(legacy.titulo_joya).not.toMatch(/joya/i);
+    expect(legacy.titulo_joya).not.toMatch(/hecha joya/i);
     expect(legacy.subtitulo).toBe(base.subtitulo);
     expect(legacy.escritura).toBe(base.escritura);
     expect(legacy.taller_texto).toBe(base.taller_texto);

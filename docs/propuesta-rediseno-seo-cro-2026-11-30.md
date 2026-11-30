@@ -133,4 +133,9 @@ Estructura objetivo (slugs concretos sobre el catálogo real **una vez confirmad
 
 ## 10. Estado de implementación
 
-**Confirmado el 2026-11-30.** Orden de ejecución acordado: (1) copy honesto y catálogo con estados vacíos, (2) canonical/metadatos/sitemap/schema, (3) ajustes visuales artesanales, (4) accesibilidad, (5) migración futura a Next.js por fases. El usuario cargará los productos reales antes de publicar el catálogo definitivo; mientras tanto no se inventan productos ni precios.
+**Fase 1 implementada y desplegada (2026-11-30).**
+
+- **Implementado:** copy honesto en HTML/cabecera/pie/sección/colecciones/WhatsApp; saneamiento de configuración y colecciones guardadas; catálogo con estado vacío y un solo CTA principal; canonical y metadatos por ruta; `Product`/`BreadcrumbList` con disponibilidad real; `/api/sitemap` dinámico; materiales honestos (`acero-inoxidable`, `piedras-naturales`, `otro`); accesibilidad de selects y encabezados; timeout de pruebas ampliado a 20 s para equipos lentos.
+- **Evidencia:** `npm test` → 42 archivos / 246 tests; `typecheck` limpio; `lint` 0 errores; `build` correcto. En producción: título `Epikas · Bisutería Artesanal Católica`, 0 palabras prohibidas en `/` y `/producto/test`, sitemap dinámico con producto, canonical por producto y Lighthouse Accessibility 0.95 / Best Practices 1 / SEO 1.
+- **Recomendado (siguiente fase):** migración a Next.js App Router con `generateStaticParams`, `next/image`, `next/font` y rutas de categoría; FAQ y guías de cuidado; checkout real si se confirma proveedor de pago.
+- **[TODO: confirmar]:** productos reales, país/ciudad para SEO local, plazos de envío, política de devoluciones y método de pago. El usuario cargará el catálogo real; no se han inventado productos ni precios.

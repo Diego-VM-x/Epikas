@@ -96,6 +96,14 @@ describe("colecciones editables", () => {
     expect(anillos.nombre).toBe(porDefecto.nombre);
     expect(anillos.subtitulo).toBe(porDefecto.subtitulo);
     expect(anillos.descripcion).toBe(porDefecto.descripcion);
+
+    const collaresPorDefecto = COLECCIONES_DEFAULT.find((c) => c.id === "collares")!;
+    const conJoya = leerColecciones({
+      colecciones: [{ id: "collares", descripcion: "Llevar la fe como una joya cotidiana" }],
+    });
+    expect(conJoya.find((c) => c.id === "collares")!.descripcion).toBe(
+      collaresPorDefecto.descripcion,
+    );
   });
 
   it("mezcla los valores guardados por id y conserva los valores por defecto", () => {

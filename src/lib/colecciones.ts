@@ -18,7 +18,7 @@ const MAX_PRODUCTOS_DEFAULT = 6;
 
 /** Copy heredado que no debe volver a mostrarse (metales, lujo, bendiciones). */
 const COPY_PROHIBIDO =
-  /\b(lujo|alta joyería|joyería fina|piedras preciosas|metales preciosos|inversión)\b|\b(oro|plata)(\s|\.)|\bbendecid|\bbendición|18\s*quilates|baño de oro/i;
+  /\b(lujo|alta joyería|joyería fina|joya|piedras preciosas|metales preciosos|inversión)\b|\b(oro|plata)(\s|\.)|\bbendecid|\bbendición|18\s*quilates|baño de oro/i;
 
 function textoHonesto(valor: unknown, porDefecto: string): string {
   if (typeof valor !== "string") return porDefecto;
