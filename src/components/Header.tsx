@@ -348,7 +348,7 @@ export default function Header({
               onClick={onCarritoClick}
               aria-label="Carrito de compras"
               title="Carrito de compras"
-              className="control-suave foco-oro relative hidden min-h-11 items-center gap-2 rounded-full bg-oro-400 px-3.5 py-1.5 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 hover:-translate-y-0.5 hover:bg-oro-300 lg:inline-flex"
+              className="control-suave foco-oro relative inline-flex h-11 w-11 min-h-11 items-center justify-center gap-2 rounded-full bg-oro-400 px-0 py-0 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 hover:-translate-y-0.5 hover:bg-oro-300 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
             >
               <IconoBolsa className="h-5 w-5" />
               <span className="sr-only">Carrito</span>

@@ -151,7 +151,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                       key={c.id}
                       type="button"
                       onClick={() => cambiarCategoria(c.id)}
-                      className={`rounded-xl border px-3 py-3 text-center text-xs font-semibold transition ${
+                      className={`min-h-11 rounded-xl border px-3 py-3 text-center text-xs font-semibold transition ${
                         categoria === c.id
                           ? "border-oro-500 bg-oro-400 text-vino-950"
                           : "border-stone-200 text-stone-600 hover:border-oro-400"
@@ -171,7 +171,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                       key={op}
                       type="button"
                       onClick={() => setMotivo(op)}
-                      className={`rounded-full border px-4 py-2 text-xs font-medium transition ${
+                      className={`min-h-11 rounded-full border px-4 py-2 text-xs font-medium transition ${
                         motivo === op
                           ? "border-vino-900 bg-vino-900 text-oro-200"
                           : "border-stone-200 text-stone-600 hover:border-oro-400"

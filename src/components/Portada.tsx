@@ -126,7 +126,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
     <section
       id="inicio"
       aria-label="Portada de Epikas"
-      className="relative flex min-h-svh flex-col justify-center overflow-hidden border-b border-oro-500/20 bg-vino-950 pb-10 pt-24 text-white sm:pt-28 lg:pb-12 lg:pt-32"
+      className="relative flex min-h-[min(78svh,620px)] flex-col justify-center overflow-hidden border-b border-oro-500/20 bg-vino-950 pb-8 pt-20 text-white sm:min-h-svh sm:pb-10 sm:pt-28 lg:pt-32"
       style={estiloFondo}
     >
       {/* Velo de lectura: garantiza contraste sobre cualquier banner elegido */}
@@ -134,7 +134,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
 
       <div
         data-testid="hero-copia"
-        className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-7 px-4 text-center sm:gap-9 sm:px-6 lg:px-8"
+        className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-5 px-4 text-center sm:gap-9 sm:px-6 lg:px-8"
       >
         {/* 1 · Insignias */}
         <Reveal delay={0} className="w-full">
@@ -173,7 +173,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
         {/* 2 · Titular */}
         <Reveal delay={80} className="w-full">
           <div className="group relative mx-auto w-full text-center">
-            <h1 className="mx-auto text-center font-display text-[clamp(2.75rem,6vw,5.5rem)] font-semibold leading-[1.12] tracking-wide text-white">
+            <h1 className="mx-auto text-center font-display text-[clamp(2.25rem,8vw,5.5rem)] font-semibold leading-[1.12] tracking-wide text-white">
               {config.titulo_linea1}
               <br />
               {config.titulo_linea2}{" "}
@@ -297,7 +297,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
                   onCancel={() => setEditing(null)}
                 />
               )}
-              <span className="font-serif text-[11px] italic text-oro-300">
+              <span className="hidden font-serif text-[11px] italic text-oro-300 sm:inline">
                 Artesanía Mexicana de Fe
               </span>
             </div>
@@ -325,7 +325,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
               href={enlaceWhatsApp(mensajeEncargo())}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-oro-500/50 bg-vino-900/70 px-7 text-sm font-semibold uppercase tracking-[0.12em] text-marfil-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-oro-400 hover:bg-vino-800 hover:shadow-xl hover:shadow-vino-950/40 active:translate-y-0 active:bg-vino-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-16"
+              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-oro-500/50 bg-vino-900/70 px-7 text-sm font-semibold uppercase tracking-[0.12em] text-marfil-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-oro-400 hover:bg-vino-800 hover:shadow-xl hover:shadow-vino-950/40 active:translate-y-0 active:bg-vino-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-16 max-sm:min-h-11 max-sm:border-transparent max-sm:bg-transparent max-sm:px-3 max-sm:text-xs max-sm:shadow-none max-sm:hover:bg-transparent max-sm:hover:shadow-none max-sm:active:bg-transparent"
             >
               <IconoWhatsApp className="h-5 w-5 text-emerald-400" />
               <span>Encargo personalizado</span>

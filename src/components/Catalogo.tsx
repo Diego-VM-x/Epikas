@@ -108,6 +108,9 @@ export default function Catalogo({
   const [pagina, setPagina] = useState(1);
   const [materialGrupo, setMaterialGrupo] = useState<MaterialGrupo | "todos">("todos");
   const [ocasion, setOcasion] = useState<Ocasion | "todos">("todos");
+  // En móvil los filtros avanzados se colapsan: la primera pantalla del catálogo
+  // debe mostrar piezas, no solo controles. En md+ siempre están visibles.
+  const [masFiltros, setMasFiltros] = useState(false);
 
   useEffect(() => {
     setPagina(1);
@@ -192,9 +195,18 @@ export default function Catalogo({
           </p>
         </Reveal>
 
+        {visibles.length > 0 && (
+          <p className="mb-3 text-[11px] font-medium text-stone-500 sm:hidden">
+            Mostrando{" "}
+            <strong>
+              {rangoDesde}–{rangoHasta} de {visibles.length} piezas
+            </strong>
+          </p>
+        )}
+
         {/* Filter Toolbar */}
         <Reveal delay={80}>
-          <div className="mb-10 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:mb-10 sm:p-5">
             <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
               {/* Search */}
               <div className="relative md:col-span-4">
@@ -211,67 +223,97 @@ export default function Catalogo({
                 />
               </div>
 
-              {/* Material dropdown */}
-              <div className="md:col-span-3">
-                <select
-                  value={materialGrupo}
-                  onChange={(e) => setMaterialGrupo(e.target.value as MaterialGrupo | "todos")}
-                  aria-label="Material"
-                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+              {/* Mobile: solo búsqueda y categorías; el resto se despliega a demanda. */}
+              <button
+                type="button"
+                onClick={() => setMasFiltros((abierto) => !abierto)}
+                aria-expanded={masFiltros}
+                aria-controls="filtros-avanzados"
+                className="foco-oro flex min-h-11 items-center justify-between rounded-xl border border-stone-200 bg-marfil-50 px-3 text-xs font-semibold text-stone-700 md:hidden"
+              >
+                Más filtros (material, ocasión, orden)
+                <svg
+                  viewBox="0 0 24 24"
+                  className={`h-4 w-4 transition-transform ${masFiltros ? "rotate-180" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
                 >
-                  <option value="todos">Material: Todos</option>
-                  {MATERIAL_GRUPOS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
 
-              {/* Occasion dropdown */}
-              <div className="md:col-span-3">
-                <select
-                  value={ocasion}
-                  onChange={(e) => setOcasion(e.target.value as Ocasion | "todos")}
-                  aria-label="Ocasión"
-                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                >
-                  <option value="todos">Ocasión: Todos los sacramentos</option>
-                  {OCASIONES.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <div
+                id="filtros-avanzados"
+                className={`grid grid-cols-1 items-center gap-4 overflow-hidden transition-all duration-300 md:flex md:gap-4 md:overflow-visible ${
+                  masFiltros
+                    ? "max-h-96 opacity-100"
+                    : "max-h-0 opacity-0 md:max-h-none md:opacity-100"
+                }`}
+              >
+                {/* Material dropdown */}
+                <div className="md:flex-1">
+                  <select
+                    value={materialGrupo}
+                    onChange={(e) => setMaterialGrupo(e.target.value as MaterialGrupo | "todos")}
+                    aria-label="Material"
+                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  >
+                    <option value="todos">Material: Todos</option>
+                    {MATERIAL_GRUPOS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              {/* Sort */}
-              <div className="md:col-span-2">
-                <select
-                  value={orden}
-                  onChange={(e) => setOrden(e.target.value as TipoOrden)}
-                  aria-label="Ordenar"
-                  className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                >
-                  {OPCIONES_ORDEN.map((op) => (
-                    <option key={op.id} value={op.id}>
-                      {op.label}
-                    </option>
-                  ))}
-                </select>
+                {/* Occasion dropdown */}
+                <div className="md:flex-1">
+                  <select
+                    value={ocasion}
+                    onChange={(e) => setOcasion(e.target.value as Ocasion | "todos")}
+                    aria-label="Ocasión"
+                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  >
+                    <option value="todos">Ocasión: Todos los sacramentos</option>
+                    {OCASIONES.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Sort */}
+                <div className="md:flex-1">
+                  <select
+                    value={orden}
+                    onChange={(e) => setOrden(e.target.value as TipoOrden)}
+                    aria-label="Ordenar"
+                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  >
+                    {OPCIONES_ORDEN.map((op) => (
+                      <option key={op.id} value={op.id}>
+                        {op.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 
             {/* Category Chips */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap text-xs sm:flex-wrap sm:overflow-visible">
                 <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-stone-600">
                   Filtrar:
                 </span>
                 <button
                   onClick={() => onCategoria("todos")}
                   aria-pressed={categoria === "todos"}
-                  className={`transicion-suave foco-oro min-h-11 rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
+                  className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
                     categoria === "todos"
                       ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                       : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -284,7 +326,7 @@ export default function Catalogo({
                     key={c.id}
                     onClick={() => onCategoria(c.id)}
                     aria-pressed={categoria === c.id}
-                    className={`transicion-suave foco-oro min-h-11 rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
+                    className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
                       categoria === c.id
                         ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                         : "bg-stone-100 text-stone-700 hover:bg-stone-200"
@@ -295,7 +337,7 @@ export default function Catalogo({
                 ))}
               </div>
               {visibles.length > 0 && (
-                <div className="text-[11px] font-medium text-stone-500">
+                <div className="hidden text-[11px] font-medium text-stone-500 sm:block">
                   Mostrando{" "}
                   <strong>
                     {rangoDesde}–{rangoHasta} de {visibles.length} piezas
@@ -308,7 +350,7 @@ export default function Catalogo({
 
         {/* Products Grid */}
         {visibles.length === 0 ? (
-          <div className="animar-entrada mt-16 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-20 text-center">
+          <div className="animar-entrada mt-10 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-12 text-center sm:mt-16 sm:py-20">
             <IconoBuscar className="h-12 w-12 text-oro-500/50" />
             <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
               Todavía no tenemos piezas publicadas
@@ -342,7 +384,7 @@ export default function Catalogo({
           <>
             <div
               data-testid="catalogo-grid"
-              className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-6"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-6"
             >
               {paginados.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 3) * 100}>
@@ -563,7 +605,7 @@ function Tarjeta({
           }}
           aria-label={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
           title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
-          className={`transicion-suave foco-oro absolute right-3 top-14 flex h-9 w-9 items-center justify-center rounded-full shadow-lg active:scale-95 motion-reduce:active:scale-100 ${
+          className={`transicion-suave foco-oro absolute right-3 top-14 flex h-11 w-11 items-center justify-center rounded-full shadow-lg active:scale-95 motion-reduce:active:scale-100 ${
             favorito
               ? "bg-oro-400 text-vino-950"
               : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
@@ -630,7 +672,7 @@ function Tarjeta({
             onClick={onVer}
             aria-label="Ver"
             title="Ver detalles"
-            className="control-suave foco-oro inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+            className="control-suave foco-oro inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
           >
             <IconoOjo className="h-4 w-4 shrink-0" />
             <span>Ver</span>
