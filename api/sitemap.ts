@@ -12,6 +12,12 @@ interface RespuestaAPI {
   send(body: unknown): void;
 }
 
+/** Forma mínima de un documento de Firestore; evita depender de la versión de typings. */
+interface DocumentoProducto {
+  id: string;
+  data(): Record<string, unknown>;
+}
+
 const SITE_URL_POR_DEFECTO = "https://epikas.vercel.app";
 const LIMITE_PRODUCTOS = 1000;
 const TIPO_XML = "application/xml; charset=utf-8";
@@ -79,7 +85,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       { loc: `${siteUrl}/` },
       { loc: `${siteUrl}/privacidad` },
       { loc: `${siteUrl}/terminos` },
-      ...instantanea.docs.map((documento) => {
+      ...instantanea.docs.map((documento: DocumentoProducto) => {
         const datos = (documento.data() ?? {}) as Record<string, unknown>;
         const slug = typeof datos.slug === "string" ? datos.slug.trim() : "";
         return {

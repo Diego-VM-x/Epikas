@@ -21,6 +21,12 @@ interface CuerpoValoracion {
   comentario?: string;
 }
 
+/** Forma mínima de un documento de Firestore; evita depender de la versión de typings. */
+interface DocumentoValoracion {
+  id: string;
+  data(): Record<string, unknown>;
+}
+
 const ID_PRODUCTO = /^[A-Za-z0-9_-]{1,128}$/;
 function tieneControl(valor: string): boolean {
   for (const caracter of valor) {
@@ -126,7 +132,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
         .where("productoId", "==", productoId)
         .limit(200)
         .get();
-      const valoraciones = snap.docs.map((doc) => {
+      const valoraciones = snap.docs.map((doc: DocumentoValoracion) => {
         const data = doc.data();
         return {
           id: doc.id,
@@ -175,7 +181,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
 
       const coleccion = obtenerFirestore().collection("valoraciones");
       const existentes = await coleccion.where("productoId", "==", id).limit(200).get();
-      if (existentes.docs.some((doc) => doc.data().uid === uid)) {
+      if (existentes.docs.some((doc: DocumentoValoracion) => doc.data().uid === uid)) {
         res.status(409).json({ error: "Ya valoraste esta pieza" });
         return;
       }
