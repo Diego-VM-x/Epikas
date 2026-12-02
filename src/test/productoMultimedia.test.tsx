@@ -99,6 +99,24 @@ describe("detalle multimodal", () => {
     expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/detalle.jpg");
   });
 
+  it("muestra la imagen principal completa, sin recuadro ni margen", () => {
+    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+    const imagen = screen.getByTestId("imagen-principal");
+    const marco = imagen.parentElement as HTMLElement;
+    const galeria = marco.parentElement as HTMLElement;
+
+    expect(imagen.className).toContain("object-contain");
+    expect(imagen.className).not.toContain("object-cover");
+    expect(imagen.className).not.toContain("aspect-[4/5]");
+    expect(marco.className).not.toContain("p-2");
+    expect(marco.className).not.toContain("border");
+    expect(marco.className).not.toContain("rounded");
+    expect(galeria.className).not.toContain("patron-cruces");
+    expect(galeria.className).not.toContain("bg-vino-950");
+    expect(galeria.className).not.toContain("p-4");
+    expect(galeria.className).not.toContain("p-6");
+  });
+
   it("usa imagen como portada cuando no hay imagenes", () => {
     render(<DetalleModal producto={{ ...producto, imagenes: undefined }} onClose={vi.fn()} />);
     expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/cover.jpg");

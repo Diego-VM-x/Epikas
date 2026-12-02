@@ -167,16 +167,14 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
         className="animar-panel relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_24px_70px_rgba(10,3,7,0.6)] md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]"
       >
         {/* Galería */}
-        <div className="patron-cruces relative flex flex-col items-center justify-center gap-4 bg-vino-950 p-4 sm:p-6">
-          <div className="relative w-full max-w-[330px]">
-            <div className="overflow-hidden rounded-lg border border-oro-400/30 bg-vino-900 p-2">
-              <ImagenSegura
-                src={urlImagen(imagenes[indiceImagen] ?? "")}
-                alt={`${producto.nombre} - imagen ${indiceImagen + 1}`}
-                data-testid="imagen-principal"
-                className="aspect-[4/5] w-full rounded-lg object-cover"
-              />
-            </div>
+        <div className="relative flex flex-col items-center justify-center gap-3">
+          <div className="relative w-full">
+            <ImagenSegura
+              src={urlImagen(imagenes[indiceImagen] ?? "")}
+              alt={`${producto.nombre} - imagen ${indiceImagen + 1}`}
+              data-testid="imagen-principal"
+              className="block h-auto w-full object-contain"
+            />
             {imagenes.length > 1 && (
               <>
                 <button
