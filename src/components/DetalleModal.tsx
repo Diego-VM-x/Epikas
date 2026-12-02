@@ -52,8 +52,6 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
   const [valoracionesRemotas, setValoracionesRemotas] = useState<ValoracionRemota[]>([]);
   const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(0);
   const [hoverEstrellas, setHoverEstrellas] = useState(0);
-  const [autor, setAutor] = useState("");
-  const [comentario, setComentario] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState(false);
@@ -63,8 +61,6 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
     setIndiceImagen(0);
     setEstrellasSeleccionadas(0);
     setHoverEstrellas(0);
-    setAutor("");
-    setComentario("");
     setError("");
     setExito(false);
     setEnviando(false);
@@ -141,15 +137,15 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
     setError("");
     try {
       const creada = await guardarValoracion(producto.id, {
-        autor: autor.trim() || user.nombre || user.email || "Anónimo",
+        // El nombre se deriva de la sesión: el usuario solo elige estrellas.
+        autor: user.nombre || user.email || "Anónimo",
         estrellas: estrellasSeleccionadas,
-        comentario: comentario.trim() || undefined,
+        comentario: "",
       });
       setValoracionesRemotas((prev) => [...prev, creada]);
       setExito(true);
       setEstrellasSeleccionadas(0);
       setHoverEstrellas(0);
-      setComentario("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar la valoración");
     } finally {
@@ -324,11 +320,7 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
                           />
                         ))}
                       </span>
-                      <span className="text-xs font-semibold text-white">{v.autor}</span>
                     </div>
-                    {v.comentario && (
-                      <p className="mt-1 text-xs leading-relaxed text-pearl/60">{v.comentario}</p>
-                    )}
                   </li>
                 ))}
               </ul>
@@ -375,27 +367,6 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
                       </button>
                     );
                   })}
-                </div>
-
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    aria-label="Tu nombre"
-                    value={autor}
-                    maxLength={60}
-                    placeholder="Tu nombre"
-                    onChange={(e) => setAutor(e.target.value)}
-                    className="transicion-suave w-full rounded-lg border border-oro-400/30 bg-vino-950/60 px-3 py-2 text-sm text-white placeholder:text-pearl/40 focus:border-oro-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transition-none"
-                  />
-                  <textarea
-                    aria-label="Tu comentario"
-                    value={comentario}
-                    maxLength={500}
-                    rows={2}
-                    placeholder="Cuéntanos qué te pareció"
-                    onChange={(e) => setComentario(e.target.value)}
-                    className="transicion-suave w-full resize-none rounded-lg border border-oro-400/30 bg-vino-950/60 px-3 py-2 text-sm text-white placeholder:text-pearl/40 focus:border-oro-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transition-none"
-                  />
                 </div>
 
                 <button

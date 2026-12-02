@@ -156,6 +156,7 @@ export default function AuthModal({ abierto, modoInicial = "login", onClose }: A
 
           <div className="mt-4">
             <button
+              type="button"
               onClick={handleGoogle}
               disabled={loading}
               className="w-full rounded-full bg-white py-3 text-sm font-medium text-vino-900 border border-tinta/15 hover:bg-gray-50 transition-all disabled:opacity-50 flex items-center justify-center gap-2"

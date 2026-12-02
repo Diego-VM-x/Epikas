@@ -115,9 +115,10 @@ describe("detalle multimodal", () => {
 
     expect(screen.getByTestId("promedio-valoraciones").textContent).toBe("4.5");
     expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("2 valoraciones");
-    expect(screen.getByText("Ana")).not.toBeNull();
-    expect(screen.getByText("Hermoso")).not.toBeNull();
-    expect(screen.getByText("Luis")).not.toBeNull();
+    // El apartado de valoraciones muestra solo estrellas: sin nombre ni comentario.
+    expect(screen.queryByText("Ana")).toBeNull();
+    expect(screen.queryByText("Hermoso")).toBeNull();
+    expect(screen.queryByText("Luis")).toBeNull();
     expect(screen.getAllByTestId("valoracion")).toHaveLength(2);
   });
 
@@ -146,22 +147,23 @@ describe("detalle multimodal", () => {
     expect(cta.querySelector("svg")).not.toBeNull();
   });
 
-  it("permite al usuario elegir 4 estrellas y publicar su valoración", async () => {
+  it("permite al usuario elegir 4 estrellas y publicar solo las estrellas", async () => {
     render(<DetalleModal producto={producto} onClose={vi.fn()} />);
 
+    expect(screen.queryByLabelText("Tu nombre")).toBeNull();
+    expect(screen.queryByLabelText("Tu comentario")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Valorar con 4 estrellas" }));
     expect(
       screen.getByRole("button", { name: "Valorar con 4 estrellas" }).getAttribute("aria-pressed"),
     ).toBe("true");
-    fireEvent.change(screen.getByLabelText("Tu nombre"), { target: { value: "Marta" } });
-    fireEvent.change(screen.getByLabelText("Tu comentario"), { target: { value: "Preciosa" } });
     fireEvent.click(screen.getByRole("button", { name: "Publicar valoración" }));
 
     expect(await screen.findByText("¡Gracias por tu valoración!")).not.toBeNull();
-    expect(guardarValoracion).toHaveBeenCalledWith(
-      "p-1",
-      expect.objectContaining({ autor: "Marta", estrellas: 4, comentario: "Preciosa" }),
-    );
+    expect(guardarValoracion).toHaveBeenCalledWith("p-1", {
+      autor: "Marta",
+      estrellas: 4,
+      comentario: "",
+    });
   });
 
   it("incorpora las valoraciones remotas al promedio y a la cantidad", async () => {
@@ -178,7 +180,8 @@ describe("detalle multimodal", () => {
 
     render(<DetalleModal producto={producto} onClose={vi.fn()} />);
 
-    expect(await screen.findByText("Remote")).not.toBeNull();
+    expect(await screen.findByTestId("promedio-valoraciones")).not.toBeNull();
+    expect(screen.queryByText("Remote")).toBeNull();
     expect(screen.getByTestId("promedio-valoraciones").textContent).toBe("4.0");
     expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("3 valoraciones");
     expect(screen.getAllByTestId("valoracion")).toHaveLength(3);
