@@ -13,6 +13,8 @@ import PageMeta from "./components/PageMeta";
 import ScrollProgress from "./components/ScrollProgress";
 import Toast, { type AvisoToast } from "./components/Toast";
 import EpikasDynamicPage from "./components/EpikasDynamicPage";
+import CatalogoPage from "./components/CatalogoPage";
+import ProductoPage from "./components/ProductoPage";
 import { useProductos } from "./hooks/useProductos";
 import { useFavoritosSupabase } from "./hooks/useFavoritosSupabase";
 import { useCartSupabase } from "./hooks/useCartSupabase";
@@ -356,6 +358,8 @@ export default function App() {
             <Route path="/producto/:slug" element={<AppContent />} />
             <Route path="/privacidad" element={<AppContent />} />
             <Route path="/terminos" element={<AppContent />} />
+            <Route path="/catalogo" element={<CatalogoPage />} />
+            <Route path="/catalogo/:slug" element={<ProductoPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>
