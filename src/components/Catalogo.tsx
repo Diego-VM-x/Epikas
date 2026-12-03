@@ -223,13 +223,13 @@ export default function Catalogo({
 
   return (
     <section id="catalogo" className="bg-pearl-pattern py-14 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:max-w-[1760px] 2xl:max-w-[1920px]">
         {/* Section Header */}
-        <Reveal className="mb-10 text-center max-w-2xl mx-auto">
-          <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-600">
+        <Reveal className="mb-10 text-center max-w-4xl mx-auto">
+          <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.3em] text-oro-600 sm:text-xs">
             {eyebrow}
           </span>
-          <h2 className="font-display text-3xl font-medium tracking-tight text-stone-900 sm:text-5xl">
+          <h2 className="font-display text-4xl font-medium tracking-tight text-stone-900 sm:text-6xl lg:text-7xl">
             {title} <span className="italic-gold font-serif">{titleHighlight}</span>
           </h2>
           <p className="mt-3 text-xs font-light leading-relaxed text-stone-600 sm:text-sm">

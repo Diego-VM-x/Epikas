@@ -183,4 +183,13 @@ describe("catálogo responsive", () => {
     const ordenar = screen.getByRole("combobox", { name: "Ordenar" });
     expect(within(ordenar).getByRole("option", { name: "Mejor valoradas" })).not.toBeNull();
   });
+
+  it("amplía el ancho del catálogo y destaca su título", () => {
+    renderCatalogo();
+    const seccion = document.getElementById("catalogo") as HTMLElement;
+    const contenedor = seccion.firstElementChild as HTMLElement;
+    expect(contenedor.className).toContain("max-w-[1760px]");
+    const titulo = screen.getByRole("heading", { level: 2 });
+    expect(titulo.className).toContain("sm:text-6xl");
+  });
 });
