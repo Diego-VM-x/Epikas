@@ -34,7 +34,22 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        run: npm test
+        run: |
+          npm test > test-output.log 2>&1
+          resultado=$?
+          tail -n 200 test-output.log
+          exit $resultado
+
+      - name: Volcar salida de tests
+        if: always()
+        run: |
+          if [ -f test-output.log ]; then
+            echo '<details><summary>Salida de tests</summary>' >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 150 test-output.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo '</details>' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Pull Vercel environment
         run: |
