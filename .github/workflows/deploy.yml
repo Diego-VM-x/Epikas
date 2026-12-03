@@ -51,4 +51,12 @@ jobs:
 
       - name: Deploy Production (master)
         if: github.ref == 'refs/heads/master'
-        run: npx --yes vercel@66.2.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: |
+          npx --yes vercel@66.2.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN" > deploy.log 2>&1 || {
+            cat deploy.log
+            grep -Ei 'error|fail|unauthor|not found|missing|invalid' deploy.log | head -n 20 | while IFS= read -r linea; do
+              echo "::error::$linea"
+            done
+            exit 1
+          }
+          cat deploy.log
