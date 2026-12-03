@@ -34,14 +34,7 @@ jobs:
         run: npm run typecheck
 
       - name: Unit tests
-        run: |
-          npm test > test-output.log 2>&1 || {
-            grep -E 'FAIL|AssertionError|Error:|Test Files|Tests |Unhandled' test-output.log | head -n 25 | while IFS= read -r linea; do
-              echo "::error::$linea"
-            done
-            exit 1
-          }
-          tail -n 30 test-output.log
+        run: npm test
 
       - name: Pull Vercel environment
         run: |

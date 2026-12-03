@@ -14,7 +14,7 @@ export default defineConfig({
     hookTimeout: 20000,
     // El pool de forks por defecto agota la memoria del runner en CI; limitar
     // workers mantiene la suite verde sin cambiar el aislamiento por archivo.
-    maxWorkers: 2,
+    maxWorkers: 1,
     minWorkers: 1,
   },
 });
