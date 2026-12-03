@@ -12,5 +12,9 @@ export default defineConfig({
     // SectionManager renderizan 5 colecciones y pueden superar los 5s por defecto.
     testTimeout: 20000,
     hookTimeout: 20000,
+    // El pool de forks por defecto agota la memoria del runner en CI; limitar
+    // workers mantiene la suite verde sin cambiar el aislamiento por archivo.
+    maxWorkers: 2,
+    minWorkers: 1,
   },
 });
