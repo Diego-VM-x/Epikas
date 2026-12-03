@@ -6,6 +6,7 @@ type ValoracionBase = NonNullable<Producto["valoraciones"]>[number];
 /** Valoración devuelta por /api/valoraciones, compatible con Producto.valoraciones. */
 export interface ValoracionRemota extends ValoracionBase {
   id: string;
+  productoId: string;
   uid: string;
   comentario: string;
   fecha: string;
@@ -19,6 +20,7 @@ function mapear(raw: unknown): ValoracionRemota | null {
   const estrellas = Number(d.estrellas);
   return {
     id,
+    productoId: typeof d.productoId === "string" ? d.productoId : "",
     uid: typeof d.uid === "string" ? d.uid : "",
     autor: typeof d.autor === "string" ? d.autor : "",
     estrellas: Number.isFinite(estrellas) ? estrellas : 0,
@@ -37,6 +39,35 @@ export async function listarValoraciones(productoId: string): Promise<Valoracion
     return data.valoraciones.map(mapear).filter((v): v is ValoracionRemota => v !== null);
   } catch {
     return [];
+  }
+}
+
+/** Lista todas las valoraciones (catálogo). Devuelve [] si falla. */
+export async function listarTodasValoraciones(): Promise<ValoracionRemota[]> {
+  try {
+    const respuesta = await fetch("/api/valoraciones");
+    if (!respuesta.ok) return [];
+    const data = (await respuesta.json()) as { valoraciones?: unknown };
+    if (!Array.isArray(data.valoraciones)) return [];
+    return data.valoraciones.map(mapear).filter((v): v is ValoracionRemota => v !== null);
+  } catch {
+    return [];
+  }
+}
+
+/** Elimina la valoración del usuario autenticado. */
+export async function eliminarValoracion(productoId: string): Promise<void> {
+  const token = await auth.currentUser?.getIdToken();
+  if (!token) throw new Error("Inicia sesión para valorar");
+
+  const respuesta = await fetch("/api/valoraciones", {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ productoId }),
+  });
+  if (!respuesta.ok) {
+    const data = (await respuesta.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error || "No se pudo eliminar la valoración");
   }
 }
 

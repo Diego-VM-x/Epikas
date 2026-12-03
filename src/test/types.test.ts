@@ -74,6 +74,19 @@ describe("ordenarProductos", () => {
     expect(result[2].nuevo).toBe(false);
   });
 
+  it("orders by best rating using the reviews average", () => {
+    const calificaciones = {
+      "p-baja": { promedio: 3, cantidad: 2 },
+      "p-alta": { promedio: 5, cantidad: 1 },
+    };
+    const lista = [
+      { ...mockProductos[0], id: "p-baja" },
+      { ...mockProductos[0], id: "p-alta" },
+    ];
+    const resultado = ordenarProductos(lista, "valoracion-desc", calificaciones);
+    expect(resultado.map((p) => p.id)).toEqual(["p-alta", "p-baja"]);
+  });
+
   it("should return empty array when given empty array", () => {
     const result = ordenarProductos([], "precio-asc");
     expect(result).toEqual([]);

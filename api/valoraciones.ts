@@ -118,20 +118,17 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
   try {
     if (req.method === "GET") {
       const productoId = parametro(req, "producto");
-      if (!productoId) {
-        res.status(400).json({ error: "Falta el producto" });
-        return;
-      }
-      if (!ID_PRODUCTO.test(productoId)) {
+      // Sin parámetro se listan todas las valoraciones para el catálogo.
+      if (productoId && !ID_PRODUCTO.test(productoId)) {
         res.status(400).json({ error: "Producto inválido" });
         return;
       }
 
-      const snap = await obtenerFirestore()
-        .collection("valoraciones")
-        .where("productoId", "==", productoId)
-        .limit(200)
-        .get();
+      const coleccion = obtenerFirestore().collection("valoraciones");
+      const consulta = productoId
+        ? coleccion.where("productoId", "==", productoId).limit(200)
+        : coleccion.limit(500);
+      const snap = await consulta.get();
       const valoraciones = snap.docs.map((doc: DocumentoValoracion) => {
         const data = doc.data();
         return {
@@ -204,6 +201,31 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
         comentario: texto,
         fecha,
       });
+      return;
+    }
+
+    if (req.method === "DELETE") {
+      const uid = await verificarUsuario(req, res);
+      if (!uid) return;
+
+      const desdeCuerpo = (req.body as CuerpoValoracion | undefined)?.productoId;
+      const productoId =
+        parametro(req, "producto") || (typeof desdeCuerpo === "string" ? desdeCuerpo.trim() : "");
+      if (!ID_PRODUCTO.test(productoId)) {
+        res.status(400).json({ error: "Producto inválido" });
+        return;
+      }
+
+      const coleccion = obtenerFirestore().collection("valoraciones");
+      const existentes = await coleccion.where("productoId", "==", productoId).limit(200).get();
+      const propia = existentes.docs.find((doc: DocumentoValoracion) => doc.data().uid === uid);
+      if (!propia) {
+        res.status(404).json({ error: "No encontramos tu valoración" });
+        return;
+      }
+
+      await coleccion.doc(propia.id).delete();
+      res.status(200).json({ ok: true });
       return;
     }
 

@@ -5,7 +5,12 @@ import type { Producto, Valoracion } from "../types";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { urlImagen } from "../lib/galeria";
-import { guardarValoracion, listarValoraciones, type ValoracionRemota } from "../lib/valoraciones";
+import {
+  eliminarValoracion,
+  guardarValoracion,
+  listarValoraciones,
+  type ValoracionRemota,
+} from "../lib/valoraciones";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import {
@@ -55,6 +60,8 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [exito, setExito] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [exitoEliminacion, setExitoEliminacion] = useState(false);
 
   useEffect(() => {
     setCantidad(1);
@@ -63,7 +70,9 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
     setHoverEstrellas(0);
     setError("");
     setExito(false);
+    setExitoEliminacion(false);
     setEnviando(false);
+    setEliminando(false);
   }, [producto?.id]);
 
   useEffect(() => {
@@ -114,6 +123,10 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
     return combinadas;
   }, [producto?.valoraciones, valoracionesRemotas]);
 
+  const miValoracion = user
+    ? valoraciones.find((v) => "uid" in v && v.uid === user.uid)
+    : undefined;
+
   const cantidadValoraciones = valoraciones.length;
   const promedio = cantidadValoraciones
     ? valoraciones.reduce((suma, v) => suma + (Number(v.estrellas) || 0), 0) / cantidadValoraciones
@@ -153,6 +166,24 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
     }
   }
 
+  async function borrarValoracion() {
+    if (!producto || eliminando) return;
+    setEliminando(true);
+    setError("");
+    setExitoEliminacion(false);
+    try {
+      await eliminarValoracion(producto.id);
+      setValoracionesRemotas((prev) => prev.filter((v) => v.uid !== user?.uid));
+      setEstrellasSeleccionadas(0);
+      setHoverEstrellas(0);
+      setExitoEliminacion(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo eliminar la valoración");
+    } finally {
+      setEliminando(false);
+    }
+  }
+
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-8">
       <button
@@ -167,13 +198,13 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
         className="animar-panel relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_24px_70px_rgba(10,3,7,0.6)] md:grid-cols-[minmax(0,10fr)_minmax(0,12fr)]"
       >
         {/* Galería */}
-        <div className="relative flex flex-col items-center justify-center gap-3">
-          <div className="relative w-full">
+        <div className="relative flex flex-col items-center justify-center gap-3 p-4 sm:p-6">
+          <div className="relative w-full rounded-lg border border-oro-400/60 p-1.5">
             <ImagenSegura
               src={urlImagen(imagenes[indiceImagen] ?? "")}
               alt={`${producto.nombre} - imagen ${indiceImagen + 1}`}
               data-testid="imagen-principal"
-              className="block h-auto w-full object-contain"
+              className="block h-auto w-full rounded-md object-contain"
             />
             {imagenes.length > 1 && (
               <>
@@ -335,59 +366,65 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
             </h4>
 
             {user ? (
-              <div className="mt-3 space-y-3">
-                <div
-                  className="flex items-center gap-1"
-                  role="group"
-                  aria-label="Selector de estrellas"
-                  data-testid="selector-estrellas"
-                  onMouseLeave={() => setHoverEstrellas(0)}
-                >
-                  {Array.from({ length: 5 }, (_, i) => {
-                    const n = i + 1;
-                    return (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-label={`Valorar con ${n} estrellas`}
-                        aria-pressed={estrellasSeleccionadas === n}
-                        onClick={() => {
-                          setEstrellasSeleccionadas(n);
-                          setExito(false);
-                        }}
-                        onMouseEnter={() => setHoverEstrellas(n)}
-                        className="transicion-suave rounded-lg p-1 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transform-none motion-reduce:transition-none"
-                      >
-                        <Estrella
-                          llena={n <= (hoverEstrellas || estrellasSeleccionadas)}
-                          className="h-6 w-6"
-                        />
-                      </button>
-                    );
-                  })}
+              miValoracion ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-xs text-pearl/70">
+                    Ya valoraste esta pieza con {miValoracion.estrellas} estrellas.
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="Eliminar valoración"
+                    disabled={eliminando}
+                    onClick={borrarValoracion}
+                    className="transicion-suave rounded-lg border border-oro-400/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-oro-200 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-60"
+                  >
+                    Eliminar valoración
+                  </button>
                 </div>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  <div
+                    className="flex items-center gap-1"
+                    role="group"
+                    aria-label="Selector de estrellas"
+                    data-testid="selector-estrellas"
+                    onMouseLeave={() => setHoverEstrellas(0)}
+                  >
+                    {Array.from({ length: 5 }, (_, i) => {
+                      const n = i + 1;
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          aria-label={`Valorar con ${n} estrellas`}
+                          aria-pressed={estrellasSeleccionadas === n}
+                          onClick={() => {
+                            setEstrellasSeleccionadas(n);
+                            setExito(false);
+                          }}
+                          onMouseEnter={() => setHoverEstrellas(n)}
+                          className="transicion-suave rounded-lg p-1 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 motion-reduce:transform-none motion-reduce:transition-none"
+                        >
+                          <Estrella
+                            llena={n <= (hoverEstrellas || estrellasSeleccionadas)}
+                            className="h-6 w-6"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <button
-                  type="button"
-                  aria-label="Publicar valoración"
-                  disabled={enviando}
-                  onClick={publicarValoracion}
-                  className="transicion-suave rounded-lg bg-oro-400 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-vino-950 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-                >
-                  Publicar valoración
-                </button>
-
-                {exito && (
-                  <p role="status" className="text-xs font-semibold text-emerald-400">
-                    ¡Gracias por tu valoración!
-                  </p>
-                )}
-                {error && (
-                  <p role="alert" className="text-xs font-semibold text-red-300">
-                    {error}
-                  </p>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    aria-label="Publicar valoración"
+                    disabled={enviando}
+                    onClick={publicarValoracion}
+                    className="transicion-suave rounded-lg bg-oro-400 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-vino-950 hover:bg-oro-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-200 disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                  >
+                    Publicar valoración
+                  </button>
+                </div>
+              )
             ) : (
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <p className="text-xs text-pearl/70">Inicia sesión para valorar</p>
@@ -399,6 +436,21 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
                   Iniciar sesión
                 </button>
               </div>
+            )}
+            {exito && (
+              <p role="status" className="mt-3 text-xs font-semibold text-emerald-400">
+                ¡Gracias por tu valoración!
+              </p>
+            )}
+            {exitoEliminacion && (
+              <p role="status" className="mt-3 text-xs font-semibold text-emerald-400">
+                Valoración eliminada
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="mt-3 text-xs font-semibold text-red-300">
+                {error}
+              </p>
             )}
           </section>
 

@@ -6,6 +6,8 @@ const estado = vi.hoisted(() => ({
   limit: vi.fn(),
   get: vi.fn(),
   add: vi.fn(),
+  doc: vi.fn(),
+  delete: vi.fn(),
   jwtVerify: vi.fn(),
 }));
 
@@ -18,7 +20,12 @@ vi.mock("firebase-admin/app", () => ({
 vi.mock("firebase-admin/firestore", () => ({
   FieldValue: { serverTimestamp: vi.fn(() => "marca-de-tiempo") },
   getFirestore: vi.fn(() => ({
-    collection: vi.fn(() => ({ where: estado.where, add: estado.add })),
+    collection: vi.fn(() => ({
+      where: estado.where,
+      add: estado.add,
+      doc: estado.doc,
+      limit: estado.limit,
+    })),
   })),
 }));
 
@@ -42,6 +49,8 @@ beforeEach(() => {
   estado.limit.mockReset().mockReturnValue({ get: estado.get });
   estado.get.mockReset().mockResolvedValue({ docs: [] });
   estado.add.mockReset().mockResolvedValue({ id: "valoracion-1" });
+  estado.doc.mockReset().mockReturnValue({ delete: estado.delete });
+  estado.delete.mockReset().mockResolvedValue(undefined);
   estado.jwtVerify.mockReset().mockImplementation(async () => ({ payload: { sub: estado.uid } }));
 });
 
@@ -138,5 +147,56 @@ describe("/api/valoraciones", () => {
     );
     expect(escritura.status).toHaveBeenCalledWith(200);
     expect(estado.limit).toHaveBeenCalledWith(200);
+  });
+
+  it("devuelve todas las valoraciones cuando no se especifica producto", async () => {
+    estado.get.mockResolvedValue({
+      docs: [
+        {
+          id: "v-1",
+          data: () => ({ productoId: "p-1", uid: "u-1", autor: "Ana", estrellas: 5 }),
+        },
+      ],
+    });
+    const { res, status, json } = crearRespuesta();
+    await handler({ method: "GET" }, res);
+    expect(status).toHaveBeenCalledWith(200);
+    expect(estado.limit).toHaveBeenCalledWith(500);
+    expect(json.mock.calls[0][0].valoraciones).toHaveLength(1);
+  });
+
+  it("permite al dueño eliminar su valoración", async () => {
+    estado.get.mockResolvedValue({
+      docs: [{ id: "v-1", data: () => ({ uid: "uid-del-token", productoId: "p-1" }) }],
+    });
+    const { res, status } = crearRespuesta();
+    await handler(
+      {
+        method: "DELETE",
+        query: { producto: "p-1" },
+        headers: { authorization: "Bearer token" },
+      },
+      res,
+    );
+    expect(status).toHaveBeenCalledWith(200);
+    expect(estado.doc).toHaveBeenCalledWith("v-1");
+    expect(estado.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("impide eliminar la valoración de otro usuario", async () => {
+    estado.get.mockResolvedValue({
+      docs: [{ id: "v-1", data: () => ({ uid: "otro-uid", productoId: "p-1" }) }],
+    });
+    const { res, status } = crearRespuesta();
+    await handler(
+      {
+        method: "DELETE",
+        query: { producto: "p-1" },
+        headers: { authorization: "Bearer token" },
+      },
+      res,
+    );
+    expect(status).toHaveBeenCalledWith(404);
+    expect(estado.delete).not.toHaveBeenCalled();
   });
 });

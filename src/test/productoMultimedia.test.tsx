@@ -7,12 +7,14 @@ vi.mock("../lib/valoraciones", () => ({
   listarValoraciones: vi.fn(async () => []),
   guardarValoracion: vi.fn(async () => ({
     id: "v-nueva",
+    productoId: "p-1",
     uid: "u-1",
     autor: "Marta",
     estrellas: 4,
     comentario: "Preciosa",
     fecha: "2026-02-01",
   })),
+  eliminarValoracion: vi.fn(async () => undefined),
 }));
 vi.mock("../contexts/AuthContext", () => ({
   useAuth: () => ({
@@ -45,13 +47,14 @@ import ColeccionesHistorias from "../components/ColeccionesHistorias";
 import { COLECCIONES_DEFAULT } from "../lib/colecciones";
 import type { Producto } from "../types";
 import { guardarProducto, mapearProducto } from "../lib/firestore/productos";
-import { guardarValoracion, listarValoraciones } from "../lib/valoraciones";
+import { eliminarValoracion, guardarValoracion, listarValoraciones } from "../lib/valoraciones";
 import { setDoc } from "firebase/firestore";
 
 afterEach(() => {
   cleanup();
   vi.mocked(setDoc).mockClear();
   vi.mocked(guardarValoracion).mockClear();
+  vi.mocked(eliminarValoracion).mockClear();
   vi.mocked(listarValoraciones).mockClear();
 });
 
@@ -99,7 +102,7 @@ describe("detalle multimodal", () => {
     expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/detalle.jpg");
   });
 
-  it("muestra la imagen principal completa, sin recuadro ni margen", () => {
+  it("enmarca la imagen completa con borde dorado y márgenes a todos los lados", () => {
     render(<DetalleModal producto={producto} onClose={vi.fn()} />);
     const imagen = screen.getByTestId("imagen-principal");
     const marco = imagen.parentElement as HTMLElement;
@@ -107,14 +110,33 @@ describe("detalle multimodal", () => {
 
     expect(imagen.className).toContain("object-contain");
     expect(imagen.className).not.toContain("object-cover");
-    expect(imagen.className).not.toContain("aspect-[4/5]");
-    expect(marco.className).not.toContain("p-2");
-    expect(marco.className).not.toContain("border");
-    expect(marco.className).not.toContain("rounded");
+    expect(marco.className).toContain("border-oro-400/60");
+    expect(marco.className).toContain("p-1.5");
+    expect(galeria.className).toContain("p-4");
     expect(galeria.className).not.toContain("patron-cruces");
-    expect(galeria.className).not.toContain("bg-vino-950");
-    expect(galeria.className).not.toContain("p-4");
-    expect(galeria.className).not.toContain("p-6");
+  });
+
+  it("permite al usuario eliminar su única valoración", async () => {
+    vi.mocked(listarValoraciones).mockResolvedValueOnce([
+      {
+        id: "v-mia",
+        productoId: "p-1",
+        uid: "u-1",
+        autor: "Marta",
+        estrellas: 4,
+        comentario: "",
+        fecha: "2026-02-01",
+      },
+    ]);
+
+    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+
+    expect(await screen.findByText(/ya valoraste esta pieza/i)).not.toBeNull();
+    const boton = screen.getByRole("button", { name: /eliminar valoración/i });
+    fireEvent.click(boton);
+
+    await vi.waitFor(() => expect(eliminarValoracion).toHaveBeenCalledWith("p-1"));
+    expect(await screen.findByText(/valoración eliminada/i)).not.toBeNull();
   });
 
   it("usa imagen como portada cuando no hay imagenes", () => {
@@ -188,6 +210,7 @@ describe("detalle multimodal", () => {
     vi.mocked(listarValoraciones).mockResolvedValueOnce([
       {
         id: "v-remota",
+        productoId: "p-1",
         uid: "u-9",
         autor: "Remote",
         estrellas: 3,

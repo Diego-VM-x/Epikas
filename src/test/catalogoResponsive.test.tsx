@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
 vi.mock("../contexts/CurrencyContext", () => ({
@@ -12,6 +12,10 @@ vi.mock("../contexts/CurrencyContext", () => ({
   formatearPrecioDual: () => ({ grande: "$549.00", pequeño: "Bs. 20.038,50" }),
 }));
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("../lib/valoraciones", () => ({
+  listarTodasValoraciones: vi.fn(async () => []),
+  listarValoraciones: vi.fn(async () => []),
+}));
 vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
 vi.mock("../components/Reveal", async () => {
   const React = await import("react");
@@ -154,5 +158,29 @@ describe("catálogo responsive", () => {
     const cantidades = screen.getAllByRole("combobox", { name: "Cantidad" });
     expect(cantidades.length).toBeGreaterThan(0);
     expect(cantidades.every((s) => s.getAttribute("aria-label") === "Cantidad")).toBe(true);
+  });
+
+  it("muestra la calificación media en la tarjeta del producto", async () => {
+    renderCatalogo({
+      productos: [
+        {
+          ...producto,
+          valoraciones: [
+            { autor: "Ana", estrellas: 5 },
+            { autor: "Luis", estrellas: 4 },
+          ],
+        },
+      ],
+    });
+    const calificacion = await screen.findByTestId("calificacion-tarjeta");
+    expect(calificacion.textContent).toContain("4.5");
+    expect(calificacion.querySelectorAll("svg").length).toBeGreaterThan(0);
+  });
+
+  it("ofrece filtro por calificación y orden por valoración", () => {
+    renderCatalogo();
+    expect(screen.getByRole("combobox", { name: "Calificación" })).not.toBeNull();
+    const ordenar = screen.getByRole("combobox", { name: "Ordenar" });
+    expect(within(ordenar).getByRole("option", { name: "Mejor valoradas" })).not.toBeNull();
   });
 });

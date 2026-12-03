@@ -10,11 +10,17 @@ import {
   type MaterialGrupo,
   type Ocasion,
 } from "../types";
-import { ordenarProductos, type TipoOrden, OPCIONES_ORDEN } from "../lib/utils";
+import {
+  ordenarProductos,
+  type Calificaciones,
+  type TipoOrden,
+  OPCIONES_ORDEN,
+} from "../lib/utils";
 import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
 import { urlImagen } from "../lib/galeria";
+import { listarTodasValoraciones } from "../lib/valoraciones";
 import { useCart } from "../contexts/CartContext";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
@@ -111,10 +117,40 @@ export default function Catalogo({
   // En móvil los filtros avanzados se colapsan: la primera pantalla del catálogo
   // debe mostrar piezas, no solo controles. En md+ siempre están visibles.
   const [masFiltros, setMasFiltros] = useState(false);
+  const [calificaciones, setCalificaciones] = useState<Calificaciones>({});
+  const [minCalificacion, setMinCalificacion] = useState("0");
 
   useEffect(() => {
     setPagina(1);
-  }, [categoria, busqueda, materialGrupo, ocasion]);
+  }, [categoria, busqueda, materialGrupo, ocasion, minCalificacion]);
+
+  useEffect(() => {
+    let vivo = true;
+    listarTodasValoraciones().then((todas) => {
+      if (!vivo) return;
+      const mapa: Calificaciones = {};
+      for (const p of productos) {
+        const notas = p.valoraciones ?? [];
+        if (notas.length) {
+          mapa[p.id] = {
+            promedio: notas.reduce((s, v) => s + (Number(v.estrellas) || 0), 0) / notas.length,
+            cantidad: notas.length,
+          };
+        }
+      }
+      for (const v of todas) {
+        if (!v.productoId) continue;
+        const actual = mapa[v.productoId] ?? { promedio: 0, cantidad: 0 };
+        const total = actual.promedio * actual.cantidad + (Number(v.estrellas) || 0);
+        const cantidad = actual.cantidad + 1;
+        mapa[v.productoId] = { promedio: total / cantidad, cantidad };
+      }
+      setCalificaciones(mapa);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [productos]);
 
   const texto = useMemo(() => busqueda.trim().toLowerCase(), [busqueda]);
   const filtrados = useMemo(
@@ -127,12 +163,16 @@ export default function Catalogo({
             .toLowerCase()
             .includes(texto);
         const porFiltros = coincideFiltros(p, { materialGrupo, ocasion });
-        return porCategoria && porTexto && porFiltros;
+        const porCalificacion = (calificaciones[p.id]?.promedio ?? 0) >= Number(minCalificacion);
+        return porCategoria && porTexto && porFiltros && porCalificacion;
       }),
-    [productos, categoria, texto, materialGrupo, ocasion],
+    [productos, categoria, texto, materialGrupo, ocasion, calificaciones, minCalificacion],
   );
 
-  const visibles = useMemo(() => ordenarProductos(filtrados, orden), [filtrados, orden]);
+  const visibles = useMemo(
+    () => ordenarProductos(filtrados, orden, calificaciones),
+    [filtrados, orden, calificaciones],
+  );
 
   const POR_PAGINA = 12;
   const totalPaginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
@@ -168,13 +208,15 @@ export default function Catalogo({
     categoria !== "todos" ||
     busqueda.trim() !== "" ||
     materialGrupo !== "todos" ||
-    ocasion !== "todos";
+    ocasion !== "todos" ||
+    minCalificacion !== "0";
 
   const limpiarFiltros = () => {
     onBusqueda("");
     onCategoria("todos");
     setMaterialGrupo("todos");
     setOcasion("todos");
+    setMinCalificacion("0");
   };
 
   const conteo = (c: Categoria) => productos.filter((p) => p.categoria === c).length;
@@ -301,6 +343,21 @@ export default function Catalogo({
                     ))}
                   </select>
                 </div>
+
+                {/* Calificación mínima */}
+                <div className="md:flex-1">
+                  <select
+                    value={minCalificacion}
+                    onChange={(e) => setMinCalificacion(e.target.value)}
+                    aria-label="Calificación"
+                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  >
+                    <option value="0">Calificación: Todas</option>
+                    <option value="5">5 estrellas</option>
+                    <option value="4">4 o más</option>
+                    <option value="3">3 o más</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -390,6 +447,7 @@ export default function Catalogo({
                 <Reveal key={p.id} delay={(i % 3) * 100}>
                   <Tarjeta
                     producto={p}
+                    calificacion={calificaciones[p.id]}
                     onVer={() => onVer(p)}
                     esAdmin={esAdmin}
                     onEditar={() => onEditar(p)}
@@ -528,6 +586,7 @@ export default function Catalogo({
 
 function Tarjeta({
   producto,
+  calificacion,
   onVer,
   esAdmin,
   onEditar,
@@ -536,6 +595,7 @@ function Tarjeta({
   onToggleFavorito,
 }: {
   producto: Producto;
+  calificacion?: { promedio: number; cantidad: number };
   onVer: () => void;
   esAdmin: boolean;
   onEditar: () => void;
@@ -687,6 +747,26 @@ function Tarjeta({
           />
           <span className="font-serif text-xs italic text-pearl/70">Hecho a mano</span>
         </div>
+
+        {calificacion && calificacion.cantidad > 0 && (
+          <div
+            data-testid="calificacion-tarjeta"
+            className="mt-2 flex items-center gap-1.5"
+            aria-label={`Calificación ${calificacion.promedio.toFixed(1)} de 5`}
+          >
+            <span className="flex items-center gap-0.5" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, i) => (
+                <svg key={i} viewBox="0 0 24 24" className="h-3 w-3 fill-current text-oro-400">
+                  <path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95L12 2.6Z" />
+                </svg>
+              ))}
+            </span>
+            <span className="text-[11px] font-semibold text-oro-200">
+              {calificacion.promedio.toFixed(1)}
+            </span>
+            <span className="text-[10px] text-pearl/60">({calificacion.cantidad})</span>
+          </div>
+        )}
 
         {/* Cantidad y acciones */}
         <div className="mt-3 space-y-2">

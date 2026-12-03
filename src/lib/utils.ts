@@ -1,6 +1,9 @@
 import type { Producto } from "../types";
 
-export type TipoOrden = "nuevos" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc";
+export type TipoOrden =
+  "nuevos" | "precio-asc" | "precio-desc" | "nombre-asc" | "nombre-desc" | "valoracion-desc";
+
+export type Calificaciones = Record<string, { promedio: number; cantidad: number }>;
 
 /** Slug determinista y apto para URL, con soporte para acentos y la ñ. */
 export function generarSlug(texto: string): string {
@@ -18,9 +21,14 @@ export const OPCIONES_ORDEN: { id: TipoOrden; label: string }[] = [
   { id: "precio-desc", label: "Mayor precio" },
   { id: "nombre-asc", label: "A → Z" },
   { id: "nombre-desc", label: "Z → A" },
+  { id: "valoracion-desc", label: "Mejor valoradas" },
 ];
 
-export function ordenarProductos(lista: Producto[], tipo: TipoOrden): Producto[] {
+export function ordenarProductos(
+  lista: Producto[],
+  tipo: TipoOrden,
+  calificaciones: Calificaciones = {},
+): Producto[] {
   return [...lista].sort((a, b) => {
     switch (tipo) {
       case "nuevos":
@@ -33,6 +41,14 @@ export function ordenarProductos(lista: Producto[], tipo: TipoOrden): Producto[]
         return a.nombre.localeCompare(b.nombre, "es");
       case "nombre-desc":
         return b.nombre.localeCompare(a.nombre, "es");
+      case "valoracion-desc": {
+        const aNota = calificaciones[a.id];
+        const bNota = calificaciones[b.id];
+        return (
+          (bNota?.promedio ?? -1) - (aNota?.promedio ?? -1) ||
+          (bNota?.cantidad ?? 0) - (aNota?.cantidad ?? 0)
+        );
+      }
     }
   });
 }
