@@ -325,6 +325,13 @@ export default function Header({
               )}
             </div>
 
+            <a
+              href="/catalogo"
+              className="control-suave foco-oro hidden min-h-11 items-center rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 hover:bg-oro-400 hover:text-vino-950 sm:inline-flex"
+            >
+              Catálogo
+            </a>
+
             {/* WhatsApp: único acceso, siempre verde, circular en móvil y con icono SVG */}
             <a
               href={enlaceContacto()}
@@ -404,6 +411,19 @@ export default function Header({
                 onClick={() => cerrarY(() => irA(e.id))}
               />
             ))}
+            <a
+              href="/catalogo"
+              onClick={() => setMenu(false)}
+              className="foco-oro flex min-h-12 w-full items-center gap-3 rounded-lg border border-oro-400/25 bg-vino-900/60 px-3 text-base font-semibold text-marfil-100"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 items-center justify-center rounded-lg bg-oro-400/10 text-oro-300"
+              >
+                <IconoFlecha className="h-5 w-5" />
+              </span>
+              Catálogo
+            </a>
           </nav>
 
           <div className="my-4 h-px bg-oro-400/20" aria-hidden="true" />
