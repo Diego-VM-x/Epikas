@@ -40,7 +40,14 @@ jobs:
         run: |
           npx --yes vercel@66.2.0 pull --yes \
             --environment=${{ github.ref == 'refs/heads/master' && 'production' || 'preview' }} \
-            --token="$VERCEL_TOKEN"
+            --token="$VERCEL_TOKEN" > vercel-pull.log 2>&1 || {
+            cat vercel-pull.log
+            grep -Ei 'error|fail|unauthor|not found|missing|invalid' vercel-pull.log | head -n 20 | while IFS= read -r linea; do
+              echo "::error::$linea"
+            done
+            exit 1
+          }
+          cat vercel-pull.log
 
       - name: Build for Vercel
         run: npx --yes vercel@66.2.0 build --token="$VERCEL_TOKEN"
