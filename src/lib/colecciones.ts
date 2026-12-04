@@ -49,9 +49,9 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
     id: "rosarios",
     tipo_prenda: "rosarios",
     nombre: "Rosarios de Gala",
-    subtitulo: "Piedras naturales y acero",
+    subtitulo: "Acero y cuentas",
     descripcion:
-      "Rosarios de cinco misterios ensartados a mano con piedras naturales y detalles de acero inoxidable, pensados para la oración diaria.",
+      "Rosarios de cinco misterios ensartados a mano con cuentas y detalles de acero inoxidable, pensados para la oración diaria.",
     imagen: SEMILLA[0].imagen,
     producto_ids: idsPorDefecto("rosarios"),
   },
@@ -79,9 +79,9 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
     id: "pulseras",
     tipo_prenda: "pulseras",
     nombre: "Pulseras artesanales",
-    subtitulo: "Piedras naturales",
+    subtitulo: "Cuentas y tela",
     descripcion:
-      "Pulseras de piedras naturales ensartadas a mano que acompañan bautizos, comuniones y momentos de fe.",
+      "Pulseras de cuentas y tela armadas a mano que acompañan bautizos, comuniones y momentos de fe.",
     imagen: SEMILLA[3].imagen,
     producto_ids: idsPorDefecto("pulseras"),
   },
@@ -91,7 +91,7 @@ export const COLECCIONES_DEFAULT: ColeccionConfig[] = [
     nombre: "Collares de fe",
     subtitulo: "Sagrado Corazón",
     descripcion:
-      "Collares con crucifijos y advocaciones clásicas, armados a mano con piedras naturales y acero inoxidable para el día a día.",
+      "Collares con crucifijos y advocaciones clásicas, armados a mano con cuentas y acero inoxidable para el día a día.",
     imagen: SEMILLA[4].imagen,
     producto_ids: idsPorDefecto("collares"),
   },

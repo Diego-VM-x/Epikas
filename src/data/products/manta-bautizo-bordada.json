@@ -13,29 +13,14 @@
   "categoria": "detalles",
   "precio": 120,
   "material": "Algodón piqué · bordado a mano",
-  "descripcion": "Manta de bautizo en algodón piqué con el nombre bordado a mano y ribete en hilo de seda. Un recuerdo que se guarda de generación en generación.",
+  "descripcion": "Manta de bautizo en algodón piqué con el nombre bordado a mano. Un recuerdo que se guarda de generación en generación.",
   "descripcionCorta": "Manta de algodón con nombre bordado a mano.",
-  "descripcionLarga": "Pieza de ejemplo. Manta de algodón piqué con ribete de seda y el nombre del bebé bordado a mano. Se puede personalizar con la fecha del bautizo. Cada bordado es distinto porque se hace pieza a pieza. Datos y fotografías provisionales.",
-  "materiales": "Algodón piqué 100 %, hilo de seda y forro interior suave.",
+  "descripcionLarga": "Pieza de ejemplo. Manta de algodón piqué con el nombre del bebé bordado a mano. Se puede personalizar con la fecha del bautizo. Cada bordado es distinto porque se hace pieza a pieza. Datos y fotografías provisionales.",
+  "materiales": "Algodón piqué y forro interior suave.",
   "medidas": "90 × 110 cm.",
   "cuidados": "Lavado a mano o programa delicado en frío. Secar al aire.",
-  "envio": "Se borda en 5-7 días y se envía en caja de regalo.",
-  "stock": 3,
-  "materialGrupo": "otro",
+  "envio": "Se borda a mano en 5-7 días. Coordinamos la entrega por WhatsApp.",
   "ocasion": ["bautizo"],
-  "destacado": true,
-  "variantes": [
-    {
-      "id": "blanco",
-      "nombre": "Blanco marfil",
-      "precio": 0,
-      "stock": 2
-    },
-    {
-      "id": "celeste",
-      "nombre": "Celeste",
-      "precio": 0,
-      "stock": 1
-    }
-  ]
+  "materialGrupo": "tela",
+  "destacado": true
 }

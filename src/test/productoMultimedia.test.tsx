@@ -63,8 +63,8 @@ const producto: Producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios",
   precio: 549,
-  material: "Baño de oro 18k",
-  descripcion: "Rosario artesanal con cuentas de cristal.",
+  material: "Acero inoxidable · cuentas",
+  descripcion: "Rosario artesanal con cuentas.",
   imagen: "/cover.jpg",
   imagenes: ["/cover.jpg", "/detalle.jpg", "/dorso.jpg"],
   valoraciones: [
@@ -82,8 +82,8 @@ describe("detalle multimodal", () => {
     expect(modal.className).toContain("rounded-lg");
     expect(modal.className).toContain("border-oro-400/30");
     expect(screen.getByText(/ROSARIO LUZ DE MARÍA/i)).not.toBeNull();
-    expect(screen.getByText("Baño de oro 18k")).not.toBeNull();
-    expect(screen.getByText(/bendición/i)).not.toBeNull();
+    expect(screen.getByText("Acero inoxidable · cuentas")).not.toBeNull();
+    expect(screen.getByText(/tarjeta con oración/i)).not.toBeNull();
   });
 
   it("muestra miniaturas de la galería y navega entre imágenes", () => {
@@ -244,7 +244,7 @@ describe("mapeo de Firestore con multimedia", () => {
       nombre: "Medalla",
       categoria: "medallas",
       precio: 349,
-      material: "Oro laminado",
+      material: "Acero inoxidable",
       descripcion: "Medalla de la Virgen",
       imagen: "/cover.jpg",
       imagenes: ["/cover.jpg", "/reverso.jpg"],

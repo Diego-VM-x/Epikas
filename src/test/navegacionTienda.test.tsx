@@ -45,19 +45,19 @@ describe("navegación de la tienda", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole("heading", { level: 2, name: /piezas con/i })).toBeTruthy();
-    expect(screen.getAllByText(/rosario de cristal swarovski/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/rosario de cuentas y acero/i).length).toBeGreaterThan(0);
   });
 
   it("muestra la ficha navegable y su JSON-LD de producto", async () => {
     render(
-      <MemoryRouter initialEntries={["/catalogo/rosario-cristal-swarovski"]}>
+      <MemoryRouter initialEntries={["/catalogo/rosario-cuentas-acero"]}>
         <Routes>
           <Route path="/catalogo/:slug" element={<ProductoPage />} />
         </Routes>
       </MemoryRouter>,
     );
     expect(
-      await screen.findByRole("heading", { level: 1, name: /rosario de cristal swarovski/i }),
+      await screen.findByRole("heading", { level: 1, name: /rosario de cuentas y acero/i }),
     ).toBeTruthy();
     const jsonLd = document.querySelector('script[type="application/ld+json"]');
     expect(jsonLd?.textContent).toContain('"@type":"Product"');

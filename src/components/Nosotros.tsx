@@ -13,9 +13,9 @@ const VALORES: Valor[] = [
   {
     num: "01",
     Icono: IconoGema,
-    titulo: "Piedras y acero",
+    titulo: "Acero, cuentas y tela",
     texto:
-      "Trabajamos con piedras naturales y acero inoxidable: materiales elegidos por su resistencia y por cómo se ven en el día a día.",
+      "Trabajamos con acero inoxidable, cuentas y tela: materiales sencillos, duraderos y fáciles de combinar en el día a día.",
   },
   {
     num: "02",
@@ -34,8 +34,8 @@ const VALORES: Valor[] = [
   {
     num: "04",
     Icono: IconoCaja,
-    titulo: "Envío con cuidado",
-    texto: "Cada pieza se empaca en bolsita y caja, lista para llegar a tus manos o para regalar.",
+    titulo: "Entrega coordinada",
+    texto: "Cada pieza va en bolsita de tela. Acordamos contigo la entrega por WhatsApp.",
   },
 ];
 
@@ -53,7 +53,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
   const description =
     typeof config_data?.description === "string"
       ? config_data.description
-      : "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas a mano con piedras naturales y acero inoxidable, pensadas para acompañar bautizos, primeras comuniones, bodas y aniversarios.";
+      : "Epikas nació en una mesa familiar, ensartando cuentas para la kermés de la parroquia. Hoy seguimos igual: pocas piezas, hechas a mano con acero, cuentas y tela, pensadas para acompañar bautizos, primeras comuniones, bodas y aniversarios.";
   const quote =
     typeof config_data?.quote === "string"
       ? config_data.quote
@@ -72,7 +72,7 @@ export default function Nosotros({ config_data }: NosotrosProps) {
         style={{ background: "radial-gradient(closest-side, rgba(212,175,55,0.10), transparent)" }}
       />
 
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+      <div className="relative mx-auto grid w-full max-w-[1240px] gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14 lg:px-10">
         <div>
           <Reveal>
             <div className="flex items-center gap-3">

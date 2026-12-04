@@ -79,7 +79,7 @@ const FORM_VACIO: Formulario = {
   imagen_fit: "contain",
   valoraciones: [],
   stock: "0",
-  materialGrupo: "piedras-naturales",
+  materialGrupo: "cuentas",
   ocasion: ["devocion"],
   nuevo: false,
   favorito: false,
@@ -170,7 +170,7 @@ export default function AdminPanel({
             : [],
         valoraciones: editando.valoraciones ?? [],
         stock: String(editando.stock ?? 0),
-        materialGrupo: editando.materialGrupo ?? "piedras-naturales",
+        materialGrupo: editando.materialGrupo ?? "cuentas",
         ocasion: editando.ocasion?.length ? editando.ocasion : ["devocion"],
         nuevo: editando.nuevo || false,
         favorito: editando.favorito || false,
@@ -343,7 +343,7 @@ export default function AdminPanel({
       imagenes: p.imagenes?.length ? [...p.imagenes] : p.imagen ? [p.imagen] : [],
       valoraciones: p.valoraciones ?? [],
       stock: String(p.stock ?? 0),
-      materialGrupo: p.materialGrupo ?? "piedras-naturales",
+      materialGrupo: p.materialGrupo ?? "cuentas",
       ocasion: p.ocasion?.length ? p.ocasion : ["devocion"],
       nuevo: p.nuevo || false,
       favorito: p.favorito || false,
@@ -555,7 +555,7 @@ export default function AdminPanel({
                         value={form.material}
                         onChange={(e) => setForm((p) => ({ ...p, material: e.target.value }))}
                         className={campo}
-                        placeholder="Plata .925 · baño de oro"
+                        placeholder="Acero inoxidable · cuentas"
                       />
                       <p className="mt-1 text-[11px] text-marfil-100/45">
                         Texto exacto que verá el cliente.

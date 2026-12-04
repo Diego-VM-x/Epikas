@@ -22,12 +22,12 @@ const SITE_URL_POR_DEFECTO = "https://epikas.vercel.app";
 const LIMITE_PRODUCTOS = 1000;
 /** Slugs del catálogo local de ejemplo (src/data/products) cuando Firestore está vacío. */
 const SLUGS_EJEMPLO = [
-  "rosario-cristal-swarovski",
-  "medalla-comunion-plata",
+  "rosario-cuentas-acero",
+  "medalla-comunion-acero",
   "manta-bautizo-bordada",
-  "lazo-ceremonial-seda",
-  "arras-monedas-plata",
-  "cofre-recuerdos-madera",
+  "lazo-ceremonial-tela",
+  "arras-de-cuentas",
+  "bolsa-recuerdos-tela",
 ];
 const TIPO_XML = "application/xml; charset=utf-8";
 

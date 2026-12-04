@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import { useProductos } from "../hooks/useProductos";
@@ -9,6 +9,7 @@ import { urlImagen } from "../lib/galeria";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { SITE_URL } from "../lib/config";
+import Footer from "./Footer";
 import type { Producto } from "../types";
 
 function Estrellas({ valor }: { valor: number }) {
@@ -35,6 +36,7 @@ function Estrellas({ valor }: { valor: number }) {
 /** Ficha navegable: /catalogo/:slug */
 export default function ProductoPage() {
   const { slug = "" } = useParams();
+  const navigate = useNavigate();
   const { productos: remotos } = useProductos();
   const { addItem } = useCart();
   const [indice, setIndice] = useState(0);
@@ -103,7 +105,7 @@ export default function ProductoPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <Link
             to="/"
             className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
@@ -124,7 +126,10 @@ export default function ProductoPage() {
         </div>
       </header>
 
-      <nav aria-label="Migas de pan" className="mx-auto max-w-[1760px] px-4 py-3 text-xs sm:px-6">
+      <nav
+        aria-label="Migas de pan"
+        className="mx-auto w-full max-w-[1240px] px-5 py-3 text-xs sm:px-8 lg:px-10"
+      >
         <Link to="/" className="text-oro-700 underline underline-offset-2 hover:text-oro-600">
           Inicio
         </Link>
@@ -143,7 +148,7 @@ export default function ProductoPage() {
         <span className="text-stone-600">{producto.nombre}</span>
       </nav>
 
-      <main className="mx-auto max-w-[1760px] px-4 sm:px-6">
+      <main className="mx-auto w-full max-w-[1240px] px-5 pb-24 sm:px-8 lg:px-10">
         <div className="grid gap-6 md:grid-cols-[minmax(0,55fr)_minmax(0,45fr)] md:gap-10">
           <section aria-label="Galería de imágenes">
             <div className="rounded-lg border border-oro-400/60 bg-white p-1.5">
@@ -313,8 +318,8 @@ export default function ProductoPage() {
                     "Limpia con un paño suave y seco. Guarda en un lugar protegido.",
                 ],
                 [
-                  "Envío y devoluciones",
-                  producto.envio || "Envío rastreable. Escríbenos por WhatsApp para cambios.",
+                  "Entrega y cuidado",
+                  producto.envio || "Coordinamos la entrega contigo por WhatsApp.",
                 ],
                 ...(producto.descripcionLarga
                   ? [["Descripción completa", producto.descripcionLarga] as [string, string]]
@@ -361,6 +366,13 @@ export default function ProductoPage() {
           </section>
         )}
       </main>
+
+      <Footer
+        esAdmin={false}
+        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
+        onAdmin={() => navigate("/admin")}
+        onVerLegal={(pagina) => navigate(`/${pagina}`)}
+      />
 
       <div
         className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-oro-400/30 bg-white/95 px-4 py-3 backdrop-blur sm:hidden"

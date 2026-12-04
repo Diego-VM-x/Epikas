@@ -505,8 +505,8 @@ export default function DetalleModal({ producto, onClose, onAuthClick }: Detalle
           <div className="mt-7 flex items-start gap-3 border-t border-oro-400/20 pt-5 text-sm leading-relaxed text-pearl/60">
             <IconoBendicion className="mt-0.5 h-5 w-5 shrink-0 text-oro-400" />
             <p>
-              Incluye <strong className="text-white">bendición</strong>, bolsita de terciopelo y
-              tarjeta con oración. Envío rastreable a todo Venezuela en 3–5 días hábiles.
+              Incluye bolsita de tela y una tarjeta con oración. Coordinamos contigo la entrega por
+              WhatsApp.
             </p>
           </div>
         </div>

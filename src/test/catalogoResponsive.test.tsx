@@ -33,7 +33,7 @@ const producto: Producto = {
   nombre: "Rosario Piedra Natural",
   categoria: "rosarios",
   precio: 549,
-  material: "Acero inoxidable · piedras naturales",
+  material: "Acero inoxidable · cuentas · tela",
   descripcion: "Rosario artesanal.",
   imagen: "/img.webp",
   stock: 6,
@@ -80,7 +80,8 @@ describe("catálogo responsive", () => {
     expect(grid).not.toBeNull();
     const clases = grid?.className ?? "";
     expect(clases).toContain("grid-cols-2");
-    expect(clases).toContain("xl:grid-cols-5");
+    expect(clases).toContain("lg:grid-cols-4");
+    expect(clases).not.toContain("2xl:grid-cols-6");
   });
 
   it("no muestra el contador 0–0 de 0 y ofrece un estado vacío honesto con WhatsApp", () => {
@@ -109,7 +110,7 @@ describe("catálogo responsive", () => {
     const { onBusqueda, onCategoria } = renderCatalogo({ busqueda: "no-existe" });
 
     const material = screen.getByRole("combobox", { name: "Material" });
-    fireEvent.change(material, { target: { value: "piedras-naturales" } });
+    fireEvent.change(material, { target: { value: "cuentas" } });
 
     const verTodas = screen.getByRole("button", { name: "Ver todas" });
     fireEvent.click(verTodas);
@@ -184,12 +185,13 @@ describe("catálogo responsive", () => {
     expect(within(ordenar).getByRole("option", { name: "Mejor valoradas" })).not.toBeNull();
   });
 
-  it("amplía el ancho del catálogo y destaca su título", () => {
+  it("mantiene un ancho de lectura y un título contenido", () => {
     renderCatalogo();
     const seccion = document.getElementById("catalogo") as HTMLElement;
     const contenedor = seccion.firstElementChild as HTMLElement;
-    expect(contenedor.className).toContain("max-w-[1760px]");
+    expect(contenedor.className).toContain("max-w-[1240px]");
+    expect(contenedor.className).not.toContain("max-w-[1760px]");
     const titulo = screen.getByRole("heading", { level: 2 });
-    expect(titulo.className).toContain("sm:text-6xl");
+    expect(titulo.className).toContain("sm:text-4xl");
   });
 });

@@ -282,7 +282,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                   <PrecioDual precioUSD={totalPrice} className="text-lg text-stone-900" />
                 </div>
                 <p className="mt-1 text-[11px] text-stone-500">
-                  Envío y impuestos calculados al enviar por WhatsApp
+                  Coordinamos entrega y pago por WhatsApp
                 </p>
 
                 {/* Checkout Button */}

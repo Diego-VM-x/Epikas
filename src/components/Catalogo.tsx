@@ -59,7 +59,7 @@ const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
 const MENSAJE_DISPONIBILIDAD = "Hola Epikas, ¿qué piezas tienen disponibles?";
 
 const COPIA_PROHIBIDA =
-  /\b(bendici[oó]n|bendecid[oa]s?|consagrad[oa]s?|lujo|alta joyer[ií]a|joyer[ií]a fina|oro|plata|piedras preciosas|metales preciosos)\b/i;
+  /\b(bendici[oó]n|bendecid[oa]s?|consagrad[oa]s?|lujo|alta joyer[ií]a|joyer[ií]a fina|oro|plata|piedras preciosas|piedras naturales|metales preciosos)\b/i;
 
 /** El copy configurado en Firestore no puede reintroducir reclamos prohibidos. */
 function copiaHonesta(valor: unknown, fallback: string): string {
@@ -109,11 +109,11 @@ export default function Catalogo({
   const titleHighlight = copiaHonesta(config_data?.title_highlight, "alma");
   const description = copiaHonesta(
     config_data?.description,
-    "Piezas hechas a mano con piedras naturales y acero inoxidable.",
+    "Piezas hechas a mano con acero, cuentas y tela.",
   );
   const searchPlaceholder = copiaHonesta(
     config_data?.search_placeholder,
-    "Buscar por piedra, acero o pieza...",
+    "Buscar por tipo, material o pieza...",
   );
 
   const [orden, setOrden] = useState<TipoOrden>(ordenInicial ?? "nuevos");
@@ -232,14 +232,14 @@ export default function Catalogo({
   const conteo = (c: Categoria) => productos.filter((p) => p.categoria === c).length;
 
   return (
-    <section id="catalogo" className="bg-pearl-pattern py-14 sm:py-20">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:max-w-[1760px] 2xl:max-w-[1920px]">
+    <section id="catalogo" className="bg-pearl-pattern py-10 sm:py-14">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         {/* Section Header */}
-        <Reveal className="mb-10 text-center max-w-4xl mx-auto">
+        <Reveal className="mx-auto mb-8 max-w-3xl text-center">
           <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.3em] text-oro-600 sm:text-xs">
             {eyebrow}
           </span>
-          <h2 className="font-display text-4xl font-medium tracking-tight text-stone-900 sm:text-6xl lg:text-7xl">
+          <h2 className="font-display text-3xl font-medium tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
             {title} <span className="italic-gold font-serif">{titleHighlight}</span>
           </h2>
           <p className="mt-3 text-xs font-light leading-relaxed text-stone-600 sm:text-sm">
@@ -258,7 +258,7 @@ export default function Catalogo({
 
         {/* Filter Toolbar */}
         <Reveal delay={80}>
-          <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:mb-10 sm:p-5">
+          <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:mb-8">
             <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
               {/* Search */}
               <div className="relative md:col-span-4">
@@ -475,7 +475,7 @@ export default function Catalogo({
           <>
             <div
               data-testid="catalogo-grid"
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-6"
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
             >
               {paginados.map((p, i) => (
                 <Reveal key={p.id} delay={(i % 3) * 100}>

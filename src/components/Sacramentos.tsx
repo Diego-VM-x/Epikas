@@ -94,7 +94,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
 
   return (
     <section id="sacramentos" className="border-y border-stone-200/80 bg-marfil-50 py-14 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <Reveal className="mx-auto max-w-3xl text-center">
           <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-700">
             {eyebrow}
@@ -238,7 +238,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
                     id="encargo-materiales"
                     value={materiales}
                     onChange={(e) => setMateriales(e.target.value)}
-                    placeholder="Plata .925, perlas, olivo…"
+                    placeholder="Acero, mostacilla, lino…"
                     className={campo}
                   />
                 </div>

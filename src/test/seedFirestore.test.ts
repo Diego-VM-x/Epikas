@@ -20,7 +20,7 @@ describe("seed de Firestore", () => {
     const producto = productoEjemplo("https://img.example.com/rosario.webp");
     expect(producto).toMatchObject({
       stock: 6,
-      materialGrupo: "oro-18k",
+      materialGrupo: "cuentas",
       ocasion: ["devocion"],
     });
     expect(producto.imagen).toBe("https://img.example.com/rosario.webp");

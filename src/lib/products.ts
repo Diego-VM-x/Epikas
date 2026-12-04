@@ -1,10 +1,10 @@
 import type { Categoria, Ocasion, Producto } from "../types";
-import rosarioCristal from "../data/products/rosario-cristal-swarovski.json";
-import medallaComunion from "../data/products/medalla-comunion-plata.json";
+import rosarioCuentas from "../data/products/rosario-cuentas-acero.json";
+import medallaComunion from "../data/products/medalla-comunion-acero.json";
 import mantaBautizo from "../data/products/manta-bautizo-bordada.json";
-import lazoSeda from "../data/products/lazo-ceremonial-seda.json";
-import arrasPlata from "../data/products/arras-monedas-plata.json";
-import cofreMadera from "../data/products/cofre-recuerdos-madera.json";
+import lazoTela from "../data/products/lazo-ceremonial-tela.json";
+import arrasCuentas from "../data/products/arras-de-cuentas.json";
+import bolsaTela from "../data/products/bolsa-recuerdos-tela.json";
 
 /**
  * Catálogo local de ejemplo. Es la fuente de verdad mientras Firestore no
@@ -17,12 +17,12 @@ export function slugDe(producto: Producto): string {
 }
 
 const EJEMPLOS = [
-  rosarioCristal,
+  rosarioCuentas,
   medallaComunion,
   mantaBautizo,
-  lazoSeda,
-  arrasPlata,
-  cofreMadera,
+  lazoTela,
+  arrasCuentas,
+  bolsaTela,
 ] as unknown as Producto[];
 
 /** Todas las piezas del catálogo local (6 ejemplos). */

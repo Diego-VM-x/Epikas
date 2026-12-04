@@ -187,8 +187,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     titulo_linea1: "TU FE,",
     titulo_linea2: "HECHA",
     titulo_joya: "joya",
-    subtitulo:
-      "Piezas de orfebrería devocional forjadas a mano en plata .925 y oro de 18 quilates.",
+    subtitulo: "Piezas de bisutería artesanal hechas a mano con acero, cuentas y tela.",
     escritura: "«Yo soy la luz del mundo; quien me sigue no caminará en tinieblas.»",
     referencia: "— San Juan 8, 12",
     badge1: "Colección Sacra 2026",

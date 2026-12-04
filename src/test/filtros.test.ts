@@ -13,7 +13,7 @@ const producto: Producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios",
   precio: 549,
-  material: "Acero inoxidable · cuentas de piedra natural",
+  material: "Acero inoxidable · cuentas",
   descripcion: "Ideal para primera comunión.",
   imagen: "https://example.com/rosario.webp",
   stock: 6,
@@ -21,19 +21,16 @@ const producto: Producto = {
 
 describe("filtros del catálogo", () => {
   it("usa grupos de material honestos, sin metales preciosos", () => {
-    expect(MATERIAL_GRUPOS.map((m) => m.id)).toEqual([
-      "acero-inoxidable",
-      "piedras-naturales",
-      "otro",
-    ]);
+    expect(MATERIAL_GRUPOS.map((m) => m.id)).toEqual(["acero", "cuentas", "tela", "otro"]);
     for (const grupo of MATERIAL_GRUPOS) {
       expect(grupo.label).not.toMatch(/oro|plata|perla|precioso/i);
     }
   });
 
   it("normaliza el material a un grupo conocido", () => {
-    expect(normalizarMaterialGrupo("Acero inoxidable")).toBe("acero-inoxidable");
-    expect(normalizarMaterialGrupo("cuentas de piedras naturales")).toBe("piedras-naturales");
+    expect(normalizarMaterialGrupo("Acero inoxidable")).toBe("acero");
+    expect(normalizarMaterialGrupo("cuentas de mostacilla")).toBe("cuentas");
+    expect(normalizarMaterialGrupo("tela de algodón")).toBe("tela");
   });
 
   it("devuelve null para un material desconocido sin ocultar la pieza", () => {

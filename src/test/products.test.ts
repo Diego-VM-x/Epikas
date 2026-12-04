@@ -15,9 +15,9 @@ describe("capa de productos (src/lib/products.ts)", () => {
     expect(productos.every((p) => p.esEjemplo === true)).toBe(true);
   });
 
-  it("getProductBySlug encuentra el rosario de cristal", () => {
-    const producto = getProductBySlug("rosario-cristal-swarovski");
-    expect(producto?.nombre).toMatch(/rosario de cristal/i);
+  it("getProductBySlug encuentra el rosario de cuentas y acero", () => {
+    const producto = getProductBySlug("rosario-cuentas-acero");
+    expect(producto?.nombre).toMatch(/rosario de cuentas y acero/i);
     expect(producto?.imagenes).toHaveLength(3);
   });
 
@@ -34,14 +34,14 @@ describe("capa de productos (src/lib/products.ts)", () => {
   });
 
   it("getRelatedProducts excluye la pieza actual y no repite", () => {
-    const relacionados = getRelatedProducts("rosario-cristal-swarovski", 4);
+    const relacionados = getRelatedProducts("rosario-cuentas-acero", 4);
     expect(relacionados).toHaveLength(4);
-    expect(relacionados.some((p) => p.slug === "rosario-cristal-swarovski")).toBe(false);
+    expect(relacionados.some((p) => p.slug === "rosario-cuentas-acero")).toBe(false);
     expect(new Set(relacionados.map((p) => p.id)).size).toBe(4);
   });
 
   it("getAllSlugs devuelve los slugs públicos", () => {
-    expect(getAllSlugs()).toContain("medalla-comunion-plata");
+    expect(getAllSlugs()).toContain("medalla-comunion-acero");
     expect(getAllSlugs()).toHaveLength(6);
   });
 });

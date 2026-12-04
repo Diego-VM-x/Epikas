@@ -21,12 +21,12 @@ const DEFAULTS: PortadaConfig = {
   titulo_linea2: "HECHA",
   titulo_joya: "a mano",
   subtitulo:
-    "Piezas de bisutería artesanal católica, hechas a mano con piedras naturales y acero inoxidable para el día a día.",
+    "Piezas de bisutería artesanal católica, hechas una a una con acero, cuentas y tela. Para regalar y acompañar el día a día.",
   escritura: "«Todo lo que hagan, háganlo con amor.»",
   referencia: "— 1 Corintios 16, 14",
-  taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
+  taller_texto: "Taller activo: piezas hechas a mano en lotes pequeños",
   badge1: "Bisutería Artesanal Católica",
-  badge2: "Piedras naturales y acero inoxidable",
+  badge2: "Acero, cuentas y tela · hecho a mano",
   banner_url: "/hero-banner.webp",
   producto_destacado_id: null,
   destacados_ids: [],
@@ -73,17 +73,22 @@ const TEXTOS_RETIRADOS = [
   "14 piezas disponibles",
   "3-5 días hábiles",
   "Envíos a todo Venezuela",
+  "envío a todo venezuela",
+  "envíos a todo venezuela",
+  "envío rastreable",
+  "piedras naturales",
+  "materiales nobles",
 ] as const;
 
 function sinTextosRetirados(valor: string, porDefecto: string): string {
-  const limpio = TEXTOS_RETIRADOS.reduce(
-    (acc, textoRetirado) =>
-      acc.replace(new RegExp(textoRetirado.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), ""),
-    valor,
-  )
-    .replace(/\s+/g, " ")
-    .trim();
-  return limpio || porDefecto;
+  const limpio = valor.replace(/\s+/g, " ").trim();
+  // Si el texto guardado menciona cualquier claim retirado (metales, envíos,
+  // piedras, lujo...), se descarta completo: recortarlo palabra por palabra
+  // dejaba frases rotas como «Piezas de forjadas a mano en y .».
+  const contieneRetirado = TEXTOS_RETIRADOS.some((textoRetirado) =>
+    limpio.toLowerCase().includes(textoRetirado.toLowerCase()),
+  );
+  return !limpio || contieneRetirado ? porDefecto : limpio;
 }
 
 /**

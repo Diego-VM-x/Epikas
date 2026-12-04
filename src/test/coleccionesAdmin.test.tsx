@@ -51,7 +51,7 @@ const productos: Producto[] = [
     nombre: "Rosario Luz",
     categoria: "rosarios",
     precio: 549,
-    material: "Oro",
+    material: "Acero inoxidable",
     descripcion: "Rosario",
     imagen: "/a.webp",
     stock: 3,
@@ -70,12 +70,12 @@ afterEach(() => {
 });
 
 describe("colecciones editables", () => {
-  it("las descripciones por defecto hablan de piedras naturales, acero y trabajo manual", () => {
+  it("las descripciones por defecto hablan de acero, cuentas, tela y trabajo manual", () => {
     for (const coleccion of COLECCIONES_DEFAULT) {
-      expect(coleccion.descripcion).toMatch(/piedras naturales|acero inoxidable|hecho a mano/i);
-      expect(coleccion.descripcion).not.toMatch(/\b(oro|plata|cristal)\b/i);
+      expect(coleccion.descripcion).toMatch(/acero|cuentas|tela|hecho a mano|armad/i);
+      expect(coleccion.descripcion).not.toMatch(/\b(oro|plata|cristal|piedras)\b/i);
       expect(`${coleccion.nombre} ${coleccion.subtitulo}`).not.toMatch(
-        /\b(oro|plata|cristal|sacro)\b/i,
+        /\b(oro|plata|cristal|sacro|piedras)\b/i,
       );
     }
   });

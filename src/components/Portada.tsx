@@ -298,7 +298,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
                 />
               )}
               <span className="hidden font-serif text-[11px] italic text-oro-300 sm:inline">
-                Artesanía Mexicana de Fe
+                Bisutería artesanal de fe
               </span>
             </div>
           </div>

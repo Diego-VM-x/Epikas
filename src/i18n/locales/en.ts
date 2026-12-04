@@ -17,7 +17,7 @@ const en = {
   bendecida: "Handmade",
   explorarCatalogo: "Explore catalog",
   encargoPersonalizado: "Custom order",
-  piezasDisponibles: "Workshop open: handmade with natural stones and stainless steel",
+  piezasDisponibles: "Workshop open: pieces made by hand in small batches",
 
   // Catalogo
   catalogoTitulo: "PIECES WITH soul",
@@ -36,10 +36,10 @@ const en = {
 
   // Taller
   tallerTitulo: "THE ART OF the handmade workshop",
-  tallerSubtitulo: "Natural stones and stainless steel, made by hand",
-  tallerPaso1: "Selecting stones and steel",
+  tallerSubtitulo: "Steel, beads and fabric, worked by hand",
+  tallerPaso1: "Selecting beads, steel and fabric",
   tallerPaso2: "Assembly and hand finishing",
-  tallerPaso3: "Final check before shipping",
+  tallerPaso3: "Final check of every piece",
 
   // Sacramentos
   sacramentoTitulo: "CUSTOM ORDERS",

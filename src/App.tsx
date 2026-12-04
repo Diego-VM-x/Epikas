@@ -271,7 +271,10 @@ function AppContent() {
         )}
         <EpikasDynamicPage
           sections={sections}
-          onExplorar={() => irA("catalogo")}
+          onExplorar={() => navigate("/catalogo")}
+          onVerCatalogo={(c) =>
+            navigate(c && c !== "todos" ? `/catalogo?categoria=${c}` : "/catalogo")
+          }
           esAdmin={isAdmin}
           productos={productosVisibles}
           categoria={categoria}
@@ -290,10 +293,7 @@ function AppContent() {
 
       <Footer
         esAdmin={isAdmin}
-        onCategoria={(c) => {
-          setCategoria(c);
-          irA("catalogo");
-        }}
+        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
         onAdmin={handleAdminClick}
         onVerLegal={(pagina) => navigate(`/${pagina}`)}
       />

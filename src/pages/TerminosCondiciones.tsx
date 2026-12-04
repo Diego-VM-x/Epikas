@@ -67,7 +67,8 @@ export default function TerminosCondiciones({ onClose }: TerminosCondicionesProp
             <h2 className="mb-3 text-lg font-bold text-stone-900">4. Pedidos</h2>
             <ul className="list-disc space-y-2 pl-5 text-stone-600">
               <li>
-                El envío de un pedido constituye una oferta de compra sujeta a nuestra aceptación.
+                La confirmación de un pedido constituye una oferta de compra sujeta a nuestra
+                aceptación.
               </li>
               <li>
                 Nos reservamos el derecho de rechazar o cancelar pedidos por errores en precios,
@@ -85,12 +86,11 @@ export default function TerminosCondiciones({ onClose }: TerminosCondicionesProp
           </section>
 
           <section>
-            <h2 className="mb-3 text-lg font-bold text-stone-900">5. Envíos</h2>
+            <h2 className="mb-3 text-lg font-bold text-stone-900">5. Entrega</h2>
             <p className="leading-relaxed text-stone-600">
-              Realizamos envíos a toda la República Mexicana a través de paqueterías certificadas.
-              Los tiempos de entrega son estimados y pueden variar según la ubicación. Epikas no se
-              hace responsable por retrasos ocasionados por la paquetería, aunque trabajaremos
-              contigo para resolver cualquier inconveniente.
+              No ofrecemos envíos. La entrega de cada pieza se coordina directamente por WhatsApp:
+              acordamos contigo el lugar, la fecha y la forma de entrega antes de cerrar el pedido.
+              Si tienes dudas, escríbenos y lo revisamos juntos.
             </p>
           </section>
 

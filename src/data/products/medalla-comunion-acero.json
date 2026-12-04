@@ -1,0 +1,26 @@
+{
+  "id": "medalla-comunion-acero",
+  "slug": "medalla-comunion-acero",
+  "imagen": "https://picsum.photos/seed/medalla-comunion-acero-1/600/750",
+  "imagenes": [
+    "https://picsum.photos/seed/medalla-comunion-acero-1/600/750",
+    "https://picsum.photos/seed/medalla-comunion-acero-2/600/750",
+    "https://picsum.photos/seed/medalla-comunion-acero-3/600/750"
+  ],
+  "esEjemplo": true,
+  "fechaCreacion": "2026-12-03",
+  "nombre": "Medalla de Primera Comunión",
+  "categoria": "medallas",
+  "precio": 68,
+  "material": "Acero inoxidable · cinta de tela",
+  "descripcion": "Medalla conmemorativa de primera comunión en acero inoxidable, con cinta de tela y grabado opcional al reverso.",
+  "descripcionCorta": "Medalla de acero para primera comunión.",
+  "descripcionLarga": "Pieza de ejemplo. Medalla circular de acero inoxidable con el cáliz y la paloma en relieve, pensada como recuerdo de la primera comunión. La cinta se ajusta según la edad y el grabado al reverso se cotiza aparte. Datos y fotografías provisionales.",
+  "materiales": "Acero inoxidable y cinta de tela.",
+  "medidas": "Medalla de 18 mm; cinta ajustable.",
+  "cuidados": "Guarda en un lugar seco. Limpia con un paño suave.",
+  "envio": "Coordinamos la entrega por WhatsApp.",
+  "ocasion": ["comunion", "confirmacion"],
+  "materialGrupo": "acero",
+  "destacado": true
+}

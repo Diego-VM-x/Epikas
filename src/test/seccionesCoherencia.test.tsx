@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../components/Portada", () => ({ default: () => "PORTADA-STUB" }));
 vi.mock("../components/Catalogo", () => ({ default: () => "CATALOGO-STUB" }));
+vi.mock("../components/Destacados", () => ({ default: () => "DESTACADOS-STUB" }));
 vi.mock("../components/Sacramentos", () => ({ default: () => "SACRAMENTOS-STUB" }));
 vi.mock("../components/Nosotros", () => ({ default: () => "NOSOTROS-STUB" }));
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
@@ -57,6 +58,7 @@ function renderPagina(secciones: typeof DEFAULT_SECTIONS) {
       onToggleFavorito={vi.fn()}
       esFavorito={() => false}
       irA={vi.fn()}
+      onVerCatalogo={vi.fn()}
     />,
   );
 }
@@ -66,6 +68,13 @@ describe("coherencia de secciones", () => {
     expect(DEFAULT_SECTIONS.some((s) => (s.component_name as string) === "Cinta")).toBe(false);
     expect(esSeccionValida("Cinta")).toBe(false);
     expect(Object.keys(SECTION_LABELS)).not.toContain("Cinta");
+  });
+
+  it("la home muestra piezas destacadas en lugar del catálogo completo", () => {
+    const { container } = renderPagina(DEFAULT_SECTIONS);
+    expect(container.textContent).toContain("DESTACADOS-STUB");
+    expect(container.textContent).not.toContain("CATALOGO-STUB");
+    cleanup();
   });
 
   it("no renderiza la cinta aunque quede una sección antigua en Firestore", () => {

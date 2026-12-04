@@ -8,12 +8,12 @@ const config = {
   titulo_linea1: "TU FE,",
   titulo_linea2: "HECHA",
   titulo_joya: "a mano",
-  subtitulo: "Piezas de bisutería artesanal católica con piedras naturales y acero inoxidable.",
+  subtitulo: "Piezas de bisutería artesanal católica hechas a mano con acero, cuentas y tela.",
   escritura: "«Yo soy la luz del mundo.»",
   referencia: "— San Juan 8, 12",
-  taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
+  taller_texto: "Taller activo: piezas hechas a mano en lotes pequeños",
   badge1: "Bisutería Artesanal Católica",
-  badge2: "Piedras naturales y acero inoxidable",
+  badge2: "Acero, cuentas y tela · hecho a mano",
   banner_url: "/hero-banner.webp",
   producto_destacado_id: null as string | null,
   destacados_ids: [] as string[],
@@ -49,8 +49,8 @@ const producto: Producto = {
   nombre: "Rosario Luz de María",
   categoria: "rosarios",
   precio: 549,
-  material: "Baño de oro 18k",
-  descripcion: "Rosario artesanal con cuentas de cristal facetado.",
+  material: "Acero inoxidable · cuentas",
+  descripcion: "Rosario artesanal con cuentas.",
   imagen: "/img.webp",
   stock: 6,
 };
@@ -183,7 +183,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     expect(screen.getByText(/Yo soy la luz del mundo/i).className).toContain("text-center");
     expect(screen.getByText("— San Juan 8, 12").className).toContain("text-oro-400");
     expect(screen.getByText(config.taller_texto)).not.toBeNull();
-    expect(screen.getByText(/Artesanía Mexicana de Fe/i)).not.toBeNull();
+    expect(screen.getByText(/Bisutería artesanal de fe/i)).not.toBeNull();
     expect(descripcion.querySelector(".animate-pulse.bg-emerald-400")).not.toBeNull();
     expect(screen.queryByTestId("hero-beneficios")).toBeNull();
   });

@@ -31,7 +31,7 @@ const TRUST_BADGES: {
   {
     Icono: IconoTrofeo,
     titulo: "Materiales honestos",
-    subtitulo: "Piedras naturales y acero inoxidable",
+    subtitulo: "Acero, cuentas y tela",
   },
   {
     Icono: IconoBendicion,
@@ -40,8 +40,8 @@ const TRUST_BADGES: {
   },
   {
     Icono: IconoCamion,
-    titulo: "Envío con cuidado",
-    subtitulo: "Empacamos cada pieza para que llegue protegida",
+    titulo: "Entrega coordinada",
+    subtitulo: "La acordamos contigo por WhatsApp",
   },
   {
     Icono: IconoEscudo,
@@ -70,7 +70,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
       className="border-t border-oro-500/25 pt-16 pb-12 text-xs"
       style={{ background: "linear-gradient(to bottom, #16060F, #0E0308)" }}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         {/* Trust Badges Row */}
         <div className="grid grid-cols-2 gap-6 border-b border-oro-500/20 pb-12 text-center sm:text-left md:grid-cols-4">
           {TRUST_BADGES.map((b) => (
@@ -107,7 +107,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
             </div>
             <p className="max-w-sm text-xs leading-relaxed text-stone-400">
               Taller de bisutería artesanal católica. Hacemos a mano rosarios, medallas y cruces con
-              piedras naturales y acero inoxidable, para acompañar la oración diaria.
+              acero, cuentas y tela, para acompañar la oración diaria.
             </p>
             <div className="flex items-center space-x-2 pt-1">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-oro-400">
@@ -212,7 +212,7 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           <div>
             <p>© 2026 Epikas · Bisutería Artesanal Católica. Todos los derechos reservados.</p>
             <p className="mt-0.5 text-[10px] text-stone-600">
-              Hecho a mano con piedras naturales y acero inoxidable ·{" "}
+              Hecho a mano con acero, cuentas y tela ·{" "}
               <button
                 onClick={() => onVerLegal?.("privacidad")}
                 className="hover:text-stone-400 transition"

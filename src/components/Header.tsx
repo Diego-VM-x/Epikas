@@ -66,7 +66,7 @@ function FilaMovil({ etiqueta, icono, onClick, badge, disabled = false }: FilaMo
 }
 
 const ENLACES = [
-  { id: "catalogo", nombre: "Colecciones" },
+  { id: "colecciones", nombre: "Colecciones" },
   { id: "promesa", nombre: "Sobre Epikas" },
   { id: "sacramentos", nombre: "Pedidos personalizados" },
 ];

@@ -17,7 +17,7 @@ const es = {
   bendecida: "Hecho a mano",
   explorarCatalogo: "Explorar catálogo",
   encargoPersonalizado: "Encargo Personalizado",
-  piezasDisponibles: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
+  piezasDisponibles: "Taller activo: piezas hechas a mano en lotes pequeños",
 
   // Catalogo
   catalogoTitulo: "PIEZAS CON alma",
@@ -36,10 +36,10 @@ const es = {
 
   // Taller
   tallerTitulo: "EL ARTE DEL taller artesanal",
-  tallerSubtitulo: "Piedras naturales y acero inoxidable, hechos a mano",
-  tallerPaso1: "Selección de piedras y acero",
+  tallerSubtitulo: "Acero, cuentas y tela, trabajados a mano",
+  tallerPaso1: "Selección de cuentas, acero y tela",
   tallerPaso2: "Armado y acabado a mano",
-  tallerPaso3: "Revisión final antes del envío",
+  tallerPaso3: "Revisión final de cada pieza",
 
   // Sacramentos
   sacramentoTitulo: "ENCARGOS personalizados",

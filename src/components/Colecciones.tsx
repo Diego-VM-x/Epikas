@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { nombreCategoria, type Categoria, type Producto } from "../types";
+import { enlaceWhatsApp, nombreCategoria, type Categoria, type Producto } from "../types";
+import { mensajeEncargo } from "../lib/whatsappMensajes";
+import { IconoWhatsApp } from "./icons";
 import { urlImagen } from "../lib/galeria";
 import { leerColecciones, type ColeccionConfig } from "../lib/colecciones";
 import ImagenSegura from "./ImagenSegura";
@@ -30,8 +32,11 @@ export default function Colecciones({
   const colecciones = leerColecciones(config_data);
 
   return (
-    <section className="border-b border-oro-500/25 bg-gradient-to-b from-vino-950 to-vino-900 py-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[1600px] 2xl:max-w-[1920px]">
+    <section
+      id="colecciones"
+      className="border-b border-oro-500/25 bg-gradient-to-b from-vino-950 to-vino-900 py-10 sm:py-12"
+    >
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <Reveal>
           <div className="mb-6 text-center">
             <span className="block text-[10px] font-semibold uppercase tracking-[0.3em] text-oro-400">
@@ -84,6 +89,31 @@ export default function Colecciones({
             </Reveal>
           ))}
         </div>
+
+        <Reveal className="mt-8">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-oro-400/30 bg-vino-950/70 px-6 py-6 text-center sm:flex-row sm:text-left">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-oro-400">
+                Encargos a medida
+              </p>
+              <p className="mt-1 font-display text-lg text-white sm:text-xl">
+                ¿Buscas algo distinto? Lo hacemos contigo.
+              </p>
+              <p className="mt-1 text-xs text-stone-300">
+                Cuéntanos la idea y te decimos qué se puede hacer.
+              </p>
+            </div>
+            <a
+              href={enlaceWhatsApp(mensajeEncargo())}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-oro-400/50 px-5 text-[11px] font-bold uppercase tracking-[0.14em] text-oro-200 transition hover:bg-oro-400 hover:text-vino-950"
+            >
+              <IconoWhatsApp className="h-4 w-4" />
+              Escribir por WhatsApp
+            </a>
+          </div>
+        </Reveal>
       </div>
 
       {historia && (

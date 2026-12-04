@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Catalogo from "./Catalogo";
+import Footer from "./Footer";
 import { useProductos } from "../hooks/useProductos";
 import { getProductosLocales, slugDe } from "../lib/catalogo";
 import { CATEGORIAS, OCASIONES, type Categoria, type Ocasion, type Producto } from "../types";
@@ -44,7 +45,7 @@ export default function CatalogoPage() {
   return (
     <div className="min-h-screen bg-marfil-50">
       <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1760px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <Link
             to="/"
             className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
@@ -65,7 +66,10 @@ export default function CatalogoPage() {
         </div>
       </header>
 
-      <nav aria-label="Migas de pan" className="mx-auto max-w-[1760px] px-4 py-3 text-xs sm:px-6">
+      <nav
+        aria-label="Migas de pan"
+        className="mx-auto w-full max-w-[1240px] px-5 py-3 text-xs sm:px-8 lg:px-10"
+      >
         <Link to="/" className="text-oro-700 underline underline-offset-2 hover:text-oro-600">
           Inicio
         </Link>
@@ -76,7 +80,7 @@ export default function CatalogoPage() {
       </nav>
 
       {ocasionActiva && (
-        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-4 pt-4 text-xs sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1240px] items-center gap-2 px-5 pt-4 text-xs sm:px-8 lg:px-10">
           <span className="rounded-full bg-vino-900 px-3 py-1 font-semibold text-white">
             Ocasión: {OCASIONES.find((o) => o.id === ocasionActiva)?.label}
           </span>
@@ -109,12 +113,12 @@ export default function CatalogoPage() {
         />
       </main>
 
-      <footer className="border-t border-oro-400/20 bg-vino-950 px-4 py-10 text-center text-xs text-marfil-100/60">
-        <p>Epikas · Bisutería artesanal católica</p>
-        <Link to="/" className="mt-2 inline-block text-oro-300 hover:underline">
-          Volver al inicio
-        </Link>
-      </footer>
+      <Footer
+        esAdmin={false}
+        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
+        onAdmin={() => navigate("/admin")}
+        onVerLegal={(pagina) => navigate(`/${pagina}`)}
+      />
     </div>
   );
 }

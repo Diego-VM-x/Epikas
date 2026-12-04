@@ -4,9 +4,19 @@ import type { MaterialGrupo, Ocasion, Producto } from "../types";
 /** Normaliza el texto libre de `material` a uno de los grupos del filtro. */
 export function normalizarMaterialGrupo(material: string): MaterialGrupo | null {
   const texto = material.toLowerCase();
-  // Solo materiales honestos: acero inoxidable y piedras naturales.
-  if (texto.includes("acero") || texto.includes("inoxidable")) return "acero-inoxidable";
-  if (texto.includes("piedra")) return "piedras-naturales";
+  // Materiales reales del taller: acero, cuentas y tela.
+  if (texto.includes("acero") || texto.includes("inoxidable")) return "acero";
+  if (texto.includes("cuenta") || texto.includes("mostacilla") || texto.includes("abalorio")) {
+    return "cuentas";
+  }
+  if (
+    texto.includes("tela") ||
+    texto.includes("lino") ||
+    texto.includes("algodón") ||
+    texto.includes("algodon")
+  ) {
+    return "tela";
+  }
   return null;
 }
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { PageSection, SectionComponentName, Categoria, Producto } from "../types";
 import Portada from "./Portada";
 import Colecciones from "./Colecciones";
-import Catalogo from "./Catalogo";
+import Destacados from "./Destacados";
 import Sacramentos from "./Sacramentos";
 import Nosotros from "./Nosotros";
 
@@ -22,6 +22,7 @@ interface DynamicPageProps {
   onToggleFavorito: (id: string) => void;
   esFavorito: (id: string) => boolean;
   irA: (id: string) => void;
+  onVerCatalogo: (categoria?: Categoria | "todos") => void;
 }
 
 function renderSection(
@@ -44,7 +45,7 @@ function renderSection(
         <Colecciones
           onCategoria={(c) => {
             props.onCategoria(c);
-            props.irA("catalogo");
+            props.onVerCatalogo(c);
           }}
           irA={props.irA}
           productos={props.productos}
@@ -53,23 +54,7 @@ function renderSection(
         />
       );
     case "Catalogo":
-      return (
-        <Catalogo
-          productos={props.productos}
-          categoria={props.categoria}
-          onCategoria={props.onCategoria}
-          busqueda={props.busqueda}
-          onBusqueda={props.onBusqueda}
-          onVer={props.onVer}
-          esAdmin={props.esAdmin}
-          onEditar={props.onEditar}
-          onEliminar={props.onEliminar}
-          favoritos={props.favoritos}
-          onToggleFavorito={props.onToggleFavorito}
-          esFavorito={props.esFavorito}
-          config_data={config}
-        />
-      );
+      return <Destacados productos={props.productos} onVerCatalogo={() => props.onVerCatalogo()} />;
     case "Sacramentos":
       return <Sacramentos config_data={config} />;
     case "Nosotros":
