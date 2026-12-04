@@ -183,14 +183,15 @@ describe("controles superiores de la cabecera", () => {
     expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain("2xl:hidden");
   });
 
-  it("mueve búsqueda, favoritos, carrito y moneda al menú móvil", () => {
+  it("mueve búsqueda, favoritos y carrito al menú móvil, sin conversión de moneda", () => {
     renderHeader();
     const menu = abrirMenu();
 
     expect(within(menu).getByRole("button", { name: /^buscar$/i })).not.toBeNull();
     expect(within(menu).getByRole("button", { name: /^favoritos/i })).not.toBeNull();
     expect(within(menu).getByRole("button", { name: /^carrito/i })).not.toBeNull();
-    expect(within(menu).getByRole("button", { name: /^moneda/i })).not.toBeNull();
+    expect(within(menu).queryByRole("button", { name: /^moneda/i })).toBeNull();
+    expect(menu.textContent).not.toMatch(/\bmoneda\b/i);
 
     // Un único acceso a WhatsApp (el circular de la barra), sin duplicados.
     const enlaces = screen.getAllByRole("link", { name: /contacta por whatsapp/i });
@@ -275,7 +276,6 @@ describe("controles superiores de la cabecera", () => {
       "Buscar",
       "Favoritos",
       "Carrito",
-      "Moneda",
       "Ingresar",
     ];
     etiquetas.forEach((etiqueta) => {
@@ -363,12 +363,12 @@ describe("controles superiores de la cabecera", () => {
       }
     });
 
-    // La fila de moneda ejecuta el toggle (también cierra el menú).
+    // La conversión de moneda vive solo en la barra de escritorio.
     cleanup();
     renderHeader();
-    fireEvent.click(within(abrirMenu()).getByRole("button", { name: /^moneda/i }));
-    expect(toggleMoneda).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("menu-movil")).toBeNull();
+    const menu = abrirMenu();
+    expect(within(menu).queryByRole("button", { name: /^moneda/i })).toBeNull();
+    expect(toggleMoneda).not.toHaveBeenCalled();
   });
 
   it("Mi cuenta abre la cuenta y no añade favoritos", () => {

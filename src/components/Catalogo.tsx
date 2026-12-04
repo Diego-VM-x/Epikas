@@ -52,6 +52,7 @@ const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
   anillos: IconoAnillo,
   pulseras: IconoPulsera,
   medallas: IconoMedalla,
+  detalles: IconoRegalo,
 };
 
 /** Texto llano (sin emoji) para consultar disponibilidad real: no inventamos piezas. */
@@ -81,6 +82,9 @@ interface CatalogoProps {
   onToggleFavorito: (id: string) => void;
   esFavorito: (id: string) => boolean;
   config_data?: Record<string, unknown>;
+  /** Orden inicial leído de la URL (?orden=precio-asc). */
+  ordenInicial?: TipoOrden;
+  onOrden?: (orden: TipoOrden) => void;
 }
 
 export default function Catalogo({
@@ -97,6 +101,8 @@ export default function Catalogo({
   onToggleFavorito,
   esFavorito,
   config_data,
+  ordenInicial,
+  onOrden,
 }: CatalogoProps) {
   const eyebrow = copiaHonesta(config_data?.eyebrow, "— CATÁLOGO ARTESANAL");
   const title = copiaHonesta(config_data?.title, "PIEZAS CON");
@@ -110,7 +116,7 @@ export default function Catalogo({
     "Buscar por piedra, acero o pieza...",
   );
 
-  const [orden, setOrden] = useState<TipoOrden>("nuevos");
+  const [orden, setOrden] = useState<TipoOrden>(ordenInicial ?? "nuevos");
   const [pagina, setPagina] = useState(1);
   const [materialGrupo, setMaterialGrupo] = useState<MaterialGrupo | "todos">("todos");
   const [ocasion, setOcasion] = useState<Ocasion | "todos">("todos");
@@ -122,7 +128,11 @@ export default function Catalogo({
 
   useEffect(() => {
     setPagina(1);
-  }, [categoria, busqueda, materialGrupo, ocasion, minCalificacion]);
+  }, [categoria, busqueda, materialGrupo, ocasion, minCalificacion, orden]);
+
+  useEffect(() => {
+    if (ordenInicial) setOrden(ordenInicial);
+  }, [ordenInicial]);
 
   useEffect(() => {
     let vivo = true;
@@ -332,7 +342,11 @@ export default function Catalogo({
                 <div className="md:flex-1">
                   <select
                     value={orden}
-                    onChange={(e) => setOrden(e.target.value as TipoOrden)}
+                    onChange={(e) => {
+                      const nuevo = e.target.value as TipoOrden;
+                      setOrden(nuevo);
+                      onOrden?.(nuevo);
+                    }}
                     aria-label="Ordenar"
                     className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
                   >
@@ -409,20 +423,40 @@ export default function Catalogo({
         {visibles.length === 0 ? (
           <div className="animar-entrada mt-10 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-12 text-center sm:mt-16 sm:py-20">
             <IconoBuscar className="h-12 w-12 text-oro-500/50" />
-            <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
-              Todavía no tenemos piezas publicadas
-            </h3>
-            <p className="mt-2 max-w-sm text-sm text-stone-600">
-              Escríbenos por WhatsApp y te mostramos las disponibles
-            </p>
+            {filtrosActivos ? (
+              <>
+                <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
+                  No hay piezas con estos filtros
+                </h3>
+                <p className="mt-2 max-w-sm text-sm text-stone-600">
+                  Prueba con otra categoría, ocasión o término de búsqueda.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
+                  Todavía no tenemos piezas publicadas
+                </h3>
+                <p className="mt-2 max-w-sm text-sm text-stone-600">
+                  Escríbenos por WhatsApp y te mostramos las disponibles
+                </p>
+              </>
+            )}
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
-              {filtrosActivos && (
+              {filtrosActivos ? (
                 <button
                   onClick={limpiarFiltros}
                   className="control-suave foco-oro min-h-11 rounded-lg border border-stone-300 bg-white px-6 text-xs font-semibold uppercase tracking-[0.15em] text-stone-700 hover:bg-stone-100"
                 >
                   Ver todas
                 </button>
+              ) : (
+                <a
+                  href="/admin"
+                  className="control-suave foco-oro inline-flex min-h-11 items-center justify-center rounded-lg bg-vino-900 px-6 text-xs font-semibold uppercase tracking-[0.15em] text-white hover:bg-vino-800"
+                >
+                  Añadir piezas desde /admin
+                </a>
               )}
               <a
                 href={enlaceWhatsApp(MENSAJE_DISPONIBILIDAD)}
@@ -627,6 +661,9 @@ function Tarjeta({
           src={urlImagen(producto.imagenes?.[0] ?? producto.imagen)}
           alt={producto.nombre}
           loading="lazy"
+          decoding="async"
+          width={600}
+          height={600}
           className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
         />
         {/* Sombras interiores sutiles únicamente: nunca un marco decorativo. */}
@@ -743,7 +780,7 @@ function Tarjeta({
           <PrecioDual
             precioUSD={producto.precio}
             className="text-lg font-semibold text-oro-200 sm:text-xl"
-            classNamePequeno="text-xs!"
+            classNamePequeno="text-xs! text-stone-400!"
           />
           <span className="font-serif text-xs italic text-pearl/70">Hecho a mano</span>
         </div>

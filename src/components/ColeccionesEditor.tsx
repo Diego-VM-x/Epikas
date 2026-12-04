@@ -13,6 +13,7 @@ import {
   IconoGema,
   IconoMedalla,
   IconoPulsera,
+  IconoRegalo,
   IconoRosario,
   IconoSubir,
 } from "./icons";
@@ -31,6 +32,7 @@ const ICONOS_COLECCION: Record<Categoria, IconoComponente> = {
   anillos: IconoAnillo,
   pulseras: IconoPulsera,
   collares: IconoCollar,
+  detalles: IconoRegalo,
 };
 
 const CLASE_CAMPO =

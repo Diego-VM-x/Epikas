@@ -46,6 +46,7 @@ export function mapearProducto(p: DocProducto): Producto {
     descripcion: String(p.descripcion ?? ""),
     imagen: String(p.imagen ?? ""),
     imagenes: imagenesDelDocumento(p),
+    imagen_fit: p.imagen_fit === "cover" ? "cover" : "contain",
     valoraciones: valoracionesDelDocumento(p),
     stock: Number(p.stock ?? 0),
     materialGrupo: p.materialGrupo as MaterialGrupo | undefined,

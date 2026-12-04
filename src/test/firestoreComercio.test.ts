@@ -23,7 +23,8 @@ vi.mock("firebase/firestore", () => ({
 vi.mock("../lib/firebase", () => ({ db: {} }));
 
 import { deleteDoc, getDoc, setDoc } from "firebase/firestore";
-import { suscribirProductos } from "../lib/firestore/productos";
+import { mapearProducto, suscribirProductos } from "../lib/firestore/productos";
+import { ajusteImagen } from "../types";
 import { toggleFavorito } from "../lib/firestore/favoritos";
 import { upsertCarrito } from "../lib/firestore/carrito";
 
@@ -84,5 +85,35 @@ describe("repositorios Firestore de comercio", () => {
   it("upsertCarrito con cantidad 0 elimina la línea", async () => {
     await upsertCarrito("u1", "p1", 0, { id: "p1", nombre: "Rosario" } as never);
     expect(deleteDoc).toHaveBeenCalled();
+  });
+});
+
+describe("ajuste de imagen de productos", () => {
+  const base = {
+    id: "p-fit",
+    nombre: "Rosario",
+    categoria: "rosarios",
+    precio: 549,
+    material: "Oro laminado",
+    descripcion: "Bendecido",
+    imagen: "/img.webp",
+    stock: 4,
+  };
+
+  it("mapearProducto normaliza imagen_fit ausente o inválido a contain", () => {
+    expect(mapearProducto({ ...base }).imagen_fit).toBe("contain");
+    expect(mapearProducto({ ...base, imagen_fit: "recortar" }).imagen_fit).toBe("contain");
+    expect(mapearProducto({ ...base, imagen_fit: null }).imagen_fit).toBe("contain");
+  });
+
+  it("mapearProducto conserva imagen_fit válido", () => {
+    expect(mapearProducto({ ...base, imagen_fit: "contain" }).imagen_fit).toBe("contain");
+    expect(mapearProducto({ ...base, imagen_fit: "cover" }).imagen_fit).toBe("cover");
+  });
+
+  it("ajusteImagen devuelve la clase de object-fit correcta", () => {
+    expect(ajusteImagen({ imagen_fit: "contain" })).toBe("object-contain");
+    expect(ajusteImagen({ imagen_fit: "cover" })).toBe("object-cover");
+    expect(ajusteImagen({})).toBe("object-contain");
   });
 });

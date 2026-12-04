@@ -453,13 +453,6 @@ export default function Header({
               onClick={() => cerrarY(onCarritoClick)}
             />
             <FilaMovil
-              etiqueta="Moneda"
-              icono={<IconoMoneda className="h-5 w-5" />}
-              badge={monedaActual}
-              onClick={() => cerrarY(toggle)}
-              disabled={cargando}
-            />
-            <FilaMovil
               etiqueta="Animaciones"
               icono={
                 <svg

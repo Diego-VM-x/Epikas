@@ -19,9 +19,13 @@ export default function PrecioDual({
   );
 
   return (
-    <div className={`flex flex-col ${className}`} aria-label={`${grande} — ${pequeño}`}>
+    <div
+      className={`flex flex-col ${className}`}
+      role="group"
+      aria-label={`${grande} — ${pequeño}`}
+    >
       <span className="font-bold">{grande}</span>
-      <span className={`text-[11px] font-medium text-stone-400 ${classNamePequeno}`}>
+      <span className={`text-[11px] font-medium text-stone-600 ${classNamePequeno}`}>
         {pequeño}
       </span>
     </div>

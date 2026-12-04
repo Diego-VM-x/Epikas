@@ -57,6 +57,8 @@ interface Formulario {
   imagen: string;
   /** Galería completa; la primera URL es la portada. */
   imagenes: string[];
+  /** `contain` muestra la foto completa; `cover` rellena el marco. */
+  imagen_fit: "contain" | "cover";
   valoraciones: NonNullable<Producto["valoraciones"]>;
   stock: string;
   materialGrupo: MaterialGrupo;
@@ -74,6 +76,7 @@ const FORM_VACIO: Formulario = {
   descripcion: "",
   imagen: "",
   imagenes: [],
+  imagen_fit: "contain",
   valoraciones: [],
   stock: "0",
   materialGrupo: "piedras-naturales",
@@ -159,6 +162,7 @@ export default function AdminPanel({
         material: editando.material,
         descripcion: editando.descripcion,
         imagen: editando.imagen,
+        imagen_fit: editando.imagen_fit ?? "contain",
         imagenes: editando.imagenes?.length
           ? [...editando.imagenes]
           : editando.imagen
@@ -309,6 +313,7 @@ export default function AdminPanel({
       material: form.material.trim(),
       descripcion: form.descripcion.trim(),
       imagen: form.imagen.trim(),
+      imagen_fit: form.imagen_fit,
       imagenes,
       valoraciones: form.valoraciones,
       stock: Math.max(0, Number(form.stock) || 0),
@@ -334,6 +339,7 @@ export default function AdminPanel({
       material: p.material,
       descripcion: p.descripcion,
       imagen: p.imagen,
+      imagen_fit: p.imagen_fit ?? "contain",
       imagenes: p.imagenes?.length ? [...p.imagenes] : p.imagen ? [p.imagen] : [],
       valoraciones: p.valoraciones ?? [],
       stock: String(p.stock ?? 0),
@@ -647,7 +653,7 @@ export default function AdminPanel({
                           <img
                             src={urlImagen(form.imagen)}
                             alt="Vista previa"
-                            className="h-full w-full object-cover"
+                            className={`h-full w-full ${form.imagen_fit === "cover" ? "object-cover" : "object-contain"}`}
                           />
                         ) : (
                           <IconoCruz className="h-8 w-8" />
@@ -689,6 +695,24 @@ export default function AdminPanel({
                         })
                       }
                     />
+                    <label htmlFor="admin-ajuste-imagen" className={`${etiqueta} mt-4`}>
+                      Ajuste de imagen
+                    </label>
+                    <select
+                      id="admin-ajuste-imagen"
+                      aria-label="Ajuste de imagen"
+                      value={form.imagen_fit}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          imagen_fit: e.target.value as "contain" | "cover",
+                        }))
+                      }
+                      className={campo}
+                    >
+                      <option value="contain">Ver la foto completa (contain)</option>
+                      <option value="cover">Rellenar el marco (cover)</option>
+                    </select>
                   </div>
 
                   {/* Galería: varias URLs; la primera se usa como portada. */}

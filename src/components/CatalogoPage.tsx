@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Catalogo from "./Catalogo";
 import { useProductos } from "../hooks/useProductos";
 import { getProductosLocales, slugDe } from "../lib/catalogo";
-import type { Categoria, Producto } from "../types";
+import { CATEGORIAS, OCASIONES, type Categoria, type Ocasion, type Producto } from "../types";
+import { OPCIONES_ORDEN, type TipoOrden } from "../lib/utils";
 
 /** Página de catálogo navegable: /catalogo?categoria=...&q=... */
 export default function CatalogoPage() {
@@ -12,13 +13,26 @@ export default function CatalogoPage() {
   const { productos: remotos } = useProductos();
 
   const productos = remotos.length ? remotos : getProductosLocales();
-  const categoria = (params.get("categoria") || "todos") as Categoria | "todos";
+  const categoriaParam = params.get("categoria") || "todos";
   const busqueda = params.get("q") || "";
+  const ordenParam = params.get("orden") || "";
+  const orden: TipoOrden = OPCIONES_ORDEN.some((o) => o.id === ordenParam)
+    ? (ordenParam as TipoOrden)
+    : "nuevos";
+
+  // `categoria` acepta tanto tipos de pieza (rosarios, medallas...) como
+  // ocasiones (bautizo, comunion, boda) para que las URLs del plan funcionen.
+  const esCategoria = CATEGORIAS.some((c) => c.id === categoriaParam);
+  const ocasionActiva = OCASIONES.find((o) => o.id === categoriaParam)?.id ?? null;
+  const categoria: Categoria | "todos" = esCategoria ? (categoriaParam as Categoria) : "todos";
 
   const productosPorCategoria = useMemo(() => {
+    if (ocasionActiva) {
+      return productos.filter((p) => (p.ocasion ?? []).includes(ocasionActiva as Ocasion));
+    }
     if (categoria === "todos") return productos;
     return productos.filter((p) => p.categoria === categoria);
-  }, [productos, categoria]);
+  }, [productos, categoria, ocasionActiva]);
 
   function actualizarParams(clave: string, valor: string) {
     const nuevos = new URLSearchParams(params);
@@ -52,7 +66,7 @@ export default function CatalogoPage() {
       </header>
 
       <nav aria-label="Migas de pan" className="mx-auto max-w-[1760px] px-4 py-3 text-xs sm:px-6">
-        <Link to="/" className="text-oro-700 hover:underline">
+        <Link to="/" className="text-oro-700 underline underline-offset-2 hover:text-oro-600">
           Inicio
         </Link>
         <span aria-hidden="true" className="mx-2 text-stone-400">
@@ -61,6 +75,21 @@ export default function CatalogoPage() {
         <span className="text-stone-600">Catálogo</span>
       </nav>
 
+      {ocasionActiva && (
+        <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-4 pt-4 text-xs sm:px-6">
+          <span className="rounded-full bg-vino-900 px-3 py-1 font-semibold text-white">
+            Ocasión: {OCASIONES.find((o) => o.id === ocasionActiva)?.label}
+          </span>
+          <button
+            type="button"
+            onClick={() => actualizarParams("categoria", "")}
+            className="foco-oro rounded-full border border-stone-300 px-3 py-1 text-stone-600 hover:bg-stone-100"
+          >
+            Quitar filtro
+          </button>
+        </div>
+      )}
+
       <main>
         <Catalogo
           productos={productosPorCategoria}
@@ -68,6 +97,8 @@ export default function CatalogoPage() {
           onCategoria={(c) => actualizarParams("categoria", c)}
           busqueda={busqueda}
           onBusqueda={(q) => actualizarParams("q", q)}
+          ordenInicial={orden}
+          onOrden={(o) => actualizarParams("orden", o)}
           onVer={(p: Producto) => navigate(`/catalogo/${slugDe(p)}`)}
           esAdmin={false}
           onEditar={() => undefined}

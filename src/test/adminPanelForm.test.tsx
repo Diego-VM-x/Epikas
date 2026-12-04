@@ -280,4 +280,134 @@ describe("formulario del panel de administración", () => {
     expect(nuevo.className).toContain("rounded-lg");
     expect(nuevo.className).not.toContain("rounded-full");
   });
+
+  function completarFormularioBasico() {
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+    fireEvent.change(screen.getByLabelText(/nombre \*/i), {
+      target: { value: "Rosario con ajuste" },
+    });
+    fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: "549" } });
+    fireEvent.change(screen.getByLabelText("Añadir imagen"), {
+      target: { value: "https://img.example/portada.webp" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
+  }
+
+  it("guarda el ajuste de imagen elegido en el selector", () => {
+    const onSave = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={onSave}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    completarFormularioBasico();
+    fireEvent.change(screen.getByLabelText("Ajuste de imagen"), {
+      target: { value: "cover" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].imagen_fit).toBe("cover");
+  });
+
+  it("guarda contain por defecto cuando no se toca el ajuste de imagen", () => {
+    const onSave = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={onSave}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    completarFormularioBasico();
+    expect((screen.getByLabelText("Ajuste de imagen") as HTMLSelectElement).value).toBe("contain");
+    fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].imagen_fit).toBe("contain");
+  });
+
+  it("al editar lee el ajuste guardado y usa contain si falta", () => {
+    const { unmount } = render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={{
+          id: "p-fit",
+          nombre: "Rosario",
+          categoria: "rosarios",
+          precio: 549,
+          material: "Plata",
+          descripcion: "Con ajuste",
+          imagen: "/img.webp",
+          stock: 2,
+          imagen_fit: "cover",
+        }}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+    expect((screen.getByLabelText("Ajuste de imagen") as HTMLSelectElement).value).toBe("cover");
+    unmount();
+
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={{
+          id: "p-fit",
+          nombre: "Rosario",
+          categoria: "rosarios",
+          precio: 549,
+          material: "Plata",
+          descripcion: "Sin ajuste",
+          imagen: "/img.webp",
+          stock: 2,
+        }}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+    expect((screen.getByLabelText("Ajuste de imagen") as HTMLSelectElement).value).toBe("contain");
+  });
 });

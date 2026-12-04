@@ -13,7 +13,11 @@ import type { Producto } from "../types";
 
 function Estrellas({ valor }: { valor: number }) {
   return (
-    <span className="flex items-center gap-0.5" aria-label={`${valor.toFixed(1)} de 5 estrellas`}>
+    <span
+      className="flex items-center gap-0.5"
+      role="img"
+      aria-label={`${valor.toFixed(1)} de 5 estrellas`}
+    >
       {Array.from({ length: 5 }, (_, i) => (
         <svg
           key={i}
@@ -36,6 +40,7 @@ export default function ProductoPage() {
   const [indice, setIndice] = useState(0);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
+  const [varianteId, setVarianteId] = useState<string | null>(null);
 
   const productos = remotos.length ? remotos : getProductosLocales();
   const producto = productos.find((p) => slugDe(p) === slug);
@@ -48,6 +53,7 @@ export default function ProductoPage() {
     setIndice(0);
     setCantidad(1);
     setAgregado(false);
+    setVarianteId(null);
   }, [slug]);
 
   if (!producto) {
@@ -65,7 +71,9 @@ export default function ProductoPage() {
     );
   }
 
-  const precio = producto.precio * cantidad;
+  const variante = producto.variantes?.find((v) => v.id === varianteId) ?? null;
+  const precioUnitario = producto.precio + (variante?.precio ?? 0);
+  const precio = precioUnitario * cantidad;
   const promedio = producto.valoraciones?.length
     ? producto.valoraciones.reduce((s, v) => s + (Number(v.estrellas) || 0), 0) /
       producto.valoraciones.length
@@ -80,7 +88,7 @@ export default function ProductoPage() {
     brand: { "@type": "Brand", name: "Epikas" },
     offers: {
       "@type": "Offer",
-      price: producto.precio,
+      price: precioUnitario,
       priceCurrency: "VES",
       availability:
         producto.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -117,13 +125,16 @@ export default function ProductoPage() {
       </header>
 
       <nav aria-label="Migas de pan" className="mx-auto max-w-[1760px] px-4 py-3 text-xs sm:px-6">
-        <Link to="/" className="text-oro-700 hover:underline">
+        <Link to="/" className="text-oro-700 underline underline-offset-2 hover:text-oro-600">
           Inicio
         </Link>
         <span aria-hidden="true" className="mx-2 text-stone-400">
           /
         </span>
-        <Link to="/catalogo" className="text-oro-700 hover:underline">
+        <Link
+          to="/catalogo"
+          className="text-oro-700 underline underline-offset-2 hover:text-oro-600"
+        >
           Catálogo
         </Link>
         <span aria-hidden="true" className="mx-2 text-stone-400">
@@ -139,6 +150,10 @@ export default function ProductoPage() {
               <ImagenSegura
                 src={urlImagen(imagenes[indice] ?? "")}
                 alt={`${producto.nombre} - imagen ${indice + 1}`}
+                loading={indice === 0 ? "eager" : "lazy"}
+                decoding="async"
+                width={600}
+                height={750}
                 className="aspect-[3/4] h-auto w-full rounded-md object-contain"
                 data-testid="imagen-ficha"
               />
@@ -162,6 +177,10 @@ export default function ProductoPage() {
                     <ImagenSegura
                       src={urlImagen(url)}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
+                      width={56}
+                      height={56}
                       className="h-full w-full rounded-md object-cover"
                     />
                   </button>
@@ -171,9 +190,21 @@ export default function ProductoPage() {
           </section>
 
           <section aria-label="Detalles de la pieza" className="flex flex-col gap-4">
-            <span className="w-fit rounded-full border border-oro-500/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-700">
-              {nombreCategoria(producto.categoria)}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-fit rounded-full border border-oro-500/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-oro-700">
+                {nombreCategoria(producto.categoria)}
+              </span>
+              {producto.destacado && (
+                <span className="w-fit rounded-full bg-oro-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-vino-950">
+                  Destacado
+                </span>
+              )}
+              {producto.esEjemplo && (
+                <span className="w-fit rounded-full border border-stone-300 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-600">
+                  Ejemplo
+                </span>
+              )}
+            </div>
             <h1 className="font-display text-3xl uppercase leading-tight text-vino-900 sm:text-4xl">
               {producto.nombre}
             </h1>
@@ -184,10 +215,49 @@ export default function ProductoPage() {
                 <span className="text-xs text-stone-600">{promedio.toFixed(1)}</span>
               </div>
             )}
-            <p className="text-sm leading-relaxed text-stone-600">{producto.descripcion}</p>
-            <p className="text-xs font-semibold text-stone-600">
-              {producto.stock > 0 ? `${producto.stock} disponibles` : "Agotado"}
+            <p className="text-sm leading-relaxed text-stone-600">
+              {producto.descripcionCorta || producto.descripcion}
             </p>
+            <p className="text-xs font-semibold text-stone-600">
+              {(variante?.stock ?? producto.stock) > 0
+                ? `${variante?.stock ?? producto.stock} disponibles`
+                : "Agotado"}
+            </p>
+
+            {producto.variantes && producto.variantes.length > 0 && (
+              <fieldset className="rounded-lg border border-stone-200 bg-white p-3">
+                <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-600">
+                  Elige una opción
+                </legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {producto.variantes.map((v) => {
+                    const activa = (varianteId ?? producto.variantes?.[0]?.id) === v.id;
+                    const extra = v.precio ?? 0;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setVarianteId(v.id)}
+                        aria-pressed={activa}
+                        className={`foco-oro min-h-11 rounded-lg border px-3 text-xs font-semibold transition ${
+                          activa
+                            ? "border-oro-500 bg-oro-400/15 text-vino-900"
+                            : "border-stone-200 text-stone-600 hover:border-oro-400"
+                        }`}
+                      >
+                        {v.nombre}
+                        {extra !== 0 && (
+                          <span className="ml-1 font-normal text-stone-500">
+                            {extra > 0 ? "+" : "−"}
+                            {formatearPrecio(Math.abs(extra))}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center rounded-lg border border-oro-400/50">
@@ -235,15 +305,20 @@ export default function ProductoPage() {
 
             <div className="mt-2 space-y-2 border-t border-oro-400/25 pt-4">
               {[
-                ["Materiales", producto.material],
+                ["Materiales", producto.materiales || producto.material],
+                ["Medidas", producto.medidas || "Consúltanos las medidas exactas por WhatsApp."],
                 [
-                  "Medidas",
-                  producto.materialGrupo
-                    ? `Grupo: ${producto.materialGrupo}`
-                    : "Consúltanos las medidas exactas",
+                  "Cuidados",
+                  producto.cuidados ||
+                    "Limpia con un paño suave y seco. Guarda en un lugar protegido.",
                 ],
-                ["Cuidados", "Limpia con un paño suave y seco. Guarda en lugar protegido."],
-                ["Envío y devoluciones", "Envío rastreable. Escríbenos por WhatsApp para cambios."],
+                [
+                  "Envío y devoluciones",
+                  producto.envio || "Envío rastreable. Escríbenos por WhatsApp para cambios.",
+                ],
+                ...(producto.descripcionLarga
+                  ? [["Descripción completa", producto.descripcionLarga] as [string, string]]
+                  : []),
               ].map(([titulo, texto]) => (
                 <details
                   key={titulo}
@@ -272,6 +347,10 @@ export default function ProductoPage() {
                   <ImagenSegura
                     src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
                     alt={p.nombre}
+                    loading="lazy"
+                    decoding="async"
+                    width={300}
+                    height={400}
                     className="aspect-[3/4] w-full rounded-md object-cover transition group-hover:scale-[1.02]"
                   />
                   <p className="mt-2 truncate text-sm font-semibold text-vino-900">{p.nombre}</p>
