@@ -229,7 +229,11 @@ export default function ColeccionesHistorias({
               <p className="font-serif text-xs leading-relaxed text-stone-300">
                 {actual.descripcion}
               </p>
-              <PrecioDual precioUSD={actual.precio} className="py-1 text-oro-200" />
+              <PrecioDual
+                precioUSD={actual.precio}
+                className="py-1 text-oro-200"
+                classNamePequeno="text-stone-400!"
+              />
               <div className="flex flex-col gap-2 sm:flex-row">
                 <button
                   type="button"
