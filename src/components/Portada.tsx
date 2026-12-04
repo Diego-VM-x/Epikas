@@ -112,7 +112,7 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
   const estiloFondo = loading
     ? undefined
     : {
-        backgroundImage: `url('${urlImagenConVersion(config.banner_url || "/hero-banner.png")}')`,
+        backgroundImage: `url('${urlImagenConVersion(config.banner_url || "/hero-banner.webp")}')`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       };

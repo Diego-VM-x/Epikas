@@ -100,7 +100,7 @@ describe("configuración de la portada", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.config.destacados_ids).toEqual([]);
-    expect(result.current.config.banner_url).toBe("/hero-banner.png");
+    expect(result.current.config.banner_url).toBe("/hero-banner.webp");
     expect(result.current.config.titulo_linea1).toBe("TU FE,");
   });
 

@@ -101,7 +101,7 @@ const CONFIG_FIELDS: Record<
       key: "banner_url",
       label: "Imagen de fondo del inicio",
       type: "text",
-      placeholder: "/hero-banner.png o https://...",
+      placeholder: "/hero-banner.webp o https://...",
       help: "Se aplica a la portada pública y se guarda junto al resto de su configuración.",
     },
   ],
@@ -193,7 +193,7 @@ const SECTION_DEFAULTS: Record<SectionComponentName, Record<string, unknown>> = 
     referencia: "— San Juan 8, 12",
     badge1: "Colección Sacra 2026",
     badge2: "Hecho a mano",
-    banner_url: "/hero-banner.png",
+    banner_url: "/hero-banner.webp",
   },
   Colecciones: {
     eyebrow: "Explora por Devoción y Tipo",

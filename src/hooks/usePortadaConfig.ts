@@ -27,7 +27,7 @@ const DEFAULTS: PortadaConfig = {
   taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
   badge1: "Bisutería Artesanal Católica",
   badge2: "Piedras naturales y acero inoxidable",
-  banner_url: "/hero-banner.png",
+  banner_url: "/hero-banner.webp",
   producto_destacado_id: null,
   destacados_ids: [],
 };

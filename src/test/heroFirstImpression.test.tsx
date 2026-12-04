@@ -14,7 +14,7 @@ const config = {
   taller_texto: "Taller activo: hechas a mano con piedras naturales y acero inoxidable",
   badge1: "Bisutería Artesanal Católica",
   badge2: "Piedras naturales y acero inoxidable",
-  banner_url: "/hero-banner.png",
+  banner_url: "/hero-banner.webp",
   producto_destacado_id: null as string | null,
   destacados_ids: [] as string[],
 };
@@ -81,7 +81,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     render(<Portada onExplorar={vi.fn()} productos={productos} esAdmin={false} />);
 
     const hero = screen.getByTestId("hero-copia").closest("section");
-    expect(hero?.getAttribute("style")).toContain("hero-banner.png");
+    expect(hero?.getAttribute("style")).toContain("hero-banner.webp");
     expect(hero?.getAttribute("style")).toContain("background-size: cover");
     expect(hero?.getAttribute("style")).toContain("background-position: center");
   });
@@ -94,7 +94,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
     const estilo = hero.getAttribute("style") ?? "";
     expect(hero.className).toContain("bg-vino-950");
     expect(estilo).not.toContain("background-image");
-    expect(estilo).not.toContain("hero-banner.png");
+    expect(estilo).not.toContain("hero-banner.webp");
   });
 
   it("al cargar usa la URL configurada con un parámetro v que invalida la caché", () => {
@@ -110,7 +110,9 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
   });
 
   it("urlImagenConVersion es determinista y respeta una query existente", () => {
-    expect(urlImagenConVersion("/hero-banner.png")).toBe("/hero-banner.png?v=%2Fhero-banner.png");
+    expect(urlImagenConVersion("/hero-banner.webp")).toBe(
+      "/hero-banner.webp?v=%2Fhero-banner.webp",
+    );
 
     const tigris = "https://epikas-catalogo.t3.storage.dev/catalogo/banner.png";
     expect(urlImagenConVersion(tigris)).toBe(
