@@ -22,5 +22,6 @@
   "envio": "Coordinamos la entrega por WhatsApp.",
   "ocasion": ["boda"],
   "materialGrupo": "cuentas",
-  "destacado": true
+  "destacado": true,
+  "stock": 5
 }

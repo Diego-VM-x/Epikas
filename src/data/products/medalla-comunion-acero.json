@@ -22,5 +22,6 @@
   "envio": "Coordinamos la entrega por WhatsApp.",
   "ocasion": ["comunion", "confirmacion"],
   "materialGrupo": "acero",
-  "destacado": true
+  "destacado": true,
+  "stock": 4
 }

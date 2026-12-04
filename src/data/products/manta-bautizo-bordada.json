@@ -22,5 +22,6 @@
   "envio": "Se borda a mano en 5-7 días. Coordinamos la entrega por WhatsApp.",
   "ocasion": ["bautizo"],
   "materialGrupo": "tela",
-  "destacado": true
+  "destacado": true,
+  "stock": 3
 }

@@ -677,12 +677,14 @@ function Tarjeta({
         />
 
         {/* Insignias doradas */}
-        <span className="absolute left-3 top-3 rounded-full border border-oro-400/50 bg-vino-950/80 px-2 py-1 text-xs font-bold uppercase tracking-wide text-oro-300 backdrop-blur-sm">
-          Pieza del mes
-        </span>
-        {producto.nuevo && (
+        {producto.destacado && (
+          <span className="absolute left-3 top-3 rounded-full border border-oro-400/50 bg-vino-950/80 px-2 py-1 text-xs font-bold uppercase tracking-wide text-oro-300 backdrop-blur-sm">
+            Destacada
+          </span>
+        )}
+        {(producto.esEjemplo || producto.nuevo) && (
           <span className="absolute right-3 top-3 rounded-full bg-oro-400 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-vino-950 shadow">
-            Nuevo
+            {producto.esEjemplo ? "Ejemplo" : "Nuevo"}
           </span>
         )}
         {agotado && (

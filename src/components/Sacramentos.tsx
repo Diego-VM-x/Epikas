@@ -37,8 +37,8 @@ const CANTIDADES = [
 ];
 
 const CHECKLIST = [
-  "Diseñamos a partir de tu motive, colores y materiales",
-  "Grabado conmemorativo en láser de alta precisión",
+  "Diseñamos a partir de tu motivo, colores y materiales",
+  "Grabado conmemorativo opcional",
   "Tarjeta con oración y empaque listo para regalar",
 ];
 

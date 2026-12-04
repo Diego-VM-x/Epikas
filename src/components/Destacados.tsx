@@ -58,7 +58,8 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
             Para regalar y <span className="italic-gold font-serif">acompañar</span>
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-stone-600">
-            Una selección de lo que más se pide. Si buscas algo distinto, lo hacemos contigo.
+            Una selección para regalar o acompañar el día a día. Si buscas algo distinto, lo hacemos
+            contigo.
           </p>
         </Reveal>
 

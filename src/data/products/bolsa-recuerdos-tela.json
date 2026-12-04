@@ -22,5 +22,6 @@
   "envio": "Coordinamos la entrega por WhatsApp.",
   "ocasion": ["devocion", "bautizo"],
   "materialGrupo": "tela",
-  "destacado": false
+  "destacado": false,
+  "stock": 10
 }
