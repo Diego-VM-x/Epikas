@@ -176,7 +176,7 @@ export default function Header({
         {/* Abajo de 2xl: flex (marca izquierda / acciones derecha). En 2xl+: grid
             1fr auto 1fr para que la nav quede realmente centrada, sin importar
             el ancho de la marca ni de las acciones. */}
-        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-3 px-5 sm:h-20 sm:px-8 lg:h-[5.5rem] lg:gap-6 lg:px-100px] xl:px-10 2xl:grid 2xl:grid-cols-[1fr_auto_1fr]">
+        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-3 px-5 sm:h-20 sm:px-8 lg:h-[5.5rem] lg:gap-6 lg:px-10 2xl:grid 2xl:grid-cols-[1fr_auto_1fr]">
           {/* Marca: escudo + wordmark, siempre a la IZQUIERDA */}
           <button
             type="button"
