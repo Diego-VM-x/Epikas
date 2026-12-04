@@ -20,6 +20,15 @@ interface DocumentoProducto {
 
 const SITE_URL_POR_DEFECTO = "https://epikas.vercel.app";
 const LIMITE_PRODUCTOS = 1000;
+/** Slugs del catálogo local de ejemplo (src/data/products) cuando Firestore está vacío. */
+const SLUGS_EJEMPLO = [
+  "rosario-cristal-swarovski",
+  "medalla-comunion-plata",
+  "manta-bautizo-bordada",
+  "lazo-ceremonial-seda",
+  "arras-monedas-plata",
+  "cofre-recuerdos-madera",
+];
 const TIPO_XML = "application/xml; charset=utf-8";
 
 /** Escapa texto para usarlo dentro de un documento XML. */
@@ -81,18 +90,25 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     const consulta = db.collection("productos").where("activo", "==", true);
     const instantanea = await consulta.limit(LIMITE_PRODUCTOS).get();
 
+    const productos = instantanea.docs.map((documento: DocumentoProducto) => {
+      const datos = (documento.data() ?? {}) as Record<string, unknown>;
+      const slug = typeof datos.slug === "string" ? datos.slug.trim() : "";
+      return { slug: slug || documento.id, lastmod: fechaISO(datos.actualizadoEn) };
+    });
+
     const urls: { loc: string; lastmod?: string }[] = [
       { loc: `${siteUrl}/` },
+      { loc: `${siteUrl}/catalogo` },
       { loc: `${siteUrl}/privacidad` },
       { loc: `${siteUrl}/terminos` },
-      ...instantanea.docs.map((documento: DocumentoProducto) => {
-        const datos = (documento.data() ?? {}) as Record<string, unknown>;
-        const slug = typeof datos.slug === "string" ? datos.slug.trim() : "";
-        return {
-          loc: `${siteUrl}/producto/${slug || documento.id}`,
-          lastmod: fechaISO(datos.actualizadoEn),
-        };
-      }),
+      // Sin datos remotos, la web pública muestra los 6 ejemplos locales.
+      ...(productos.length
+        ? productos
+        : SLUGS_EJEMPLO.map((slug) => ({ slug, lastmod: undefined }))
+      ).map(({ slug, lastmod }) => ({
+        loc: `${siteUrl}/catalogo/${slug}`,
+        lastmod,
+      })),
     ];
 
     cabeceras();

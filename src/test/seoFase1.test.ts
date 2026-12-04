@@ -192,8 +192,9 @@ describe("/api/sitemap (fase 1)", () => {
     expect(xml).toContain("<loc>https://tienda.example/</loc>");
     expect(xml).toContain("<loc>https://tienda.example/privacidad</loc>");
     expect(xml).toContain("<loc>https://tienda.example/terminos</loc>");
-    expect(xml).toContain("<loc>https://tienda.example/producto/rosario-de-maria</loc>");
-    expect(xml).toContain("<loc>https://tienda.example/producto/p-2</loc>");
+    expect(xml).toContain("<loc>https://tienda.example/catalogo</loc>");
+    expect(xml).toContain("<loc>https://tienda.example/catalogo/rosario-de-maria</loc>");
+    expect(xml).toContain("<loc>https://tienda.example/catalogo/p-2</loc>");
     expect(xml).toContain("<lastmod>2026-11-20</lastmod>");
     expect(xml).not.toContain("undefined");
     expect(estado.whereArgs).toEqual(["activo", "==", true]);
