@@ -81,14 +81,23 @@ El rol se guarda en el documento `perfiles/{uid}` de Firestore (`role: "user" | 
 
 Para dar de alta a un admin: crea el usuario en Firebase Authentication y añade su UID como documento en `perfiles` con `role: "admin"`. Ver `docs/CONFIGURACION-FIREBASE.md`, paso 3.
 
+El panel está disponible en **`/admin`** y también como modal desde el header. La ruta comprueba la sesión y el rol; sin sesión muestra el acceso, y con una cuenta normal explica que falta el rol.
+
 ## 🌐 Rutas públicas
 
-| Ruta              | Contenido                      |
-| ----------------- | ------------------------------ |
-| `/`               | Catálogo y secciones del sitio |
-| `/producto/:slug` | Ficha de producto indexable    |
-| `/privacidad`     | Política de Privacidad         |
-| `/terminos`       | Términos y Condiciones         |
+| Ruta              | Contenido                         |
+| ----------------- | --------------------------------- |
+| `/`               | Catálogo y secciones del sitio    |
+| `/catalogo`       | Catálogo con filtros y ordenación |
+| `/catalogo/:slug` | Ficha de producto indexable       |
+| `/producto/:slug` | Ruta heredada que abre el modal   |
+| `/admin`          | Panel de administración (privado) |
+| `/privacidad`     | Política de Privacidad            |
+| `/terminos`       | Términos y Condiciones            |
+
+Mientras Firestore no tenga piezas publicadas, la web muestra 6 piezas de demostración
+(`src/data/products/*.json`, todas con `esEjemplo: true`). Para borrarlas, elimina esos
+archivos y despliega; la lista exacta está en `docs/qa-final.md`.
 
 El dominio canónico por defecto es `https://epikas.vercel.app`. cámbialo con `VITE_SITE_URL` y actualiza `index.html`, `sitemap.xml`, `robots.txt` y Plausible (`data-domain`) al usar un dominio propio.
 

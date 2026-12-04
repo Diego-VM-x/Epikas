@@ -147,3 +147,30 @@ npx lighthouse http://localhost:4173/catalogo --preset=desktop --view
 
 **Conclusión:** antes de ejecutar cualquier sub-agente hay que decidir entre (A) adaptar el plan a Vite
 (recomendado, respeta "no reconstruir") o (B) migrar el proyecto a Next.js (reescritura completa).
+
+## Productos de ejemplo creados (borrables)
+
+Los 6 ejemplos del plan viven como JSON en `src/data/products/` y se sirven a través de
+`src/lib/products.ts` mientras Firestore no tenga piezas publicadas. Todos llevan `esEjemplo: true`.
+
+| Producto                     | Precio | Archivo                                            |
+| ---------------------------- | ------ | -------------------------------------------------- |
+| Rosario de Cristal Swarovski | 45     | `src/data/products/rosario-cristal-swarovski.json` |
+| Medalla de Comunión en Plata | 68     | `src/data/products/medalla-comunion-plata.json`    |
+| Manta de Bautizo Bordada     | 120    | `src/data/products/manta-bautizo-bordada.json`     |
+| Lazo Ceremonial de Seda      | 35     | `src/data/products/lazo-ceremonial-seda.json`      |
+| Arras de Monedas en Plata    | 89     | `src/data/products/arras-monedas-plata.json`       |
+| Cofre de Recuerdos en Madera | 55     | `src/data/products/cofre-recuerdos-madera.json`    |
+
+> Para borrarlos: quita los 6 `import` de `src/lib/products.ts`, vacía su array `EJEMPLOS` y elimina
+> la carpeta `src/data/products/` (el test `src/test/products.test.ts` también). Después, despliega.
+> Las imágenes son de `picsum.photos`, marcadas como ejemplo, y no representan producto real.
+
+## Adaptaciones respecto al plan original
+
+- **No hay Next.js**: `getAllProducts`, `getProductBySlug`, `getFeaturedProducts`, `getProductsByCategory`,
+  `getRelatedProducts` y `getAllSlugs` viven en `src/lib/products.ts` y se consumen desde React Router.
+- **/admin ya es una ruta real** (`src/pages/AdminPage.tsx`) que reutiliza el panel existente con guard de rol.
+- **El producto TEST se borra con un script** (`scripts/borrar-producto-prueba.mjs`), no con un commit.
+- **La categoría "detalles"** se añadió para las piezas que no son bisutería (manta, lazo, arras, cofre).
+- **Precios en USD**, coherentes con el resto de la tienda (que muestra además Bs.); el plan hablaba de EUR.
