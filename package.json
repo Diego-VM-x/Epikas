@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "assets": "node scripts/generate-assets.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "borrar:test": "node --env-file=.env scripts/borrar-producto-prueba.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
