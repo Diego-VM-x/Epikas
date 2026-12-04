@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, useMemo } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
@@ -22,8 +22,10 @@ import { useEpikasTheme } from "./hooks/useEpikasTheme";
 import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./lib/config";
+import { getProductosLocales } from "./lib/catalogo";
 
 const AdminPanel = lazy(() => import("./components/AdminPanel"));
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
 import CarritoModal from "./components/CarritoModal";
@@ -112,6 +114,12 @@ function AppContent() {
   useCartSupabase();
   useEpikasTheme();
   const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
+  // La home y /catalogo deben mostrar lo mismo: si Firestore está vacío,
+  // ambas usan el catálogo local de ejemplo.
+  const productosVisibles = useMemo(
+    () => (productos.length ? productos : getProductosLocales()),
+    [productos],
+  );
 
   const [categoria, setCategoria] = useState<Categoria | "todos">("todos");
   const [busqueda, setBusqueda] = useState("");
@@ -141,10 +149,10 @@ function AppContent() {
       return;
     }
     if (!loadingProductos) {
-      const encontrado = productos.find((p) => (p.slug || p.id) === slugRuta);
+      const encontrado = productosVisibles.find((p) => (p.slug || p.id) === slugRuta);
       if (encontrado) setDetalle(encontrado);
     }
-  }, [slugRuta, productos, loadingProductos]);
+  }, [slugRuta, productosVisibles, loadingProductos]);
 
   useEffect(() => {
     setPaginaLegal(rutaLegal);
@@ -265,7 +273,7 @@ function AppContent() {
           sections={sections}
           onExplorar={() => irA("catalogo")}
           esAdmin={isAdmin}
-          productos={productos}
+          productos={productosVisibles}
           categoria={categoria}
           onCategoria={setCategoria}
           busqueda={busqueda}
@@ -324,7 +332,7 @@ function AppContent() {
 
       <FavoritosModal
         abierto={favoritosModalAbierto}
-        productos={productos}
+        productos={productosVisibles}
         favoritos={favoritos}
         esFavorito={esFavorito}
         onToggle={handleToggleFavorito}
@@ -360,6 +368,14 @@ export default function App() {
             <Route path="/terminos" element={<AppContent />} />
             <Route path="/catalogo" element={<CatalogoPage />} />
             <Route path="/catalogo/:slug" element={<ProductoPage />} />
+            <Route
+              path="/admin"
+              element={
+                <Suspense fallback={null}>
+                  <AdminPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>

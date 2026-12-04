@@ -1,6 +1,6 @@
 import { WHATSAPP_NUMBER } from "./lib/config";
 
-export type Categoria = "rosarios" | "collares" | "anillos" | "pulseras" | "medallas";
+export type Categoria = "rosarios" | "collares" | "anillos" | "pulseras" | "medallas" | "detalles";
 
 /** Usuario de la app, independiente del proveedor de autenticación. */
 export interface UsuarioApp {
@@ -29,11 +29,25 @@ export const OCASIONES: readonly { id: Ocasion; label: string }[] = [
   { id: "devocion", label: "Devoción personal" },
 ] as const;
 
+/** Clase de object-fit para la foto de una pieza (por defecto, contain). */
+export function ajusteImagen(producto: { imagen_fit?: "contain" | "cover" }): string {
+  return producto.imagen_fit === "cover" ? "object-cover" : "object-contain";
+}
+
 export interface Valoracion {
   autor: string;
   estrellas: number;
   comentario?: string;
   fecha?: string;
+}
+
+/** Variante vendible de una pieza (talla, color, grabado...). */
+export interface Variante {
+  id: string;
+  nombre: string;
+  /** Diferencia de precio respecto al precio base. Puede ser 0 o negativa. */
+  precio?: number;
+  stock?: number;
 }
 
 export interface Producto {
@@ -48,6 +62,8 @@ export interface Producto {
   imagen: string;
   /** Galería completa; la primera URL es la portada. */
   imagenes?: string[];
+  /** Ajuste en carátula y detalle: "contain" muestra la foto completa (por defecto). */
+  imagen_fit?: "contain" | "cover";
   /** Opiniones de clientes con estrellas del 1 al 5. */
   valoraciones?: Valoracion[];
   stock: number;
@@ -55,6 +71,18 @@ export interface Producto {
   ocasion?: Ocasion[];
   nuevo?: boolean;
   favorito?: boolean;
+  /** Pieza de demostración: se muestra con badge "Ejemplo" y se puede borrar. */
+  esEjemplo?: boolean;
+  /** Se muestra en la home y en getFeaturedProducts(). */
+  destacado?: boolean;
+  descripcionCorta?: string;
+  descripcionLarga?: string;
+  materiales?: string;
+  medidas?: string;
+  cuidados?: string;
+  envio?: string;
+  variantes?: Variante[];
+  fechaCreacion?: string;
 }
 
 export const CATEGORIAS: { id: Categoria; nombre: string }[] = [
@@ -63,6 +91,7 @@ export const CATEGORIAS: { id: Categoria; nombre: string }[] = [
   { id: "anillos", nombre: "Anillos" },
   { id: "pulseras", nombre: "Pulseras" },
   { id: "medallas", nombre: "Medallas" },
+  { id: "detalles", nombre: "Detalles" },
 ];
 
 export const nombreCategoria = (c: Categoria): string =>

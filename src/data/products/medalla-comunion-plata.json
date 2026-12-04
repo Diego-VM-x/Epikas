@@ -1,0 +1,42 @@
+{
+  "id": "medalla-comunion-plata",
+  "slug": "medalla-comunion-plata",
+  "imagen": "https://picsum.photos/seed/medalla-comunion-plata-1/600/750",
+  "imagenes": [
+    "https://picsum.photos/seed/medalla-comunion-plata-1/600/750",
+    "https://picsum.photos/seed/medalla-comunion-plata-2/600/750",
+    "https://picsum.photos/seed/medalla-comunion-plata-3/600/750"
+  ],
+  "esEjemplo": true,
+  "fechaCreacion": "2026-12-03",
+  "nombre": "Medalla de Comunión en Plata",
+  "categoria": "medallas",
+  "precio": 68,
+  "material": "Plata .925 · cadena veneciana",
+  "descripcion": "Medalla conmemorativa de primera comunión en plata .925, con cadena veneciana de 45 cm y grabado opcional al reverso.",
+  "descripcionCorta": "Medalla de plata .925 para primera comunión.",
+  "descripcionLarga": "Pieza de ejemplo. Medalla circular en plata .925 con el cáliz y la paloma en relieve, pensada como recuerdo de la primera comunión. La cadena veneciana se elige según la edad y el grabado al reverso se cotiza aparte. Datos y fotografías provisionales.",
+  "materiales": "Plata .925 y cadena veneciana de plata.",
+  "medidas": "Medalla de 18 mm; cadena de 45 cm.",
+  "cuidados": "Guarda en una bolsa antiempañamiento. Limpia con paño de joyería.",
+  "envio": "Envío rastreable en 3-5 días hábiles. El grabado añade 2 días.",
+  "stock": 5,
+  "materialGrupo": "acero-inoxidable",
+  "ocasion": ["comunion", "confirmacion"],
+  "destacado": true,
+  "favorito": true,
+  "variantes": [
+    {
+      "id": "sin-grabado",
+      "nombre": "Sin grabado",
+      "precio": 0,
+      "stock": 3
+    },
+    {
+      "id": "con-grabado",
+      "nombre": "Con grabado al reverso",
+      "precio": 12,
+      "stock": 2
+    }
+  ]
+}

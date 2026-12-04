@@ -1,29 +1,26 @@
-import { SEMILLA } from "../data/seed";
 import type { Categoria, Producto } from "../types";
+import {
+  getAllProducts,
+  getProductBySlug,
+  getProductsByCategory,
+  getRelatedProducts,
+} from "./products";
 
-/** Slug público de una pieza (compatibilidad con documentos sin `slug`). */
-export function slugDe(producto: Producto): string {
-  return producto.slug || producto.id;
-}
+export { slugDe } from "./products";
 
 /** Catálogo local de ejemplo, usado mientras Firestore no tenga piezas publicadas. */
 export function getProductosLocales(): Producto[] {
-  return SEMILLA;
+  return getAllProducts();
 }
 
 export function getProductoLocal(slug: string): Producto | undefined {
-  return SEMILLA.find((p) => slugDe(p) === slug);
+  return getProductBySlug(slug);
 }
 
 export function getProductosPorCategoria(categoria: Categoria): Producto[] {
-  return SEMILLA.filter((p) => p.categoria === categoria);
+  return getProductsByCategory(categoria);
 }
 
 export function getProductosRelacionados(slug: string, limite = 4): Producto[] {
-  const actual = getProductoLocal(slug);
-  if (!actual) return SEMILLA.slice(0, limite);
-  return SEMILLA.filter((p) => slugDe(p) !== slug && p.categoria === actual.categoria).slice(
-    0,
-    limite,
-  );
+  return getRelatedProducts(slug, limite);
 }

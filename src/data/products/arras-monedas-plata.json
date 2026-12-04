@@ -1,0 +1,41 @@
+{
+  "id": "arras-monedas-plata",
+  "slug": "arras-monedas-plata",
+  "imagen": "https://picsum.photos/seed/arras-monedas-plata-1/600/750",
+  "imagenes": [
+    "https://picsum.photos/seed/arras-monedas-plata-1/600/750",
+    "https://picsum.photos/seed/arras-monedas-plata-2/600/750",
+    "https://picsum.photos/seed/arras-monedas-plata-3/600/750"
+  ],
+  "esEjemplo": true,
+  "fechaCreacion": "2026-12-03",
+  "nombre": "Arras de Monedas en Plata",
+  "categoria": "detalles",
+  "precio": 89,
+  "material": "Plata .925 · estuche de terciopelo",
+  "descripcion": "Trece arras de plata .925 con acabado pulido, presentadas en estuche de terciopelo. El detalle clásico de la ceremonia de boda.",
+  "descripcionCorta": "Trece arras de plata .925 con estuche.",
+  "descripcionLarga": "Pieza de ejemplo. Juego de trece arras en plata .925 con acabado pulido y bolsillo interior de terciopelo. Se pueden grabar las iniciales de los novios en el estuche. Datos y fotografías provisionales.",
+  "materiales": "Plata .925 y estuche forrado en terciopelo.",
+  "medidas": "Monedas de 18 mm; estuche de 12 × 12 cm.",
+  "cuidados": "Limpia cada moneda con paño de joyería. Evita la humedad.",
+  "envio": "Envío rastreable en 3-5 días hábiles.",
+  "stock": 4,
+  "materialGrupo": "acero-inoxidable",
+  "ocasion": ["boda"],
+  "destacado": true,
+  "variantes": [
+    {
+      "id": "estuche-negro",
+      "nombre": "Estuche negro",
+      "precio": 0,
+      "stock": 2
+    },
+    {
+      "id": "estuche-burdeos",
+      "nombre": "Estuche burdeos",
+      "precio": 0,
+      "stock": 2
+    }
+  ]
+}
