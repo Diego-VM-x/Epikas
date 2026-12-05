@@ -12,8 +12,8 @@ import AdminPanel from "../components/AdminPanel";
 
 afterEach(cleanup);
 
-function renderPanel() {
-  return render(
+function renderPanel(opciones: { abrirCatalogo?: boolean } = {}) {
+  const resultado = render(
     <AdminPanel
       abierto
       esAdmin
@@ -30,13 +30,18 @@ function renderPanel() {
       onSectionUpdateConfig={vi.fn()}
     />,
   );
+  // El panel abre en Catálogo → Productos; opcionalmente se navega a Landing page.
+  if (opciones.abrirCatalogo === false) {
+    fireEvent.click(screen.getByRole("button", { name: "Landing page" }));
+  }
+  return resultado;
 }
 
 describe("formulario del panel de administración", () => {
   it("no muestra la pestaña de tema visual", () => {
     renderPanel();
     expect(screen.queryByRole("button", { name: /tema visual/i })).toBeNull();
-    expect(screen.getByRole("button", { name: /imágenes/i })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Imágenes" })).not.toBeNull();
   });
 
   it("muestra aviso si falta la imagen al guardar", () => {
@@ -59,7 +64,7 @@ describe("formulario del panel de administración", () => {
       target: { value: "Rosario sin guardar" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /secciones/i }));
+    fireEvent.click(screen.getByRole("button", { name: /textos/i }));
 
     expect(confirmar).toHaveBeenCalled();
     expect(screen.getByText("Nuevo producto")).not.toBeNull();
@@ -320,23 +325,62 @@ describe("formulario del panel de administración", () => {
     ]);
   });
 
-  it("presenta una cabecera con marca y una barra segmentada con las tres pestañas", () => {
+  it("divide el panel en Landing page y Catálogo con sus sub-secciones", () => {
     const { container } = renderPanel();
 
     const cabecera = container.querySelector("header");
     expect(cabecera).not.toBeNull();
     expect(cabecera?.querySelector("svg")).not.toBeNull();
 
-    const navegacion = screen.getByRole("navigation", { name: /secciones del panel/i });
-    const pestañas = within(navegacion).getAllByRole("button");
-    expect(pestañas.map((p) => p.getAttribute("aria-label"))).toEqual([
-      "Productos",
-      "Secciones",
-      "Imágenes",
-    ]);
-    expect(screen.getByRole("button", { name: "Productos" }).getAttribute("aria-current")).toBe(
+    const areas = screen.getByRole("navigation", { name: /secciones del panel/i });
+    expect(
+      within(areas)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Landing page", "Catálogo"]);
+    expect(screen.getByRole("button", { name: "Catálogo" }).getAttribute("aria-current")).toBe(
       "page",
     );
+
+    expect(
+      within(screen.getByRole("navigation", { name: /sub-secciones/i }))
+        .getAllByRole("button")
+        .map((b) => b.textContent?.trim()),
+    ).toEqual(["Productos", "Textos", "Imágenes"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Landing page" }));
+    expect(screen.getByRole("button", { name: "Landing page" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(
+      within(screen.getByRole("navigation", { name: /sub-secciones/i }))
+        .getAllByRole("button")
+        .map((b) => b.textContent?.trim()),
+    ).toEqual(["Portada", "Colecciones", "Sobre Epikas", "Sacramentos", "Orden"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Catálogo" }));
+    expect(
+      within(screen.getByRole("navigation", { name: /sub-secciones/i }))
+        .getAllByRole("button")
+        .map((b) => b.textContent?.trim()),
+    ).toEqual(["Productos", "Textos", "Imágenes"]);
+  });
+
+  it("apila las áreas y sub-secciones en móvil sin recortar etiquetas", () => {
+    renderPanel();
+
+    const areas = screen.getByRole("navigation", { name: /secciones del panel/i });
+    expect(areas.className).toContain("grid-cols-1");
+    expect(areas.className).toContain("sm:grid-cols-2");
+
+    const subs = screen.getByRole("navigation", { name: /sub-secciones/i });
+    expect(subs.className).toContain("overflow-x-auto");
+    expect(subs.className).toContain("no-scrollbar");
+
+    // Las sub-secciones siguen siendo botones táctiles de al menos 44 px.
+    within(subs)
+      .getAllByRole("button")
+      .forEach((boton) => expect(boton.className).toContain("min-h-11"));
   });
 
   it("usa bordes suaves en lugar de píldoras en las acciones principales", () => {

@@ -27,6 +27,10 @@ interface SectionManagerProps {
   onReorder: (sections: PageSection[]) => void;
   onUpdateConfig: (id: string, config_data: Record<string, unknown>) => void;
   onClose?: () => void;
+  /** Sub-sección seleccionada en el panel: filtra las tarjetas visibles. */
+  foco?: SectionComponentName | null;
+  /** Modo "Orden": muestra todas las secciones para reordenarlas. */
+  modoOrden?: boolean;
 }
 
 type IconoComponente = ComponentType<{ className?: string }>;
@@ -254,6 +258,8 @@ export default function SectionManager({
   onReorder,
   onUpdateConfig,
   onClose,
+  foco = null,
+  modoOrden = false,
 }: SectionManagerProps) {
   const [list, setList] = useState<PageSection[]>(() =>
     [...sections].sort((a, b) => a.order_index - b.order_index),
@@ -272,6 +278,10 @@ export default function SectionManager({
   useEffect(() => {
     setList([...sections].sort((a, b) => a.order_index - b.order_index));
   }, [sections]);
+
+  // En modo "Orden" se muestran todas las secciones; en el resto, solo la
+  // sub-sección enfocada.
+  const visibles = foco && !modoOrden ? list.filter((s) => s.component_name === foco) : list;
 
   function moveUp(idx: number) {
     if (idx === 0) return;
@@ -431,11 +441,12 @@ export default function SectionManager({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="font-display text-xl font-bold text-marfil-50 sm:text-2xl">
-            Administrador de Secciones
+            {modoOrden ? "Orden de la portada" : "Administrador de Secciones"}
           </h3>
           <p className="mt-1 max-w-xl text-xs leading-relaxed text-marfil-100/50 sm:text-sm">
-            Activa, configura y ordena las secciones de la portada. Los cambios se publican al
-            instante.
+            {modoOrden
+              ? "Arrastra las secciones para cambiar el orden en que aparecen."
+              : "Activa y configura las secciones de la portada. Los cambios se publican al instante."}
           </p>
         </div>
         {onClose && (
@@ -451,21 +462,31 @@ export default function SectionManager({
 
       <p className="flex items-center gap-2 text-[11px] text-marfil-100/40 sm:text-xs">
         <IconoFlecha className="h-3.5 w-3.5 shrink-0 rotate-90 text-oro-400/60" />
-        Arrastra las tarjetas para reordenar o usa las flechas de cada fila.
+        {modoOrden
+          ? "Arrastra las tarjetas para reordenar o usa las flechas de cada fila."
+          : "Pulsa el lápiz de una sección para editar sus textos e imagen."}
       </p>
 
       <div className="space-y-2 sm:space-y-3">
-        {list.map((section, idx) => {
+        {visibles.length === 0 && (
+          <p className="rounded-xl border border-dashed border-oro-400/25 bg-vino-900/20 px-4 py-6 text-center text-sm text-marfil-100/50">
+            Todavía no hay una sección de este tipo. Agrégala con el botón de abajo.
+          </p>
+        )}
+        {visibles.map((section) => {
+          // El índice real dentro de la lista completa mantiene correcto el
+          // reordenamiento aunque la vista esté filtrada por sub-sección.
+          const indiceReal = list.indexOf(section);
           const IconoSeccion = ICONOS_SECCION[section.component_name] ?? IconoRombo;
           return (
             <React.Fragment key={section.id}>
               <div
                 draggable
-                onDragStart={() => handleDragStart(idx)}
-                onDragOver={(e) => handleDragOver(e, idx)}
+                onDragStart={() => handleDragStart(indiceReal)}
+                onDragOver={(e) => handleDragOver(e, indiceReal)}
                 onDragEnd={handleDragEnd}
                 className={`flex items-center gap-2 rounded-xl border p-3 transition-all duration-200 sm:gap-3 sm:p-4 motion-reduce:transition-none ${
-                  dragIdx === idx
+                  dragIdx === indiceReal
                     ? "border-oro-400 bg-oro-400/10 opacity-80"
                     : "border-oro-400/20 bg-vino-900/30 hover:border-oro-400/40"
                 }`}
@@ -486,7 +507,7 @@ export default function SectionManager({
 
                 {/* Orden */}
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-oro-400/20 text-xs font-bold text-oro-300">
-                  {idx + 1}
+                  {indiceReal + 1}
                 </div>
 
                 {/* Información */}
@@ -536,8 +557,8 @@ export default function SectionManager({
                 {/* Reordenar */}
                 <div className="flex shrink-0 flex-col gap-1">
                   <button
-                    onClick={() => moveUp(idx)}
-                    disabled={idx === 0}
+                    onClick={() => moveUp(indiceReal)}
+                    disabled={indiceReal === 0}
                     aria-label={`Subir ${
                       SECTION_LABELS[section.component_name] ?? section.component_name
                     }`}
@@ -558,8 +579,8 @@ export default function SectionManager({
                     </svg>
                   </button>
                   <button
-                    onClick={() => moveDown(idx)}
-                    disabled={idx === list.length - 1}
+                    onClick={() => moveDown(indiceReal)}
+                    disabled={indiceReal === list.length - 1}
                     aria-label={`Bajar ${
                       SECTION_LABELS[section.component_name] ?? section.component_name
                     }`}
@@ -669,7 +690,10 @@ export default function SectionManager({
                                 type="text"
                                 value={typeof valor === "string" ? valor : ""}
                                 onChange={(e) =>
-                                  setEditForm((prev) => ({ ...prev, [field.key]: e.target.value }))
+                                  setEditForm((prev) => ({
+                                    ...prev,
+                                    [field.key]: e.target.value,
+                                  }))
                                 }
                                 placeholder={field.placeholder}
                                 className={CLASE_CAMPO}
@@ -775,7 +799,9 @@ export default function SectionManager({
         </button>
         {showAddMenu && (
           <div className="absolute left-0 top-full z-20 mt-2 w-64 max-w-full rounded-xl border border-oro-400/30 bg-vino-900 p-1.5 shadow-xl">
-            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).map((name) => {
+            {ALL_COMPONENTS.filter(
+              (c) => (!foco || c === foco) && !list.some((s) => s.component_name === c),
+            ).map((name) => {
               const IconoOpcion = ICONOS_SECCION[name];
               return (
                 <button
@@ -788,10 +814,11 @@ export default function SectionManager({
                 </button>
               );
             })}
-            {ALL_COMPONENTS.filter((c) => !list.some((s) => s.component_name === c)).length ===
-              0 && (
+            {ALL_COMPONENTS.filter(
+              (c) => (!foco || c === foco) && !list.some((s) => s.component_name === c),
+            ).length === 0 && (
               <p className="px-3 py-2.5 text-sm text-marfil-100/40">
-                Todas las secciones ya están agregadas
+                {foco ? "Esta sección ya está agregada" : "Todas las secciones ya están agregadas"}
               </p>
             )}
           </div>

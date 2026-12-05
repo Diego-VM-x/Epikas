@@ -20,7 +20,7 @@ import {
   IconoGema,
   IconoLogo,
   IconoMas,
-  IconoOrdenar,
+  IconoDestello,
   IconoSubir,
 } from "./icons";
 import ImageUpload from "./ImageUpload";
@@ -30,6 +30,89 @@ import { urlImagen } from "../lib/galeria";
 import { subirImagen } from "../lib/uploadImage";
 
 type TabId = "productos" | "secciones" | "imagenes";
+/** Dos secciones raíz con sus sub-secciones para editar toda la web. */
+type AreaId = "landing" | "catalogo";
+type SubId =
+  | "portada"
+  | "colecciones"
+  | "nosotros"
+  | "sacramentos"
+  | "orden"
+  | "productos"
+  | "textos"
+  | "imagenes";
+
+interface SubSeccion {
+  id: SubId;
+  label: string;
+  /** Vista existente a la que delegamos el contenido. */
+  vista: TabId;
+  descripcion: string;
+}
+
+const AREAS: { id: AreaId; label: string; descripcion: string }[] = [
+  {
+    id: "landing",
+    label: "Landing page",
+    descripcion: "Portada y secciones de la página principal",
+  },
+  { id: "catalogo", label: "Catálogo", descripcion: "Piezas, textos y fotografías de la tienda" },
+];
+
+const SUBSECCIONES: Record<AreaId, SubSeccion[]> = {
+  landing: [
+    {
+      id: "portada",
+      label: "Portada",
+      vista: "secciones",
+      descripcion: "Textos e imagen de la portada",
+    },
+    {
+      id: "colecciones",
+      label: "Colecciones",
+      vista: "secciones",
+      descripcion: "Colecciones destacadas del inicio",
+    },
+    {
+      id: "nosotros",
+      label: "Sobre Epikas",
+      vista: "secciones",
+      descripcion: "Promesa y testimonio de la marca",
+    },
+    {
+      id: "sacramentos",
+      label: "Sacramentos",
+      vista: "secciones",
+      descripcion: "Pedidos personalizados",
+    },
+    {
+      id: "orden",
+      label: "Orden",
+      vista: "secciones",
+      descripcion: "Orden y visibilidad de las secciones",
+    },
+  ],
+  catalogo: [
+    {
+      id: "productos",
+      label: "Productos",
+      vista: "productos",
+      descripcion: "Crea, edita y organiza las piezas del catálogo",
+    },
+    {
+      id: "textos",
+      label: "Textos",
+      vista: "secciones",
+      descripcion: "Encabezado, búsqueda y filtros del catálogo",
+    },
+    {
+      id: "imagenes",
+      label: "Imágenes",
+      vista: "imagenes",
+      descripcion: "Sube, copia y elimina las fotos del catálogo",
+    },
+  ],
+};
 
 interface AdminPanelProps {
   abierto: boolean;
@@ -122,31 +205,19 @@ const BOTON_PRIMARIO =
 const BOTON_SECUNDARIO =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-oro-400/30 bg-vino-900/40 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-marfil-100 transition-colors duration-200 hover:border-oro-400/60 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none sm:text-sm";
 
-const TABS: {
-  id: TabId;
-  label: string;
-  icono: ComponentType<{ className?: string }>;
-  descripcion: string;
-}[] = [
-  {
-    id: "productos",
-    label: "Productos",
-    icono: IconoGema,
-    descripcion: "Crea, edita y organiza las piezas del catálogo",
-  },
-  {
-    id: "secciones",
-    label: "Secciones",
-    icono: IconoOrdenar,
-    descripcion: "Edita los textos y el orden de la web",
-  },
-  {
-    id: "imagenes",
-    label: "Imágenes",
-    icono: IconoCaja,
-    descripcion: "Sube, copia y elimina las fotos del catálogo",
-  },
-];
+const ICONO_AREA: Record<AreaId, ComponentType<{ className?: string }>> = {
+  landing: IconoDestello,
+  catalogo: IconoGema,
+};
+
+/** Componente de la portada que editan algunas sub-secciones. */
+const FOCO_SECCION: Partial<Record<SubId, PageSection["component_name"]>> = {
+  portada: "Portada",
+  colecciones: "Colecciones",
+  nosotros: "Nosotros",
+  sacramentos: "Sacramentos",
+  textos: "Catalogo",
+};
 
 export default function AdminPanel({
   abierto,
@@ -163,6 +234,9 @@ export default function AdminPanel({
   onSectionReorder,
   onSectionUpdateConfig,
 }: AdminPanelProps) {
+  const [area, setArea] = useState<AreaId>("catalogo");
+  const [subSeccion, setSubSeccion] = useState<SubId>("productos");
+  // Vista pública que se delega: se mantiene por compatibilidad con el editor de productos.
   const [activeTab, setActiveTab] = useState<TabId>("productos");
   const [form, setForm] = useState<Formulario>(FORM_VACIO);
   const [formInicial, setFormInicial] = useState<Formulario>(FORM_VACIO);
@@ -209,6 +283,8 @@ export default function AdminPanel({
       setForm(inicial);
       setFormInicial(inicial);
       setFormMostrar(true);
+      setArea("catalogo");
+      setSubSeccion("productos");
       setActiveTab("productos");
       onEditandoListo();
     }
@@ -221,6 +297,8 @@ export default function AdminPanel({
       setForm(FORM_VACIO);
       setFormInicial(FORM_VACIO);
       setIdBorrando(null);
+      setArea("catalogo");
+      setSubSeccion("productos");
       setActiveTab("productos");
       setGuardado(false);
       setNuevaImagen("");
@@ -409,7 +487,10 @@ export default function AdminPanel({
     setFormInicial(FORM_VACIO);
   }
 
-  const activo = TABS.find((t) => t.id === activeTab);
+  const areaActual = AREAS.find((a) => a.id === area) ?? AREAS[0];
+  const subActual = SUBSECCIONES[area].find((s) => s.id === subSeccion) ?? SUBSECCIONES[area][0];
+
+  const focoSeccion = FOCO_SECCION[subSeccion] ?? null;
 
   return (
     <div className="fixed inset-0 z-[90] overflow-y-auto bg-vino-950 text-marfil-50">
@@ -446,17 +527,18 @@ export default function AdminPanel({
           </p>
         </header>
 
-        {/* Pestañas segmentadas */}
-        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Navegación: dos secciones raíz con sus sub-secciones. En móvil
+            todo se apila para que quepan las etiquetas sin recortarse. */}
+        <div className="mt-6 space-y-4">
           <nav
             aria-label="Secciones del panel"
-            className="flex w-full gap-1 rounded-lg border border-oro-400/20 bg-vino-900/50 p-1 sm:w-auto"
+            className="grid grid-cols-1 gap-1 rounded-lg border border-oro-400/20 bg-vino-900/50 p-1 sm:grid-cols-2"
           >
-            {TABS.map((tab) => {
-              const IconoTab = tab.icono;
+            {AREAS.map((a) => {
+              const IconoArea = ICONO_AREA[a.id];
               return (
                 <button
-                  key={tab.id}
+                  key={a.id}
                   onClick={() => {
                     const sucio =
                       formMostrar && JSON.stringify(form) !== JSON.stringify(formInicial);
@@ -468,32 +550,65 @@ export default function AdminPanel({
                     ) {
                       return;
                     }
-                    setActiveTab(tab.id);
+                    setArea(a.id);
+                    setSubSeccion(SUBSECCIONES[a.id][0].id);
+                    setActiveTab(SUBSECCIONES[a.id][0].vista);
                     setFormMostrar(false);
                   }}
-                  aria-label={tab.label}
-                  aria-current={activeTab === tab.id ? "page" : undefined}
-                  className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none sm:flex-none sm:px-5 ${
-                    activeTab === tab.id
+                  aria-label={a.label}
+                  aria-current={area === a.id ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none ${
+                    area === a.id
                       ? "bg-oro-400 text-vino-950 shadow-md shadow-vino-950/30"
                       : "text-marfil-100/65 hover:bg-vino-900 hover:text-marfil-50"
                   }`}
                 >
-                  <IconoTab className="h-4 w-4 shrink-0" />
-                  <span>{tab.label}</span>
+                  <IconoArea className="h-4 w-4 shrink-0" />
+                  <span>{a.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <nav aria-label="Sub-secciones" className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {SUBSECCIONES[area].map((sub) => (
+              <button
+                key={sub.id}
+                onClick={() => {
+                  const sucio = formMostrar && JSON.stringify(form) !== JSON.stringify(formInicial);
+                  if (
+                    sucio &&
+                    !window.confirm(
+                      "Tienes cambios sin guardar. ¿Descartarlos y cambiar de sección?",
+                    )
+                  ) {
+                    return;
+                  }
+                  setSubSeccion(sub.id);
+                  setActiveTab(sub.vista);
+                  setFormMostrar(false);
+                }}
+                aria-label={sub.label}
+                aria-current={subSeccion === sub.id ? "page" : undefined}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none ${
+                  subSeccion === sub.id
+                    ? "border-oro-400 bg-oro-400/15 text-oro-200"
+                    : "border-oro-400/25 text-marfil-100/60 hover:border-oro-400/60 hover:text-marfil-50"
+                }`}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="flex items-center justify-between gap-4">
             <p className="hidden items-center gap-2 text-[11px] text-marfil-100/50 lg:flex">
               <IconoEscudo className="h-4 w-4 shrink-0 text-oro-400/80" />
               Acceso seguro
             </p>
             <button
               onClick={onLogout}
-              className="inline-flex min-h-11 items-center rounded-lg border border-oro-400/25 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition-colors duration-200 hover:border-oro-400/60 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
+              className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-oro-400/25 px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-oro-300 transition-colors duration-200 hover:border-oro-400/60 hover:bg-vino-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-oro-400/30 motion-reduce:transition-none"
             >
               Cerrar sesión
             </button>
@@ -504,12 +619,12 @@ export default function AdminPanel({
         <main className="mt-8 flex-1">
           <div className={`${ANCHO_CONTENIDO} mb-7 border-b border-oro-400/15 pb-6`}>
             <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-oro-400">
-              Administración
+              {areaActual.label}
             </p>
             <h3 className="mt-2 font-display text-2xl text-marfil-50 sm:text-3xl">
-              {activo?.label}
+              {subActual.label}
             </h3>
-            <p className="mt-2 text-sm text-marfil-100/60">{activo?.descripcion}</p>
+            <p className="mt-2 text-sm text-marfil-100/60">{subActual.descripcion}</p>
           </div>
 
           {activeTab === "productos" && (
@@ -1162,6 +1277,8 @@ export default function AdminPanel({
                 onToggle={onSectionToggle}
                 onReorder={onSectionReorder}
                 onUpdateConfig={onSectionUpdateConfig}
+                foco={focoSeccion}
+                modoOrden={subSeccion === "orden"}
               />
             </div>
           )}

@@ -16,7 +16,7 @@ vi.mock("../lib/firestore/config", () => ({
 }));
 
 import SectionManager from "../components/SectionManager";
-import type { PageSection, Producto } from "../types";
+import type { PageSection, Producto, SectionComponentName } from "../types";
 import { guardarConfig, leerConfig } from "../lib/firestore/config";
 
 const secciones: PageSection[] = [
@@ -59,7 +59,10 @@ const productos: Producto[] = [
   },
 ];
 
-function renderManager(onUpdateConfig = vi.fn()) {
+function renderManager(
+  onUpdateConfig = vi.fn(),
+  opciones: { foco?: SectionComponentName | null; modoOrden?: boolean } = {},
+) {
   return {
     onUpdateConfig,
     ...render(
@@ -69,6 +72,8 @@ function renderManager(onUpdateConfig = vi.fn()) {
         onToggle={vi.fn()}
         onReorder={vi.fn()}
         onUpdateConfig={onUpdateConfig}
+        foco={opciones.foco ?? null}
+        modoOrden={opciones.modoOrden ?? false}
       />,
     ),
   };
@@ -126,5 +131,31 @@ describe("administrador de secciones", () => {
 
     expect(screen.queryByLabelText("Cerrar")).toBeNull();
     expect(screen.getAllByLabelText("Cerrar configuración")).toHaveLength(1);
+  });
+
+  it("muestra solo la sección enfocada en la sub-sección elegida", () => {
+    renderManager(vi.fn(), { foco: "Colecciones" });
+
+    expect(screen.getAllByText("Colecciones").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Hero / Portada")).toBeNull();
+    expect(screen.getAllByTitle("Configurar")).toHaveLength(1);
+  });
+
+  it("ofrece agregar solo el componente de la sub-sección enfocada", () => {
+    renderManager(vi.fn(), { foco: "Sacramentos" });
+
+    // No hay una sección de Sacramentos todavía: el menú la ofrece.
+    fireEvent.click(screen.getByRole("button", { name: /agregar sección/i }));
+    expect(screen.getByRole("button", { name: "Pedidos personalizados" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Hero / Portada" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Colecciones" })).toBeNull();
+  });
+
+  it("muestra todas las secciones en el modo Orden", () => {
+    renderManager(vi.fn(), { modoOrden: true });
+
+    expect(screen.getByText(/orden de la portada/i)).not.toBeNull();
+    expect(screen.getByText("Hero / Portada")).not.toBeNull();
+    expect(screen.getAllByText("Colecciones").length).toBeGreaterThan(0);
   });
 });
