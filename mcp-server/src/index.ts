@@ -511,21 +511,44 @@ async function main() {
   const modo = process.env.MCP_TRANSPORTE || "stdio";
   if (modo === "http") {
     const { createServer } = await import("http");
+    const { StreamableHTTPServerTransport } =
+      await import("@modelcontextprotocol/sdk/server/streamableHttp.js");
     const puerto = Number(process.env.MCP_PUERTO || 3001);
-    const httpServer = createServer((req, res) => {
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+    });
+    await server.connect(transport);
+
+    const httpServer = createServer(async (req, res) => {
       res.setHeader("Access-Control-Allow-Origin", "*");
-      res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-uid");
+      res.setHeader("Access-Control-Allow-Methods", "POST, GET, DELETE, OPTIONS");
+      res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Accept, Mcp-Session-Id, x-admin-uid",
+      );
       if (req.method === "OPTIONS") {
         res.writeHead(204);
         res.end();
         return;
       }
+
+      const url = new URL(req.url || "/", `http://localhost:${puerto}`);
+      if (url.pathname === "/health") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true, service: "epikas-admin-mcp" }));
+        return;
+      }
+
+      if (url.pathname === "/mcp" || url.pathname === "/") {
+        await transport.handleRequest(req, res);
+        return;
+      }
+
       res.writeHead(404);
       res.end("Ruta no encontrada");
     });
     httpServer.listen(puerto, () => {
-      console.error(`MCP HTTP escuchando en puerto ${puerto}`);
+      console.error(`MCP HTTP escuchando en http://localhost:${puerto}/mcp`);
     });
   } else {
     const transport = new StdioServerTransport();
