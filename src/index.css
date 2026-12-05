@@ -344,6 +344,38 @@ body {
   color: #14050b;
 }
 
+/* ---------- Ficha de producto tipo Amazon: 3 zonas en pantallas amplias ----------
+   Por debajo de 1180 px se conserva el diseño de dos columnas (galería +
+   información, con la compra debajo). En móvil todo es una sola columna. */
+@media (width >= 1180px) {
+  .ficha-producto {
+    grid-template-columns: 300px minmax(0, 1fr) 300px;
+  }
+  .ficha-galeria {
+    grid-row: span 1 / span 1;
+  }
+  .ficha-compra {
+    grid-column-start: 3;
+    grid-row-start: 1;
+  }
+  .ficha-compra-inner {
+    position: sticky;
+    top: calc(var(--spacing) * 24);
+  }
+}
+
+/* ---------- Catálogo: más piezas visibles junto al panel de filtros ----------
+   En pantallas amplias el panel se estrecha y la rejilla pasa a 4 columnas
+   para que se vean bastantes productos sin perder el panel a la vista. */
+@media (width >= 1180px) {
+  .catalogo-layout {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .catalogo-productos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Soft-edged rectangle (formerly cathedral arch) ---------- */
 .arco {
   border-radius: var(--epikas-radius, 12px);

@@ -59,15 +59,15 @@ function abrirMenu() {
 }
 
 describe("controles superiores de la cabecera", () => {
-  it("coloca la marca a la izquierda, la navegación centrada por grid y el carrito a la derecha con fondo dorado", () => {
+  it("coloca la marca a la izquierda, las acciones a la derecha y el carrito siempre visible", () => {
     renderHeader();
 
-    // La barra es flex en móvil y un grid de tres columnas (1fr auto 1fr) en 2xl.
-    const nav = screen.getByTestId("nav-centrada");
+    // Una sola fila flexible: nada se desborda hacia la derecha.
+    const nav = screen.getByTestId("nav-principal");
     const barra = nav.parentElement!;
     expect(barra.className).toContain("flex");
-    expect(barra.className).toContain("2xl:grid");
-    expect(barra.className).toContain("2xl:grid-cols-[1fr_auto_1fr]");
+    expect(barra.className).toContain("max-w-[1240px]");
+    expect(barra.className).toContain("2xl:max-w-[1600px]");
 
     // La marca NO se centra con absolute: queda en la columna izquierda.
     const marca = screen.getByTestId("header-marca");
@@ -75,21 +75,20 @@ describe("controles superiores de la cabecera", () => {
     expect(marca.className).not.toMatch(/(^|\s)absolute(\s|$)/);
     expect(marca.className).not.toContain("left-1/2");
     expect(marca.className).not.toContain("-translate-x-1/2");
+    expect(marca.className).toContain("shrink-0");
     expect(within(marca).getByText("Epikas")).not.toBeNull();
 
-    // La navegación ocupa la columna central del grid: centrada sin absolute.
+    // La navegación va junto a la marca y solo aparece cuando hay sitio.
     expect(nav.className).not.toContain("absolute");
-    expect(nav.className).not.toContain("left-1/2");
-    expect(nav.className).not.toContain("-translate-x-1/2");
-    expect(nav.className).toContain("justify-center");
-    expect(nav.className).toContain("text-center");
-    expect(nav.className).toContain("gap-7");
-    expect(nav.className).toContain("2xl:flex");
+    expect(nav.className).toContain("min-[1600px]:flex");
+    expect(nav.className).toContain("items-center");
+    expect(nav.className).toContain("min-[1600px]:gap-6");
 
-    // El grupo de acciones está a la derecha y el carrito es el control dorado.
+    // El grupo de acciones no encoge: el carrito nunca queda fuera de pantalla.
     const grupoDerecho = screen.getByTestId("grupo-derecho");
     expect(grupoDerecho.parentElement).toBe(barra);
     expect(grupoDerecho.className).toContain("ml-auto");
+    expect(grupoDerecho.className).toContain("shrink-0");
     const carrito = screen.getByTestId("carrito-escritorio");
     expect(carrito.className).toContain("bg-oro-400");
     expect(carrito.className).toContain("text-vino-950");
@@ -97,25 +96,61 @@ describe("controles superiores de la cabecera", () => {
     expect(grupoDerecho.lastElementChild?.previousElementSibling).toBe(carrito);
   });
 
+  it("usa una sola pastilla para todos los botones de la barra", () => {
+    renderHeader();
+
+    const controles = [
+      screen.getByRole("button", { name: /buscar en catálogo/i }),
+      screen.getByRole("button", { name: /favoritos/i }),
+      screen.getByRole("button", { name: /cambiar moneda/i }),
+      screen.getByTestId("carrito-escritorio"),
+      screen.getByRole("link", { name: /contacta por whatsapp/i }),
+    ];
+
+    controles.forEach((controlo) => {
+      expect(controlo.className).toContain("rounded-full");
+      expect(controlo.className).toContain("border");
+      expect(controlo.className).toContain("min-h-11");
+    });
+
+    // Los botones con texto comparten además la misma escala tipográfica.
+    [
+      screen.getByRole("button", { name: /cambiar moneda/i }),
+      screen.getByTestId("carrito-escritorio"),
+      screen.getByRole("link", { name: /contacta por whatsapp/i }),
+    ].forEach((controlo) => {
+      expect(controlo.className).toContain("uppercase");
+      expect(controlo.className).toContain("tracking-[0.14em]");
+    });
+
+    // El carrito y WhatsApp cambian de color, no de forma.
+    expect(screen.getByTestId("carrito-escritorio").className).toContain("rounded-full");
+    expect(screen.getByRole("link", { name: /contacta por whatsapp/i }).className).toContain(
+      "rounded-full",
+    );
+  });
+
   it("usa tipografía más grande y una barra más baja", () => {
     renderHeader();
 
-    const nav = screen.getByTestId("nav-centrada");
+    const nav = screen.getByTestId("nav-principal");
     const barra = nav.parentElement!;
 
-    // Logotipo y wordmark más grandes.
+    // Logotipo y wordmark con presencia, sin empujar las acciones fuera de pantalla.
     const logo = screen.getByTestId("header-logo");
     expect(logo.className).toContain("h-12");
-    expect(logo.className).toContain("2xl:h-24");
+    expect(logo.className).toContain("2xl:h-20");
     const wordmark = within(screen.getByTestId("header-marca")).getByText("Epikas");
     expect(wordmark.className).toContain("text-xl");
-    expect(wordmark.className).toContain("2xl:text-4xl");
+    expect(wordmark.className).toContain("lg:text-2xl");
 
-    // Etiquetas de navegación y acciones más grandes.
-    expect(nav.className).toContain("text-base");
-    expect(nav.className).toContain("2xl:text-lg");
-    expect(screen.getByRole("button", { name: /cambiar moneda/i }).className).toContain("text-sm");
-    expect(screen.getByTestId("carrito-escritorio").className).toContain("text-sm");
+    // Todas las etiquetas de la barra comparten la misma escala compacta.
+    const enlaces = within(nav).getAllByRole("button");
+    enlaces.forEach((enlace) => expect(enlace.className).toContain("text-[11px]"));
+    expect(screen.getByRole("button", { name: /cambiar moneda/i }).className).toContain(
+      "text-[11px]",
+    );
+    expect(screen.getByTestId("carrito-escritorio").className).toContain("text-[11px]");
 
     // Menos altura y menos padding vertical en la barra fija.
     expect(barra.className).toContain("h-16");
@@ -128,7 +163,7 @@ describe("controles superiores de la cabecera", () => {
 
   it("centra el texto de los enlaces de navegación con espacio cómodo", () => {
     renderHeader();
-    const nav = screen.getByTestId("nav-centrada");
+    const nav = screen.getByTestId("nav-principal");
     const enlaces = within(nav).getAllByRole("button");
 
     expect(enlaces.map((enlace) => enlace.textContent?.trim())).toEqual([
@@ -180,7 +215,9 @@ describe("controles superiores de la cabecera", () => {
     expect(whatsapp.className).toContain("bg-emerald-700");
     expect(whatsapp.className).not.toContain("bg-emerald-600");
     expect(whatsapp.className).not.toContain("hidden");
-    expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain("2xl:hidden");
+    expect(screen.getByRole("button", { name: /abrir menú/i }).className).toContain(
+      "min-[1600px]:hidden",
+    );
   });
 
   it("mueve búsqueda, favoritos y carrito al menú móvil, sin conversión de moneda", () => {
@@ -433,7 +470,6 @@ describe("accesibilidad (Lighthouse)", () => {
       "src/components/Catalogo.tsx",
       "src/components/Sacramentos.tsx",
       "src/components/Footer.tsx",
-      "src/components/DetalleModal.tsx",
       "src/components/ColeccionesHistorias.tsx",
       "src/components/Colecciones.tsx",
     ];

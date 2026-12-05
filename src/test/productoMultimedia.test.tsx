@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
@@ -30,6 +31,7 @@ vi.mock("../contexts/CurrencyContext", () => ({
   }),
   formatearPrecioDual: (n: number) => ({ grande: `$${n}.00`, pequeño: `Bs. ${n}` }),
 }));
+vi.mock("../hooks/useProductos", () => ({ useProductos: vi.fn() }));
 vi.mock("firebase/firestore", () => ({
   collection: vi.fn(),
   deleteDoc: vi.fn(),
@@ -42,21 +44,15 @@ vi.mock("firebase/firestore", () => ({
   where: vi.fn(),
 }));
 
-import DetalleModal from "../components/DetalleModal";
+import ProductoPage from "../components/ProductoPage";
+import ValoracionesProducto from "../components/ValoracionesProducto";
 import ColeccionesHistorias from "../components/ColeccionesHistorias";
+import { useProductos } from "../hooks/useProductos";
 import { COLECCIONES_DEFAULT } from "../lib/colecciones";
 import type { Producto } from "../types";
 import { guardarProducto, mapearProducto } from "../lib/firestore/productos";
 import { eliminarValoracion, guardarValoracion, listarValoraciones } from "../lib/valoraciones";
 import { setDoc } from "firebase/firestore";
-
-afterEach(() => {
-  cleanup();
-  vi.mocked(setDoc).mockClear();
-  vi.mocked(guardarValoracion).mockClear();
-  vi.mocked(eliminarValoracion).mockClear();
-  vi.mocked(listarValoraciones).mockClear();
-});
 
 const producto: Producto = {
   id: "p-1",
@@ -74,102 +70,115 @@ const producto: Producto = {
   stock: 3,
 };
 
-describe("detalle multimodal", () => {
-  it("usa la misma superficie vino oscuro y bordes suaves que la tarjeta", () => {
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-    const modal = screen.getByTestId("detalle-modal");
-    expect(modal.className).toContain("bg-[#1F1018]");
-    expect(modal.className).toContain("rounded-lg");
-    expect(modal.className).toContain("border-oro-400/30");
-    expect(screen.getByText(/ROSARIO LUZ DE MARÍA/i)).not.toBeNull();
+beforeEach(() => {
+  vi.mocked(useProductos).mockReturnValue({
+    productos: [producto],
+    loading: false,
+  } as unknown as ReturnType<typeof useProductos>);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.mocked(setDoc).mockClear();
+  vi.mocked(guardarValoracion).mockClear();
+  vi.mocked(eliminarValoracion).mockClear();
+  vi.mocked(listarValoraciones).mockClear();
+});
+
+/** Ficha de producto tal como la ve el cliente: dentro de la web, no en un modal. */
+function renderFicha(pieza: Producto = producto) {
+  vi.mocked(useProductos).mockReturnValue({
+    productos: [pieza],
+    loading: false,
+  } as unknown as ReturnType<typeof useProductos>);
+
+  return render(
+    <MemoryRouter initialEntries={[`/catalogo/${pieza.slug ?? pieza.id}`]}>
+      <Routes>
+        <Route path="/catalogo/:slug" element={<ProductoPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe("ficha de producto", () => {
+  it("muestra el nombre, el material y la información de la pieza", async () => {
+    renderFicha();
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /rosario luz de maría/i }),
+    ).not.toBeNull();
     expect(screen.getByText("Acero inoxidable · cuentas")).not.toBeNull();
     expect(screen.getByText(/tarjeta con oración/i)).not.toBeNull();
   });
 
-  it("muestra miniaturas de la galería y navega entre imágenes", () => {
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-    const miniaturas = screen.getAllByTestId("miniatura");
-    expect(miniaturas).toHaveLength(3);
-    expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/cover.jpg");
+  it("muestra miniaturas de la galería y navega entre imágenes", async () => {
+    renderFicha();
 
-    fireEvent.click(screen.getByRole("button", { name: "Ver imagen 2 de 3" }));
-    expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/detalle.jpg");
+    const miniaturas = screen.getAllByRole("button", { name: /ver imagen \d de 3/i });
+    expect(miniaturas).toHaveLength(3);
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/cover.jpg");
+
+    fireEvent.click(miniaturas[1]);
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg");
 
     fireEvent.click(screen.getByRole("button", { name: "Imagen siguiente" }));
-    expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/dorso.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/dorso.jpg");
 
     fireEvent.click(screen.getByRole("button", { name: "Imagen anterior" }));
-    expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/detalle.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg");
   });
 
-  it("enmarca la imagen completa con borde dorado y márgenes a todos los lados", () => {
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-    const imagen = screen.getByTestId("imagen-principal");
+  it("enmarca la imagen completa con borde dorado y márgenes a todos los lados", async () => {
+    renderFicha();
+
+    const imagen = screen.getByTestId("imagen-ficha");
     const marco = imagen.parentElement as HTMLElement;
-    const galeria = marco.parentElement as HTMLElement;
 
     expect(imagen.className).toContain("object-contain");
     expect(imagen.className).not.toContain("object-cover");
     expect(marco.className).toContain("border-oro-400/60");
     expect(marco.className).toContain("p-1.5");
-    expect(galeria.className).toContain("p-4");
-    expect(galeria.className).not.toContain("patron-cruces");
   });
 
-  it("permite al usuario eliminar su única valoración", async () => {
-    vi.mocked(listarValoraciones).mockResolvedValueOnce([
-      {
-        id: "v-mia",
-        productoId: "p-1",
-        uid: "u-1",
-        autor: "Marta",
-        estrellas: 4,
-        comentario: "",
-        fecha: "2026-02-01",
-      },
-    ]);
+  it("muestra la foto más pequeña para que quepa todo el contenido", async () => {
+    renderFicha();
 
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-
-    expect(await screen.findByText(/ya valoraste esta pieza/i)).not.toBeNull();
-    const boton = screen.getByRole("button", { name: /eliminar valoración/i });
-    fireEvent.click(boton);
-
-    await vi.waitFor(() => expect(eliminarValoracion).toHaveBeenCalledWith("p-1"));
-    expect(await screen.findByText(/valoración eliminada/i)).not.toBeNull();
+    const marco = screen.getByTestId("imagen-ficha").parentElement as HTMLElement;
+    expect(marco.className).toContain("max-w-[320px]");
   });
 
-  it("usa imagen como portada cuando no hay imagenes", () => {
-    render(<DetalleModal producto={{ ...producto, imagenes: undefined }} onClose={vi.fn()} />);
-    expect(screen.getByTestId("imagen-principal").getAttribute("src")).toBe("/cover.jpg");
-    expect(screen.queryAllByTestId("miniatura")).toHaveLength(0);
+  it("amplía toda la ficha (materiales, medidas, cuidados y entrega) sin bloques plegados", async () => {
+    const { container } = renderFicha();
+
+    await screen.findByRole("heading", { level: 1, name: /rosario luz de maría/i });
+
+    // Ningún bloque de información queda oculto tras un <details>.
+    expect(container.querySelectorAll("details")).toHaveLength(0);
+
+    const detalles = screen.getAllByTestId("detalle-ficha");
+    expect(detalles.length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByText("Materiales")).not.toBeNull();
+    expect(screen.getByText("Medidas")).not.toBeNull();
+    expect(screen.getByText("Cuidados")).not.toBeNull();
+    expect(screen.getByText("Entrega y cuidado")).not.toBeNull();
   });
 
-  it("renderiza valoraciones con estrellas SVG, promedio y cantidad", () => {
-    const { container } = render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-    const estrellas = screen.getAllByTestId("estrella");
-    expect(estrellas.length).toBeGreaterThanOrEqual(10);
-    expect(estrellas.every((e) => e.tagName.toLowerCase() === "svg")).toBe(true);
-    expect(container.textContent).not.toContain("★");
-    expect(container.textContent).not.toContain("⭐");
+  it("usa imagen como portada cuando no hay imagenes", async () => {
+    renderFicha({ ...producto, imagenes: undefined });
 
-    expect(screen.getByTestId("promedio-valoraciones").textContent).toBe("4.5");
-    expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("2 valoraciones");
-    // El apartado de valoraciones muestra solo estrellas: sin nombre ni comentario.
-    expect(screen.queryByText("Ana")).toBeNull();
-    expect(screen.queryByText("Hermoso")).toBeNull();
-    expect(screen.queryByText("Luis")).toBeNull();
-    expect(screen.getAllByTestId("valoracion")).toHaveLength(2);
+    expect((await screen.findByTestId("imagen-ficha")).getAttribute("src")).toBe("/cover.jpg");
+    expect(screen.queryAllByRole("button", { name: /ver imagen/i })).toHaveLength(0);
   });
 
-  it("conserva las acciones de carrito y WhatsApp en verde", () => {
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /agregar al carrito/i })).not.toBeNull();
+  it("conserva las acciones de carrito y WhatsApp en verde", async () => {
+    renderFicha();
+
+    expect(await screen.findByRole("button", { name: /añadir al carrito/i })).not.toBeNull();
     const whatsapp = screen.getByRole("link", { name: "Pedir por WhatsApp" });
     expect(whatsapp.className).toContain("bg-emerald-700");
     expect(whatsapp.className).not.toContain("bg-emerald-600");
     expect(whatsapp.querySelector("svg")).not.toBeNull();
-    expect(whatsapp.querySelector('path[d^="M20.5 11.5"]')).not.toBeNull();
   });
 
   it("el CTA de WhatsApp en la historia de colección usa el verde oscuro accesible", () => {
@@ -186,9 +195,53 @@ describe("detalle multimodal", () => {
     expect(cta.className).not.toContain("bg-emerald-600");
     expect(cta.querySelector("svg")).not.toBeNull();
   });
+});
+
+describe("valoraciones de la ficha", () => {
+  it("permite al usuario eliminar su única valoración", async () => {
+    vi.mocked(listarValoraciones).mockResolvedValueOnce([
+      {
+        id: "v-mia",
+        productoId: "p-1",
+        uid: "u-1",
+        autor: "Marta",
+        estrellas: 4,
+        comentario: "",
+        fecha: "2026-02-01",
+      },
+    ]);
+
+    render(<ValoracionesProducto productoId="p-1" iniciales={producto.valoraciones} />);
+
+    expect(await screen.findByText(/ya valoraste esta pieza/i)).not.toBeNull();
+    const boton = screen.getByRole("button", { name: /eliminar valoración/i });
+    fireEvent.click(boton);
+
+    await vi.waitFor(() => expect(eliminarValoracion).toHaveBeenCalledWith("p-1"));
+    expect(await screen.findByText(/valoración eliminada/i)).not.toBeNull();
+  });
+
+  it("renderiza valoraciones con estrellas SVG, promedio y cantidad", () => {
+    const { container } = render(
+      <ValoracionesProducto productoId="p-1" iniciales={producto.valoraciones} />,
+    );
+    const estrellas = screen.getAllByTestId("estrella");
+    expect(estrellas.length).toBeGreaterThanOrEqual(10);
+    expect(estrellas.every((e) => e.tagName.toLowerCase() === "svg")).toBe(true);
+    expect(container.textContent).not.toContain("★");
+    expect(container.textContent).not.toContain("⭐");
+
+    expect(screen.getByTestId("promedio-valoraciones").textContent).toContain("4.5");
+    expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("2 valoraciones");
+    // El apartado de valoraciones muestra solo estrellas: sin nombre ni comentario.
+    expect(screen.queryByText("Ana")).toBeNull();
+    expect(screen.queryByText("Hermoso")).toBeNull();
+    expect(screen.queryByText("Luis")).toBeNull();
+    expect(screen.getAllByTestId("valoracion")).toHaveLength(2);
+  });
 
   it("permite al usuario elegir 4 estrellas y publicar solo las estrellas", async () => {
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+    render(<ValoracionesProducto productoId="p-1" iniciales={[]} />);
 
     expect(screen.queryByLabelText("Tu nombre")).toBeNull();
     expect(screen.queryByLabelText("Tu comentario")).toBeNull();
@@ -219,17 +272,19 @@ describe("detalle multimodal", () => {
       },
     ]);
 
-    render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+    render(<ValoracionesProducto productoId="p-1" iniciales={producto.valoraciones} />);
 
     expect(await screen.findByTestId("promedio-valoraciones")).not.toBeNull();
     expect(screen.queryByText("Remote")).toBeNull();
-    expect(screen.getByTestId("promedio-valoraciones").textContent).toBe("4.0");
+    expect(screen.getByTestId("promedio-valoraciones").textContent).toContain("4.0");
     expect(screen.getByTestId("cantidad-valoraciones").textContent).toContain("3 valoraciones");
     expect(screen.getAllByTestId("valoracion")).toHaveLength(3);
   });
 
   it("usa estrellas SVG con data-testid y nunca emojis", () => {
-    const { container } = render(<DetalleModal producto={producto} onClose={vi.fn()} />);
+    const { container } = render(
+      <ValoracionesProducto productoId="p-1" iniciales={producto.valoraciones} />,
+    );
     const estrellas = screen.getAllByTestId("estrella");
     expect(estrellas.length).toBeGreaterThan(0);
     expect(estrellas.every((e) => e.tagName.toLowerCase() === "svg")).toBe(true);

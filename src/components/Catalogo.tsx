@@ -70,6 +70,68 @@ interface CatalogoProps {
   onOrden?: (orden: TipoOrden) => void;
 }
 
+/** Opciones de un filtro desplegable (material, ocasión, orden, calificación). */
+interface OpcionFiltro {
+  id: string;
+  label: string;
+}
+
+/**
+ * Filtro específico: etiqueta visible + desplegable con borde y chevron propio.
+ * La etiqueta visible coincide con el nombre accesible del control.
+ */
+function FiltroSelect({
+  id,
+  etiqueta,
+  valor,
+  onChange,
+  opciones,
+}: {
+  id: string;
+  etiqueta: string;
+  valor: string;
+  onChange: (valor: string) => void;
+  opciones: OpcionFiltro[];
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label
+        htmlFor={id}
+        className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500"
+      >
+        {etiqueta}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={valor}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={etiqueta}
+          className="foco-oro min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-9 text-xs font-medium text-stone-700 transition-colors hover:border-oro-400 hover:bg-white focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+        >
+          {opciones.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <svg
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-oro-600"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 export default function Catalogo({
   productos,
   categoria,
@@ -80,7 +142,8 @@ export default function Catalogo({
   esAdmin,
   onEditar,
   onEliminar,
-  favoritos,
+  // El sufijo favoritos es histórico: el estado real vive en esFavorito/onToggleFavorito.
+  favoritos: _favoritos,
   onToggleFavorito,
   esFavorito,
   config_data,
@@ -214,12 +277,28 @@ export default function Catalogo({
 
   const conteo = (c: Categoria) => productos.filter((p) => p.categoria === c).length;
 
+  const opcionesMaterial: OpcionFiltro[] = [
+    { id: "todos", label: "Material: Todos" },
+    ...MATERIAL_GRUPOS.map((m) => ({ id: m.id, label: m.label })),
+  ];
+  const opcionesOcasion: OpcionFiltro[] = [
+    { id: "todos", label: "Ocasión: Todos los sacramentos" },
+    ...OCASIONES.map((o) => ({ id: o.id, label: o.label })),
+  ];
+  const opcionesOrden: OpcionFiltro[] = OPCIONES_ORDEN.map((o) => ({ id: o.id, label: o.label }));
+  const opcionesCalificacion: OpcionFiltro[] = [
+    { id: "0", label: "Calificación: Todas" },
+    { id: "5", label: "5 estrellas" },
+    { id: "4", label: "4 o más" },
+    { id: "3", label: "3 o más" },
+  ];
+
   return (
-    <section id="catalogo" className="bg-pearl-pattern py-10 sm:py-14">
+    <section id="catalogo" className="bg-marfil-50 pb-12 pt-14 sm:pb-16 sm:pt-20">
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
-        {/* Section Header */}
-        <Reveal className="mx-auto mb-8 max-w-3xl text-center">
-          <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.3em] text-oro-600 sm:text-xs">
+        {/* Encabezado de sección: más aire arriba para que no se vea apretado */}
+        <Reveal className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
+          <span className="mb-3 block text-[11px] font-bold uppercase tracking-[0.3em] text-oro-600 sm:text-xs">
             {eyebrow}
           </span>
           <h2 className="font-display text-3xl font-medium tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
@@ -230,357 +309,332 @@ export default function Catalogo({
           </p>
         </Reveal>
 
-        {visibles.length > 0 && (
-          <p className="mb-3 text-[11px] font-medium text-stone-500 sm:hidden">
-            Mostrando{" "}
-            <strong>
-              {rangoDesde}–{rangoHasta} de {visibles.length} piezas
-            </strong>
-          </p>
-        )}
+        {/* PC: panel de filtros y búsqueda a la IZQUIERDA, productos a la DERECHA.
+            Móvil: el mismo panel, arriba, tal como estaba. */}
+        <div className="catalogo-layout lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-6 xl:gap-8">
+          <div data-testid="columna-filtros" className="min-w-0">
+            <aside
+              aria-label="Filtros y búsqueda del catálogo"
+              data-testid="panel-filtros"
+              className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-24 lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:p-5"
+            >
+              {/* Búsqueda */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-12 lg:grid-cols-1">
+                <div className="md:col-span-4 lg:col-span-1">
+                  <label
+                    htmlFor="busqueda-catalogo"
+                    className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500"
+                  >
+                    Buscar
+                  </label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
+                      <IconoBuscar className="h-3.5 w-3.5" />
+                    </span>
+                    <input
+                      id="busqueda-catalogo"
+                      type="search"
+                      value={busqueda}
+                      onChange={(e) => onBusqueda(e.target.value)}
+                      placeholder={searchPlaceholder}
+                      aria-label="Buscar piezas"
+                      className="foco-oro min-h-11 w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-9 pr-4 text-xs text-stone-800 placeholder-stone-400 transition-colors hover:border-oro-400 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                    />
+                  </div>
+                </div>
 
-        {/* Filter Toolbar */}
-        <Reveal delay={80}>
-          <div className="mb-6 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:mb-8">
-            <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
-              {/* Search */}
-              <div className="relative md:col-span-4">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400">
-                  <IconoBuscar className="h-3.5 w-3.5" />
-                </span>
-                <input
-                  type="search"
-                  value={busqueda}
-                  onChange={(e) => onBusqueda(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  aria-label="Buscar piezas"
-                  className="foco-oro min-h-11 w-full rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-9 pr-4 text-xs text-stone-800 placeholder-stone-400 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                />
-              </div>
-
-              {/* Mobile: solo búsqueda y categorías; el resto se despliega a demanda. */}
-              <button
-                type="button"
-                onClick={() => setMasFiltros((abierto) => !abierto)}
-                aria-expanded={masFiltros}
-                aria-controls="filtros-avanzados"
-                className="foco-oro flex min-h-11 items-center justify-between rounded-xl border border-stone-200 bg-marfil-50 px-3 text-xs font-semibold text-stone-700 md:hidden"
-              >
-                Más filtros (material, ocasión, orden)
-                <svg
-                  viewBox="0 0 24 24"
-                  className={`h-4 w-4 transition-transform ${masFiltros ? "rotate-180" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
+                {/* Móvil: solo búsqueda y categorías; el resto se despliega a demanda. */}
+                <button
+                  type="button"
+                  onClick={() => setMasFiltros((abierto) => !abierto)}
+                  aria-expanded={masFiltros}
+                  aria-controls="filtros-avanzados"
+                  className="foco-oro flex min-h-11 items-center justify-between rounded-xl border border-stone-200 bg-marfil-50 px-3 text-xs font-semibold text-stone-700 md:hidden"
                 >
-                  <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-
-              <div
-                id="filtros-avanzados"
-                className={`grid grid-cols-1 items-center gap-4 overflow-hidden transition-all duration-300 md:flex md:gap-4 md:overflow-visible ${
-                  masFiltros
-                    ? "max-h-96 opacity-100"
-                    : "max-h-0 opacity-0 md:max-h-none md:opacity-100"
-                }`}
-              >
-                {/* Material dropdown */}
-                <div className="md:flex-1">
-                  <select
-                    value={materialGrupo}
-                    onChange={(e) => setMaterialGrupo(e.target.value as MaterialGrupo | "todos")}
-                    aria-label="Material"
-                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
+                  Más filtros (material, ocasión, orden)
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`h-4 w-4 transition-transform ${masFiltros ? "rotate-180" : ""}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    aria-hidden="true"
                   >
-                    <option value="todos">Material: Todos</option>
-                    {MATERIAL_GRUPOS.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
 
-                {/* Occasion dropdown */}
-                <div className="md:flex-1">
-                  <select
-                    value={ocasion}
-                    onChange={(e) => setOcasion(e.target.value as Ocasion | "todos")}
-                    aria-label="Ocasión"
-                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                  >
-                    <option value="todos">Ocasión: Todos los sacramentos</option>
-                    {OCASIONES.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Sort */}
-                <div className="md:flex-1">
-                  <select
-                    value={orden}
-                    onChange={(e) => {
-                      const nuevo = e.target.value as TipoOrden;
+                {/* Filtros específicos */}
+                <div
+                  id="filtros-avanzados"
+                  className={`grid grid-cols-1 gap-4 overflow-hidden transition-all duration-300 md:col-span-8 md:grid-cols-4 md:gap-3 md:overflow-visible lg:col-span-1 lg:grid-cols-1 lg:gap-4 ${
+                    masFiltros
+                      ? "max-h-[42rem] opacity-100"
+                      : "max-h-0 opacity-0 md:max-h-none md:overflow-visible md:opacity-100"
+                  }`}
+                >
+                  <FiltroSelect
+                    id="filtro-material"
+                    etiqueta="Material"
+                    valor={materialGrupo}
+                    onChange={(v) => setMaterialGrupo(v as MaterialGrupo | "todos")}
+                    opciones={opcionesMaterial}
+                  />
+                  <FiltroSelect
+                    id="filtro-ocasion"
+                    etiqueta="Ocasión"
+                    valor={ocasion}
+                    onChange={(v) => setOcasion(v as Ocasion | "todos")}
+                    opciones={opcionesOcasion}
+                  />
+                  <FiltroSelect
+                    id="filtro-orden"
+                    etiqueta="Ordenar"
+                    valor={orden}
+                    onChange={(v) => {
+                      const nuevo = v as TipoOrden;
                       setOrden(nuevo);
                       onOrden?.(nuevo);
                     }}
-                    aria-label="Ordenar"
-                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                  >
-                    {OPCIONES_ORDEN.map((op) => (
-                      <option key={op.id} value={op.id}>
-                        {op.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Calificación mínima */}
-                <div className="md:flex-1">
-                  <select
-                    value={minCalificacion}
-                    onChange={(e) => setMinCalificacion(e.target.value)}
-                    aria-label="Calificación"
-                    className="foco-oro min-h-11 w-full cursor-pointer rounded-xl border border-stone-200 bg-marfil-50 py-2.5 pl-3 pr-8 text-xs font-medium text-stone-700 focus:border-oro-500 focus:ring-1 focus:ring-oro-500"
-                  >
-                    <option value="0">Calificación: Todas</option>
-                    <option value="5">5 estrellas</option>
-                    <option value="4">4 o más</option>
-                    <option value="3">3 o más</option>
-                  </select>
+                    opciones={opcionesOrden}
+                  />
+                  <FiltroSelect
+                    id="filtro-calificacion"
+                    etiqueta="Calificación"
+                    valor={minCalificacion}
+                    onChange={(v) => setMinCalificacion(v)}
+                    opciones={opcionesCalificacion}
+                  />
                 </div>
               </div>
-            </div>
 
-            {/* Category Chips */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
-              <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap text-xs sm:flex-wrap sm:overflow-visible">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-stone-600">
-                  Filtrar:
-                </span>
-                <button
-                  onClick={() => onCategoria("todos")}
-                  aria-pressed={categoria === "todos"}
-                  className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
-                    categoria === "todos"
-                      ? "seleccion-activa bg-vino-900 text-white shadow-sm"
-                      : "bg-stone-100 text-stone-700 hover:bg-stone-200"
-                  }`}
-                >
-                  Todas ({productos.length})
-                </button>
-                {CATEGORIAS.map((c) => (
+              {/* Categorías */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
+                <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap text-xs sm:flex-wrap sm:overflow-visible">
+                  <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-stone-600">
+                    Filtrar:
+                  </span>
                   <button
-                    key={c.id}
-                    onClick={() => onCategoria(c.id)}
-                    aria-pressed={categoria === c.id}
-                    className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
-                      categoria === c.id
+                    onClick={() => onCategoria("todos")}
+                    aria-pressed={categoria === "todos"}
+                    className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-semibold active:scale-95 motion-reduce:active:scale-100 ${
+                      categoria === "todos"
                         ? "seleccion-activa bg-vino-900 text-white shadow-sm"
                         : "bg-stone-100 text-stone-700 hover:bg-stone-200"
                     }`}
                   >
-                    {c.nombre} ({conteo(c.id)})
+                    Todas ({productos.length})
                   </button>
-                ))}
-              </div>
-              {visibles.length > 0 && (
-                <div className="hidden text-[11px] font-medium text-stone-500 sm:block">
-                  Mostrando{" "}
-                  <strong>
-                    {rangoDesde}–{rangoHasta} de {visibles.length} piezas
-                  </strong>
+                  {CATEGORIAS.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => onCategoria(c.id)}
+                      aria-pressed={categoria === c.id}
+                      className={`transicion-suave foco-oro min-h-11 shrink-0 rounded-full px-3 py-1 text-xs font-medium active:scale-95 motion-reduce:active:scale-100 ${
+                        categoria === c.id
+                          ? "seleccion-activa bg-vino-900 text-white shadow-sm"
+                          : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                      }`}
+                    >
+                      {c.nombre} ({conteo(c.id)})
+                    </button>
+                  ))}
                 </div>
-              )}
-            </div>
+              </div>
+            </aside>
           </div>
-        </Reveal>
 
-        {/* Products Grid */}
-        {visibles.length === 0 ? (
-          <div className="animar-entrada mt-10 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/50 px-6 py-12 text-center sm:mt-16 sm:py-20">
-            <IconoBuscar className="h-12 w-12 text-oro-500/50" />
-            {filtrosActivos ? (
-              <>
-                <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
-                  No hay piezas con estos filtros
-                </h3>
-                <p className="mt-2 max-w-sm text-sm text-stone-600">
-                  Prueba con otra categoría, ocasión o término de búsqueda.
-                </p>
-              </>
+          {/* Productos (columna derecha en PC) */}
+          <div data-testid="columna-productos" className="min-w-0">
+            {visibles.length > 0 && (
+              <p className="mb-4 text-[11px] font-medium text-stone-500 sm:text-xs">
+                Mostrando{" "}
+                <strong>
+                  {rangoDesde}–{rangoHasta} de {visibles.length} piezas
+                </strong>
+              </p>
+            )}
+
+            {visibles.length === 0 ? (
+              <div className="animar-entrada mt-2 flex flex-col items-center rounded-lg border border-dashed border-oro-500/40 bg-white/70 px-6 py-12 text-center sm:mt-6 sm:py-20">
+                <IconoBuscar className="h-12 w-12 text-oro-500/50" />
+                {filtrosActivos ? (
+                  <>
+                    <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
+                      No hay piezas con estos filtros
+                    </h3>
+                    <p className="mt-2 max-w-sm text-sm text-stone-600">
+                      Prueba con otra categoría, ocasión o término de búsqueda.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
+                      Todavía no tenemos piezas publicadas
+                    </h3>
+                    <p className="mt-2 max-w-sm text-sm text-stone-600">
+                      Escríbenos por WhatsApp y te mostramos las disponibles
+                    </p>
+                  </>
+                )}
+                <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
+                  {filtrosActivos ? (
+                    <BotonSecundario onClick={limpiarFiltros}>Ver todas</BotonSecundario>
+                  ) : (
+                    <EnlacePrincipal href="/admin">Añadir piezas desde /admin</EnlacePrincipal>
+                  )}
+                  <EnlaceWhatsApp
+                    href={enlaceWhatsApp(MENSAJE_DISPONIBILIDAD)}
+                    ariaLabel="Escríbenos por WhatsApp"
+                    title="Escríbenos por WhatsApp"
+                  >
+                    <IconoWhatsApp className="h-5 w-5 shrink-0" />
+                    <span>Escríbenos por WhatsApp</span>
+                  </EnlaceWhatsApp>
+                </div>
+              </div>
             ) : (
               <>
-                <h3 className="mt-5 font-display text-xl font-semibold text-stone-900">
-                  Todavía no tenemos piezas publicadas
-                </h3>
-                <p className="mt-2 max-w-sm text-sm text-stone-600">
-                  Escríbenos por WhatsApp y te mostramos las disponibles
-                </p>
-              </>
-            )}
-            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
-              {filtrosActivos ? (
-                <BotonSecundario onClick={limpiarFiltros}>Ver todas</BotonSecundario>
-              ) : (
-                <EnlacePrincipal href="/admin">Añadir piezas desde /admin</EnlacePrincipal>
-              )}
-              <EnlaceWhatsApp
-                href={enlaceWhatsApp(MENSAJE_DISPONIBILIDAD)}
-                ariaLabel="Escríbenos por WhatsApp"
-                title="Escríbenos por WhatsApp"
-              >
-                <IconoWhatsApp className="h-5 w-5 shrink-0" />
-                <span>Escríbenos por WhatsApp</span>
-              </EnlaceWhatsApp>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div
-              data-testid="catalogo-grid"
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
-            >
-              {paginados.map((p, i) => (
-                <Reveal key={p.id} delay={(i % 3) * 100}>
-                  <Tarjeta
-                    producto={p}
-                    calificacion={calificaciones[p.id]}
-                    onVer={() => onVer(p)}
-                    esAdmin={esAdmin}
-                    onEditar={() => onEditar(p)}
-                    onEliminar={() => onEliminar(p.id)}
-                    favorito={esFavorito(p.id)}
-                    onToggleFavorito={() => onToggleFavorito(p.id)}
-                  />
-                </Reveal>
-              ))}
-            </div>
-
-            {/* Pagination */}
-            {totalPaginas > 1 && (
-              <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-0">
-                <p className="text-xs text-stone-500">
-                  Mostrando{" "}
-                  <strong>
-                    {rangoDesde}–{rangoHasta}
-                  </strong>{" "}
-                  de <strong>{visibles.length}</strong> piezas
-                </p>
-
-                {/* Mobile: prev / next */}
-                <div className="flex items-center gap-2 sm:hidden">
-                  <button
-                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                    disabled={paginaActual <= 1}
-                    className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                      paginaActual <= 1
-                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                    }`}
-                  >
-                    ← Anterior
-                  </button>
-                  <span className="text-xs font-medium text-stone-500">
-                    {paginaActual} / {totalPaginas}
-                  </span>
-                  <button
-                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                    disabled={paginaActual >= totalPaginas}
-                    className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                      paginaActual >= totalPaginas
-                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                    }`}
-                  >
-                    Siguiente →
-                  </button>
+                <div
+                  data-testid="catalogo-grid"
+                  className="catalogo-productos grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-3 lg:gap-5"
+                >
+                  {paginados.map((p, i) => (
+                    <Reveal key={p.id} delay={(i % 3) * 100}>
+                      <Tarjeta
+                        producto={p}
+                        calificacion={calificaciones[p.id]}
+                        onVer={() => onVer(p)}
+                        esAdmin={esAdmin}
+                        onEditar={() => onEditar(p)}
+                        onEliminar={() => onEliminar(p.id)}
+                        favorito={esFavorito(p.id)}
+                        onToggleFavorito={() => onToggleFavorito(p.id)}
+                      />
+                    </Reveal>
+                  ))}
                 </div>
 
-                {/* Desktop: page numbers */}
-                <nav className="hidden items-center gap-1.5 sm:flex">
-                  <button
-                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                    disabled={paginaActual <= 1}
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                      paginaActual <= 1
-                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                    }`}
-                  >
-                    ‹
-                  </button>
-                  {paginasNumeradas.map((n, i) =>
-                    n === "..." ? (
-                      <span key={`e${i}`} className="px-1 text-sm text-stone-400">
-                        …
-                      </span>
-                    ) : (
+                {/* Pagination */}
+                {totalPaginas > 1 && (
+                  <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-between sm:gap-0">
+                    <p className="text-xs text-stone-500">
+                      Mostrando{" "}
+                      <strong>
+                        {rangoDesde}–{rangoHasta}
+                      </strong>{" "}
+                      de <strong>{visibles.length}</strong> piezas
+                    </p>
+
+                    {/* Mobile: prev / next */}
+                    <div className="flex items-center gap-2 sm:hidden">
                       <button
-                        key={n}
-                        onClick={() => setPagina(n)}
-                        className={`foco-oro flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                          n === paginaActual
-                            ? "bg-oro-400 text-vino-950"
+                        onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                        disabled={paginaActual <= 1}
+                        className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                          paginaActual <= 1
+                            ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
                             : "border border-stone-200 text-stone-600 hover:border-oro-400"
                         }`}
                       >
-                        {n}
+                        ← Anterior
                       </button>
-                    ),
-                  )}
-                  <button
-                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                    disabled={paginaActual >= totalPaginas}
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
-                      paginaActual >= totalPaginas
-                        ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
-                        : "border border-stone-200 text-stone-600 hover:border-oro-400"
-                    }`}
-                  >
-                    ›
-                  </button>
-                </nav>
-              </div>
-            )}
-          </>
-        )}
+                      <span className="text-xs font-medium text-stone-500">
+                        {paginaActual} / {totalPaginas}
+                      </span>
+                      <button
+                        onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                        disabled={paginaActual >= totalPaginas}
+                        className={`foco-oro rounded-lg px-3 py-2 text-xs font-semibold transition ${
+                          paginaActual >= totalPaginas
+                            ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                            : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                        }`}
+                      >
+                        Siguiente →
+                      </button>
+                    </div>
 
-        {/* Assurance Ribbon */}
-        <Reveal delay={120}>
-          <div className="mt-12 flex flex-col items-center gap-6 rounded-2xl border border-oro-500/30 bg-vino-900 p-6 text-pearl-100 md:flex-row md:justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-oro-400 text-oro-400">
-                <IconoRegalo className="h-6 w-6" />
+                    {/* Desktop: page numbers */}
+                    <nav className="hidden items-center gap-1.5 sm:flex">
+                      <button
+                        onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                        disabled={paginaActual <= 1}
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                          paginaActual <= 1
+                            ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                            : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                        }`}
+                      >
+                        ‹
+                      </button>
+                      {paginasNumeradas.map((n, i) =>
+                        n === "..." ? (
+                          <span key={`e${i}`} className="px-1 text-sm text-stone-400">
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={n}
+                            onClick={() => setPagina(n)}
+                            className={`foco-oro flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                              n === paginaActual
+                                ? "bg-oro-400 text-vino-950"
+                                : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ),
+                      )}
+                      <button
+                        onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                        disabled={paginaActual >= totalPaginas}
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                          paginaActual >= totalPaginas
+                            ? "opacity-40 cursor-not-allowed border border-stone-200 text-stone-400"
+                            : "border border-stone-200 text-stone-600 hover:border-oro-400"
+                        }`}
+                      >
+                        ›
+                      </button>
+                    </nav>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Assurance Ribbon */}
+            <Reveal delay={120}>
+              <div className="mt-12 flex flex-col items-center gap-6 rounded-2xl border border-oro-500/30 bg-vino-900 p-6 text-pearl-100 md:flex-row md:justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-oro-400 text-oro-400">
+                    <IconoRegalo className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-sm font-semibold tracking-wide text-white">
+                      ¿Es para un obsequio o sacramento especial?
+                    </h3>
+                    <p className="mt-0.5 text-xs text-stone-300">
+                      Incluimos tarjeta personalizada con el nombre del festejado y su fecha de
+                      bautizo o comunión sin costo adicional.
+                    </p>
+                  </div>
+                </div>
+                <EnlaceWhatsApp
+                  href={enlaceWhatsApp(mensajeObsequio())}
+                  ariaLabel="Personalizar obsequio"
+                  title="Personalizar obsequio"
+                  className="h-12"
+                >
+                  <IconoRegalo className="h-5 w-5 shrink-0" />
+                  <span>Personalizar obsequio</span>
+                  <IconoWhatsApp className="h-4 w-4 shrink-0" />
+                </EnlaceWhatsApp>
               </div>
-              <div>
-                <h3 className="font-display text-sm font-semibold tracking-wide text-white">
-                  ¿Es para un obsequio o sacramento especial?
-                </h3>
-                <p className="mt-0.5 text-xs text-stone-300">
-                  Incluimos tarjeta personalizada con el nombre del festejado y su fecha de bautizo
-                  o comunión sin costo adicional.
-                </p>
-              </div>
-            </div>
-            <EnlaceWhatsApp
-              href={enlaceWhatsApp(mensajeObsequio())}
-              ariaLabel="Personalizar obsequio"
-              title="Personalizar obsequio"
-              className="h-12"
-            >
-              <IconoRegalo className="h-5 w-5 shrink-0" />
-              <span>Personalizar obsequio</span>
-              <IconoWhatsApp className="h-4 w-4 shrink-0" />
-            </EnlaceWhatsApp>
+            </Reveal>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

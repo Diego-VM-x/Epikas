@@ -46,7 +46,9 @@ export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean
   }
 
   return (
-    <div className="min-h-screen bg-marfil-50">
+    <div
+      className={`min-h-screen bg-marfil-50 ${conChrome ? "" : "pt-16 sm:pt-20 lg:pt-[5.5rem]"}`}
+    >
       {conChrome && (
         <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">

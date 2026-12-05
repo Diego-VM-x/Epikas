@@ -73,9 +73,33 @@ const ENLACES = [
 
 const enlaceContacto = () => enlaceWhatsApp(mensajeAsesor());
 
-/** Pastilla estándar de la cabecera: todas las acciones comparten este diseño. */
-const PASTILLA_ACCION =
-  "control-suave foco-oro inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50";
+/* ---------------------------------------------------------------------------
+ * Sistema único de botones de la cabecera.
+ *
+ * Todos los controles de la barra comparten geometría (altura, radio, borde),
+ * tipografía (mayúsculas con tracking) y estados de foco/hover. Solo cambia
+ * el COLOR de los dos llamados a la acción de marca: el carrito (dorado) y
+ * WhatsApp (verde). Así la barra se lee como un solo bloque y nunca se
+ * desborda hacia la derecha.
+ * ------------------------------------------------------------------------- */
+const PASTILLA_BASE =
+  "control-suave foco-oro inline-flex min-h-11 items-center justify-center gap-2 rounded-full border transition duration-300";
+
+/** Pastilla estándar: contorno dorado sobre el fondo vino. */
+const PASTILLA = `${PASTILLA_BASE} border-oro-400/35 bg-vino-950/40 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950`;
+
+/** Pastilla de solo icono: misma forma, versión circular. */
+const PASTILLA_ICONO = `${PASTILLA_BASE} h-11 w-11 shrink-0 border-oro-400/35 bg-vino-950/40 p-0 text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950`;
+
+/** Carrito: relleno dorado (misma geometría que el resto, el padding se ajusta al uso). */
+const PASTILLA_ORO = `${PASTILLA_BASE} border-oro-400 bg-oro-400 text-[11px] font-bold uppercase tracking-[0.14em] text-vino-950 shadow-lg shadow-oro-400/25 hover:bg-oro-300 hover:text-vino-950`;
+
+/** WhatsApp: verde de marca (misma geometría que el resto, el padding se ajusta al uso). */
+const PASTILLA_WHATSAPP = `${PASTILLA_BASE} border-emerald-300/40 bg-emerald-700 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-700/30 hover:bg-emerald-800`;
+
+/** Enlaces de navegación: mismo diseño que "Colecciones" (subrayado dorado). */
+const ENLACE_NAV =
+  "enlace-nav foco-oro min-h-11 whitespace-nowrap px-1 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-marfil-100 transition-colors duration-300 hover:text-oro-300 aria-[current=page]:text-oro-300 motion-reduce:transition-none";
 
 export default function Header({
   user,
@@ -177,16 +201,16 @@ export default function Header({
           scroll ? "bg-vino-900/95 shadow-xl backdrop-blur-md" : "bg-vino-900/80 backdrop-blur-sm"
         }`}
       >
-        {/* Abajo de 2xl: flex (marca izquierda / acciones derecha). En 2xl+: grid
-            1fr auto 1fr para que la nav quede realmente centrada, sin importar
-            el ancho de la marca ni de las acciones. */}
-        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-3 px-5 sm:h-20 sm:px-8 lg:h-[5.5rem] lg:gap-6 lg:px-10 2xl:grid 2xl:grid-cols-[1fr_auto_1fr]">
+        {/* Una sola fila: marca + navegación a la izquierda, acciones a la derecha.
+            El bloque de acciones nunca encoge (shrink-0), de modo que el carrito
+            queda siempre visible; la navegación es lo único que cede espacio. */}
+        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 px-5 sm:h-20 sm:px-7 lg:h-[5.5rem] lg:gap-4 lg:px-8 2xl:max-w-[1600px] 2xl:px-10">
           {/* Marca: escudo + wordmark, siempre a la IZQUIERDA */}
           <button
             type="button"
             onClick={() => navegar("inicio")}
             data-testid="header-marca"
-            className="control-suave foco-oro group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-1 2xl:min-w-0"
+            className="control-suave foco-oro group flex min-h-11 min-w-11 shrink-0 items-center gap-2 py-1"
             aria-label="Epikas, ir al inicio"
           >
             <img
@@ -194,18 +218,18 @@ export default function Header({
               src="/logo-nuevo.png"
               alt=""
               aria-hidden="true"
-              className="h-12 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-16 lg:h-20 2xl:h-24"
+              className="h-12 w-auto drop-shadow-[0_8px_22px_rgba(212,175,55,0.55)] transition duration-500 group-hover:scale-105 sm:h-14 lg:h-16 2xl:h-20"
             />
-            <span className="font-display text-xl font-medium uppercase tracking-[0.14em] text-white text-gold-shadow transition group-hover:text-oro-200 sm:text-2xl lg:text-3xl 2xl:text-4xl">
+            <span className="font-display text-xl font-medium uppercase tracking-[0.14em] text-white text-gold-shadow transition group-hover:text-oro-200 sm:text-2xl lg:text-2xl">
               Epikas
             </span>
           </button>
 
-          {/* Navegación: columna central del grid en 2xl+, centrada por construcción */}
+          {/* Navegación: enlaces con el diseño de "Colecciones" (subrayado dorado) */}
           <nav
             aria-label="Navegación principal"
-            data-testid="nav-centrada"
-            className="hidden items-center justify-center gap-7 text-center text-base font-semibold uppercase tracking-[0.14em] text-marfil-100 2xl:flex 2xl:text-lg"
+            data-testid="nav-principal"
+            className="hidden min-w-0 shrink items-center gap-5 overflow-hidden min-[1600px]:flex min-[1600px]:gap-6"
           >
             {ENLACES.map((e) => (
               <button
@@ -213,27 +237,28 @@ export default function Header({
                 type="button"
                 onClick={() => navegar(e.id)}
                 aria-current={seccionActiva === e.id ? "page" : undefined}
-                className="enlace-nav foco-oro min-h-11 whitespace-nowrap px-1 text-center text-marfil-100 transition-colors duration-300 hover:text-oro-300 aria-[current=page]:text-oro-300 motion-reduce:transition-none"
+                className={ENLACE_NAV}
               >
                 {e.nombre}
               </button>
             ))}
           </nav>
 
-          {/* Acciones: agrupadas a la DERECHA */}
+          {/* Acciones: agrupadas a la DERECHA, siempre completas */}
           <div
             data-testid="grupo-derecho"
-            className="ml-auto flex items-center gap-2 sm:gap-3 2xl:min-w-0"
+            className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2"
           >
             <div
               data-testid="acciones-escritorio"
-              className="hidden items-center gap-3 text-marfil-100 lg:flex 2xl:gap-4"
+              className="hidden items-center gap-1.5 text-marfil-100 lg:flex lg:gap-2"
             >
               <button
                 type="button"
                 onClick={() => navegar("catalogo")}
-                className="control-suave foco-oro flex min-h-11 items-center space-x-2 text-sm font-medium hover:text-oro-400"
+                className={PASTILLA_ICONO}
                 aria-label="Buscar en catálogo"
+                title="Buscar en catálogo"
               >
                 <IconoBuscar className="h-[18px] w-[18px]" />
               </button>
@@ -241,8 +266,9 @@ export default function Header({
               <button
                 type="button"
                 onClick={onFavoritosClick}
-                className="control-suave foco-oro relative flex min-h-11 items-center space-x-2 p-1 hover:text-oro-400"
+                className={`${PASTILLA_ICONO} relative`}
                 aria-label="Favoritos"
+                title="Favoritos"
               >
                 {favoritos.length > 0 ? (
                   <IconoCorazonFill className="h-5 w-5" />
@@ -250,7 +276,7 @@ export default function Header({
                   <IconoCorazonOutline className="h-5 w-5" />
                 )}
                 {favoritos.length > 0 && (
-                  <span className="absolute -right-1.5 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
+                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border border-oro-400 bg-oro-500 text-[9px] font-bold text-vino-950">
                     {favoritos.length}
                   </span>
                 )}
@@ -263,7 +289,7 @@ export default function Header({
                 disabled={cargando}
                 aria-label={`${monedaActual} · Cambiar moneda`}
                 title="Cambiar moneda entre USD y bolívares"
-                className={PASTILLA_ACCION}
+                className={PASTILLA}
               >
                 <IconoMoneda className="h-4 w-4" />
                 <span>{monedaActual}</span>
@@ -282,7 +308,11 @@ export default function Header({
               </button>
 
               {/* Opt-in de animaciones a la vista, sin tener que bajar al pie. */}
-              <ControlAnimaciones nombreAccesible="Animaciones (cabecera)" compacto />
+              <ControlAnimaciones
+                nombreAccesible="Animaciones (cabecera)"
+                compacto
+                className={PASTILLA_ICONO}
+              />
 
               {esAdmin ? (
                 <button
@@ -290,26 +320,26 @@ export default function Header({
                   onClick={onAdmin}
                   aria-label="Panel de administración"
                   title="Panel de administración"
-                  className={PASTILLA_ACCION}
+                  className={PASTILLA}
                 >
                   <IconoLlave className="h-4 w-4" />
                   Panel
                 </button>
               ) : user ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={onAuthClick}
                     aria-label="Mi cuenta"
-                    className={PASTILLA_ACCION}
+                    className={PASTILLA}
                   >
                     <IconoUsuario className="h-4 w-4" />
-                    <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
+                    <span className="max-w-[64px] truncate">{user.email?.split("@")[0]}</span>
                   </button>
                   <button
                     type="button"
                     onClick={onLogout}
-                    className="control-suave foco-oro flex min-h-11 min-w-11 items-center justify-center rounded-full border border-oro-400/20 px-2.5 py-1.5 text-xs font-medium text-marfil-100/50 hover:border-red-400 hover:text-red-400"
+                    className={`${PASTILLA_BASE} h-11 w-11 shrink-0 border-red-400/30 bg-vino-950/40 p-0 text-marfil-100/70 hover:border-red-400 hover:bg-red-500 hover:text-white`}
                     aria-label="Cerrar sesión"
                     title="Cerrar sesión"
                   >
@@ -321,7 +351,7 @@ export default function Header({
                   type="button"
                   onClick={onAuthClick}
                   aria-label="Ingresar"
-                  className={PASTILLA_ACCION}
+                  className={PASTILLA}
                 >
                   <IconoUsuario className="h-4 w-4" />
                   Ingresar
@@ -333,7 +363,7 @@ export default function Header({
               type="button"
               onClick={() => navegar("catalogo")}
               aria-current={seccionActiva === "catalogo" ? "page" : undefined}
-              className={PASTILLA_ACCION + " hidden sm:inline-flex"}
+              className={`${PASTILLA} hidden sm:inline-flex`}
             >
               Catálogo
             </button>
@@ -348,10 +378,10 @@ export default function Header({
                 setMenu(false);
               }}
               aria-label="Contacta por WhatsApp"
-              className="control-suave foco-oro inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-lg shadow-emerald-700/40 ring-1 ring-emerald-300/40 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-emerald-700/60 sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2 xl:px-5"
+              className={`${PASTILLA_WHATSAPP} h-11 w-11 shrink-0 p-0 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5`}
             >
               <IconoWhatsApp className="h-5 w-5" />
-              <span className="sr-only sm:not-sr-only sm:inline">WhatsApp</span>
+              <span className="sr-only xl:not-sr-only xl:inline">WhatsApp</span>
             </a>
 
             {/* Carrito: botón dorado, el control más a la derecha en escritorio */}
@@ -361,10 +391,11 @@ export default function Header({
               onClick={onCarritoClick}
               aria-label="Carrito de compras"
               title="Carrito de compras"
-              className="control-suave foco-oro relative inline-flex h-11 w-11 min-h-11 items-center justify-center gap-2 rounded-full bg-oro-400 px-0 py-0 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-400/30 hover:-translate-y-0.5 hover:bg-oro-300 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5"
+              className={`${PASTILLA_ORO} relative h-11 w-11 shrink-0 p-0 sm:h-auto sm:w-auto sm:gap-2 sm:px-3.5 sm:py-1.5`}
             >
               <IconoBolsa className="h-5 w-5" />
-              <span className="sr-only">Carrito</span>
+              <span className="sr-only xl:hidden">Carrito</span>
+              <span className="hidden xl:inline">Carrito</span>
               {totalItems > 0 && (
                 <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-vino-950 bg-vino-950 text-[10px] font-bold text-oro-300">
                   {totalItems}
@@ -372,11 +403,11 @@ export default function Header({
               )}
             </button>
 
-            {/* Menú móvil: visible hasta que la navegación centrada tiene espacio (2xl) */}
+            {/* Menú móvil: visible hasta que la navegación tiene espacio (2xl) */}
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-oro-400/40 text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950 2xl:hidden"
+              className={`${PASTILLA_ICONO} min-[1600px]:hidden`}
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={menu}
               aria-controls="menu-movil"
@@ -406,7 +437,7 @@ export default function Header({
         <div
           id="menu-movil"
           data-testid="menu-movil"
-          className="animar-panel max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 2xl:hidden"
+          className="animar-panel max-h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain border-t border-oro-400/15 bg-vino-950/98 px-4 pb-8 pt-4 backdrop-blur-md sm:px-6 min-[1600px]:hidden"
         >
           <nav aria-label="Navegación del sitio" className="flex flex-col gap-2">
             {ENLACES.map((e) => (

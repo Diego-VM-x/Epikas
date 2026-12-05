@@ -81,7 +81,6 @@ vi.mock("../hooks/usePageSections", () => ({
   }),
 }));
 
-vi.mock("../components/DetalleModal", () => ({ default: () => null }));
 vi.mock("../components/FavoritosModal", () => ({ default: () => null }));
 vi.mock("../components/Footer", () => ({ default: () => null }));
 vi.mock("../components/Header", () => ({ default: () => null }));

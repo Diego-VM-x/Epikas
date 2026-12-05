@@ -8,12 +8,15 @@ interface ControlAnimacionesProps {
   nombreAccesible?: string;
   /** Variante compacta (solo icono) para la barra de acciones de la cabecera. */
   compacto?: boolean;
+  /** Clases extra: la cabecera le inyecta su pastilla compartida. */
+  className?: string;
 }
 
 /** Opt-in explícito: permite animaciones aunque el sistema pida movimiento reducido. */
 export default function ControlAnimaciones({
   nombreAccesible,
   compacto = false,
+  className = "",
 }: ControlAnimacionesProps = {}) {
   const [activo, setActivo] = useState(animacionesActivas);
   const etiqueta = activo ? "Animaciones activadas" : "Animaciones desactivadas";
@@ -37,10 +40,10 @@ export default function ControlAnimaciones({
       aria-label={nombreAccesible ?? etiqueta}
       aria-pressed={activo}
       title={`${EXPLICACION}. Estado actual: ${etiqueta.toLowerCase()}.`}
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg border border-oro-500/30 bg-vino-900/90 text-oro-400 transition-colors hover:bg-oro-500 hover:text-vino-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 focus-visible:ring-offset-2 focus-visible:ring-offset-vino-950 ${
+      className={`inline-flex min-h-11 items-center justify-center border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400 focus-visible:ring-offset-2 focus-visible:ring-offset-vino-950 ${
         compacto
-          ? "h-11 w-11 shrink-0 p-2.5"
-          : "gap-2 px-3 text-[10px] font-bold uppercase tracking-[0.15em]"
+          ? `h-11 w-11 shrink-0 rounded-full p-2.5 ${className}`
+          : `gap-2 rounded-lg border-oro-500/30 bg-vino-900/90 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-oro-400 hover:bg-oro-500 hover:text-vino-950 ${className}`
       }`}
     >
       <svg

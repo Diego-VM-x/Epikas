@@ -18,6 +18,9 @@ vi.mock("../hooks/useProductos", () => ({
   useProductos: () => ({ productos: [], loading: false }),
 }));
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
+vi.mock("../contexts/AuthContext", () => ({
+  useAuth: () => ({ user: null, isAdmin: false, loading: false }),
+}));
 vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
 vi.mock("../lib/valoraciones", () => ({
   listarTodasValoraciones: vi.fn(async () => []),
@@ -62,6 +65,37 @@ describe("navegación de la tienda", () => {
     const jsonLd = document.querySelector('script[type="application/ld+json"]');
     expect(jsonLd?.textContent).toContain('"@type":"Product"');
     expect(screen.getByRole("button", { name: /añadir al carrito/i })).toBeTruthy();
+  });
+
+  it("organiza la ficha en tres zonas: galería, información y caja de compra", async () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/catalogo/rosario-cuentas-acero"]}>
+        <Routes>
+          <Route path="/catalogo/:slug" element={<ProductoPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { level: 1, name: /rosario de cuentas y acero/i });
+
+    const layout = container.querySelector("main > div");
+    expect(layout?.className).toContain("ficha-producto");
+    expect(screen.getByLabelText("Comprar esta pieza").className).toContain("ficha-compra");
+    expect(screen.getByTestId("imagen-ficha").parentElement?.parentElement?.className).toContain(
+      "ficha-galeria",
+    );
+
+    // La información completa se muestra sin plegar y la opinión vive en la ficha.
+    expect(container.querySelectorAll("details")).toHaveLength(0);
+    expect(screen.getByText("Materiales")).toBeTruthy();
+    expect(screen.getByText("Medidas")).toBeTruthy();
+    expect(screen.getByText("Cuidados")).toBeTruthy();
+    expect(screen.getByText("Entrega y cuidado")).toBeTruthy();
+
+    // La galería usa un tamaño contenido para que quepa todo el contenido.
+    expect(screen.getByTestId("imagen-ficha").parentElement?.className).toContain("max-w-[320px]");
+
+    // No se abre ningún modal: la ficha es una página de la web.
+    expect(container.querySelector('[data-testid="detalle-modal"]')).toBeNull();
   });
 
   it("muestra un estado 404 para un slug inexistente", async () => {

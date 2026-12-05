@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
-import DetalleModal from "./components/DetalleModal";
 import FavoritosModal from "./components/FavoritosModal";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
@@ -23,7 +22,7 @@ import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
 import { enlaceWhatsApp } from "./types";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./lib/config";
-import { getProductosLocales } from "./lib/catalogo";
+import { getProductosLocales, slugDe } from "./lib/catalogo";
 import { mensajeAsesor } from "./lib/whatsappMensajes";
 import { trackEvent } from "./lib/analytics";
 import { IconoWhatsApp } from "./components/icons";
@@ -196,6 +195,11 @@ function AppContent() {
 
   const notificar = (texto: string) => setAviso({ id: Date.now(), texto });
 
+  // Abrir un producto nunca abre un modal: se navega a su ficha dentro de la web.
+  const abrirProducto = (p: Producto) => {
+    navigate(`/catalogo/${slugDe(p)}`);
+  };
+
   const irA = (id: string) => {
     if (id === "catalogo") {
       if (!esRutaCatalogo) {
@@ -319,7 +323,7 @@ function AppContent() {
             No pudimos cargar el catálogo en este momento. Intenta recargar la página.
           </p>
         )}
-        {slugCatalogo ? (
+        {slugCatalogo || slugRuta ? (
           <ProductoPage conChrome={false} />
         ) : esRutaCatalogo ? (
           <CatalogoPage conChrome={false} />
@@ -336,7 +340,7 @@ function AppContent() {
             onCategoria={setCategoria}
             busqueda={busqueda}
             onBusqueda={setBusqueda}
-            onVer={setDetalle}
+            onVer={abrirProducto}
             onEditar={editarDesdeTarjeta}
             onEliminar={manejarEliminarProducto}
             favoritos={favoritos}
@@ -352,15 +356,6 @@ function AppContent() {
         onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
         onAdmin={handleAdminClick}
         onVerLegal={(pagina) => navigate(`/${pagina}`)}
-      />
-
-      <DetalleModal
-        producto={detalle}
-        onClose={() => {
-          setDetalle(null);
-          if (slugRuta) navigate("/", { replace: true });
-        }}
-        onAuthClick={() => setAuthModalAbierto(true)}
       />
 
       <Suspense fallback={null}>
@@ -392,7 +387,7 @@ function AppContent() {
         favoritos={favoritos}
         esFavorito={esFavorito}
         onToggle={handleToggleFavorito}
-        onVerDetalle={setDetalle}
+        onVerDetalle={abrirProducto}
         onClose={() => setFavoritosModalAbierto(false)}
       />
 

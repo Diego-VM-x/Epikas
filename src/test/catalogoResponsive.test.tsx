@@ -80,8 +80,30 @@ describe("catálogo responsive", () => {
     expect(grid).not.toBeNull();
     const clases = grid?.className ?? "";
     expect(clases).toContain("grid-cols-2");
-    expect(clases).toContain("lg:grid-cols-4");
+    // Con el panel de filtros a la izquierda, la rejilla usa clases base
+    // y crece a 4 columnas en pantallas amplias (regla en index.css).
+    expect(clases).toContain("grid-cols-2");
+    expect(clases).toContain("catalogo-productos");
     expect(clases).not.toContain("2xl:grid-cols-6");
+  });
+
+  it("coloca el panel de filtros a la izquierda y los productos a la derecha en PC", () => {
+    const { container } = renderCatalogo();
+
+    const layout = container.querySelector('[data-testid="panel-filtros"]')?.parentElement
+      ?.parentElement;
+    expect(layout?.className).toContain("lg:grid");
+    expect(layout?.className).toContain("lg:grid-cols-[250px_minmax(0,1fr)]");
+
+    // El panel queda fijo (sticky) y con la búsqueda dentro.
+    const panel = container.querySelector('[data-testid="panel-filtros"]');
+    expect(panel?.className).toContain("lg:sticky");
+    expect(panel?.className).toContain("lg:top-24");
+    expect(container.querySelector("#busqueda-catalogo")).not.toBeNull();
+
+    // En móvil el diseño se mantiene: panel arriba y productos debajo.
+    expect(container.querySelector('[data-testid="columna-filtros"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="columna-productos"]')).not.toBeNull();
   });
 
   it("no muestra el contador 0–0 de 0 y ofrece un estado vacío honesto con WhatsApp", () => {
