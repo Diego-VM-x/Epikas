@@ -356,22 +356,6 @@ export default function Header({
               Catálogo
             </button>
 
-            {/* WhatsApp: único acceso, siempre verde, circular en móvil y con icono SVG */}
-            <a
-              href={enlaceContacto()}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                trackEvent("Asesor");
-                setMenu(false);
-              }}
-              aria-label="Contacta por WhatsApp"
-              className={`${PASTILLA_WHATSAPP} h-11 w-11 shrink-0 p-0 sm:h-auto sm:w-auto sm:px-3.5 sm:py-1.5`}
-            >
-              <IconoWhatsApp className="h-5 w-5" />
-              <span className="sr-only xl:not-sr-only xl:inline">WhatsApp</span>
-            </a>
-
             {/* Carrito: botón dorado, el control más a la derecha en escritorio */}
             <button
               type="button"

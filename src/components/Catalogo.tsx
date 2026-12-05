@@ -730,7 +730,7 @@ function Tarjeta({
           }}
           aria-label={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
           title={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
-          className={`transicion-suave foco-oro absolute right-3 top-14 flex h-11 w-11 items-center justify-center rounded-full shadow-lg active:scale-95 motion-reduce:active:scale-100 ${
+          className={`transicion-suave foco-oro absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full shadow-lg active:scale-95 motion-reduce:active:scale-100 sm:right-3 sm:top-14 sm:h-11 sm:w-11 ${
             favorito
               ? "bg-oro-400 text-vino-950"
               : "bg-vino-950/80 text-oro-300 backdrop-blur-sm hover:bg-oro-400 hover:text-vino-950"
@@ -797,20 +797,35 @@ function Tarjeta({
             onClick={onVer}
             aria-label="Ver"
             title="Ver detalles"
-            className="control-suave foco-oro inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-oro-400/40 bg-vino-950/60 px-3 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:bg-oro-400 hover:text-vino-950"
+            className="control-suave foco-oro hidden sm:inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-oro-400/40 bg-vino-950/60 px-3 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:bg-oro-400 hover:text-vino-950"
           >
             <IconoOjo className="h-4 w-4 shrink-0" />
             <span>Ver</span>
           </button>
         </div>
 
+        {(producto.descripcionCorta || producto.descripcion) && (
+          <p className="mt-1 line-clamp-2 text-xs text-pearl/75 sm:hidden">
+            {producto.descripcionCorta || producto.descripcion}
+          </p>
+        )}
+
         <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-oro-400/20 pt-2">
           <PrecioDual
             precioUSD={producto.precio}
-            className="text-lg font-semibold text-oro-200 sm:text-xl"
+            className="text-base font-semibold text-oro-200 sm:text-xl"
             classNamePequeno="text-xs! text-stone-400!"
           />
-          <span className="font-serif text-xs italic text-pearl/70">Hecho a mano</span>
+          <span className="hidden font-serif text-xs italic text-pearl/70 sm:inline">
+            Hecho a mano
+          </span>
+          <span
+            className={`text-[11px] font-semibold sm:hidden ${
+              agotado ? "text-red-300" : "text-emerald-300"
+            }`}
+          >
+            {agotado ? "Agotado" : "Disponible"}
+          </span>
         </div>
 
         {calificacion && calificacion.cantidad > 0 && (
@@ -835,7 +850,7 @@ function Tarjeta({
 
         {/* Cantidad y acciones */}
         <div className="mt-3 space-y-2">
-          <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2">
             <label className="text-xs font-semibold uppercase tracking-wide text-pearl/70">
               Cant:
             </label>

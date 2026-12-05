@@ -294,7 +294,7 @@ function AppContent() {
   }
 
   function handleCarritoClick() {
-    setCarritoModalAbierto(true);
+    navigate("/carrito");
   }
 
   return (
@@ -371,7 +371,15 @@ function AppContent() {
         onClose={() => setFavoritosModalAbierto(false)}
       />
 
-      <CarritoModal abierto={carritoModalAbierto} onClose={() => setCarritoModalAbierto(false)} />
+      <CarritoModal
+        abierto={carritoModalAbierto || location.pathname === "/carrito"}
+        onClose={() => {
+          setCarritoModalAbierto(false);
+          if (location.pathname === "/carrito") {
+            navigate(-1);
+          }
+        }}
+      />
 
       <Suspense fallback={null}>
         {paginaLegal === "privacidad" && (

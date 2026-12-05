@@ -6,7 +6,7 @@ import { type HTMLAttributes, forwardRef } from "react";
  */
 export const AdminContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <div ref={ref} className={["space-y-6 sm:space-y-8", className].join(" ")} {...props}>
+    <div ref={ref} className={["w-full space-y-6 sm:space-y-8", className].join(" ")} {...props}>
       {children}
     </div>
   ),
