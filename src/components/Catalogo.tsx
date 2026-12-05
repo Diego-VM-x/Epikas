@@ -20,6 +20,7 @@ import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
 import { urlImagen } from "../lib/galeria";
+import { incrementarMetrica } from "../lib/metricas";
 import { listarTodasValoraciones } from "../lib/valoraciones";
 import { useCart } from "../contexts/CartContext";
 import ImagenSegura from "./ImagenSegura";
@@ -504,7 +505,10 @@ export default function Catalogo({
                       <Tarjeta
                         producto={p}
                         calificacion={calificaciones[p.id]}
-                        onVer={() => onVer(p)}
+                        onVer={() => {
+                          void incrementarMetrica(p.id, "clicks");
+                          void onVer(p);
+                        }}
                         esAdmin={esAdmin}
                         onEditar={() => onEditar(p)}
                         onEliminar={() => onEliminar(p.id)}
@@ -895,6 +899,7 @@ function Tarjeta({
             <button
               disabled={agotado}
               onClick={() => {
+                void incrementarMetrica(producto.id, "clicks");
                 for (let i = 0; i < cantidad; i++) addItem(producto);
               }}
               aria-label="Agregar al carrito"

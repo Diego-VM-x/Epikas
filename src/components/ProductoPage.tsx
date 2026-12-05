@@ -7,6 +7,7 @@ import { useProductos } from "../hooks/useProductos";
 import { useCart } from "../contexts/CartContext";
 import { getProductosLocales, getProductosRelacionados, slugDe } from "../lib/catalogo";
 import { urlImagen } from "../lib/galeria";
+import { incrementarMetrica } from "../lib/metricas";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { SITE_URL } from "../lib/config";
@@ -72,7 +73,10 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
     setCantidad(1);
     setAgregado(false);
     setVarianteId(null);
-  }, [slug]);
+    if (producto?.id) {
+      void incrementarMetrica(producto.id, "vistas");
+    }
+  }, [slug, producto?.id]);
 
   if (!producto) {
     return (

@@ -1,33 +1,45 @@
-# Progreso — Rediseño del panel de administración (Epikas)
+# Progreso — Rediseño del panel de administración + MCP (Epikas)
 
 **Fecha de inicio:** 2026-12-05  
-**Enfoque:** Opción A — reescribir `AdminPanel.tsx` desde 0 como app de admin dedicada en `/admin`, diseño blanco, organizada por dominio (Landing / Catálogo / Configuración / Imágenes), con preview y superficie para MCP.
+**Enfoque:** Opción A — admin desde 0 (diseño blanco) + servidor MCP en el mismo repo.
 
-## Estado general
+## Fase 1: Panel de administración (COMPLETADA)
 
-- [x] Design doc aprobado por el usuario
-- [x] Explorar archivos actuales del admin y libs de Firestore
-- [x] Crear carpeta `src/components/admin/` con componentes base
-- [x] Crear hooks `useAdminAuth` y `useAdminActions`
-- [x] Vista: Landing (PortadaEditor, ColeccionesEditor, NosotrosEditor, SacramentosEditor, OrdenSecciones, LandingIndex)
-- [x] Vista: Catálogo (CatalogoIndex, ProductoEditor, TextosCatalogo, ImagenesTigris)
-- [x] Vista: Configuración (ConfigGlobal)
-- [x] Raíz `AdminApp.tsx` con layout blanco y routing interno por dominio
-- [x] Conectar `AdminPage.tsx` para renderizar `AdminApp`
-- [x] Eliminar `AdminPanel.tsx` viejo y actualizar `App.tsx` + `vite.config.js`
+- [x] `src/components/admin/` completo (layout, vistas Landing/Catálogo/Configuración, componentes base, hooks)
+- [x] `src/components/admin/AdminApp.tsx` con routing interno por dominio
+- [x] `src/pages/AdminPage.tsx` renderiza `AdminApp`
+- [x] Eliminar `AdminPanel.tsx` viejo y tests obsoletos
+- [x] `src/App.tsx` + `vite.config.js` actualizados
 - [x] typecheck → OK (0 errores)
-- [ ] lint → warnings menores (no bloqueantes, errores son de web-next/)
-- [ ] test → en ejecución
+- [x] test → 271 tests pasando
+- [x] build → dist/ generado exitosamente
+- [x] 2 commits sin push en rama `test` (568e569, 2901e62)
+
+## Fase 2: Métricas de tienda (para el MCP) — EN CURSO
+
+- [x] `src/lib/metricas.ts` — colección `metricas` en Firestore, increment atómico de vistas/clicks/favoritos
+- [x] `src/hooks/useMetricas.ts` — hook para leer métricas
+- [x] `ProductoPage.tsx` — registra vista al montar ficha de producto
+- [x] `Catalogo.tsx` — registra clic al ir a ficha y al agregar al carrito
+- [ ] typecheck → pendiente (hecho, OK)
+- [ ] test → en ejecución (background)
 - [ ] build → pendiente
-- [ ] Pruebas con credenciales: mjsdiegoverde@gmail.com / 33403446
-- [x] Commit inicial sin push
+- [x] Commit métricas sin push
 
-## Commits realizados (sin push)
+## Fase 3: Servidor MCP (mismo repo, carpeta `mcp-server/`)
 
-- [x] Commit 1: Estructura base del admin (componentes, hooks, layout, AdminApp)
+- [ ] `mcp-server/package.json` con @modelcontextprotocol/sdk, firebase-admin, dotenv
+- [ ] `mcp-server/index.ts` — servidor MCP (transporte stdio + opcional HTTP/SSE)
+- [ ] Inicializar Firebase Admin con FIREBASE_SERVICE_ACCOUNT_JSON
+- [ ] Herramientas de lectura: listar productos, obtener producto, secciones landing, portada, imágenes Tigris, métricas, top productos, resumen tienda
+- [ ] Herramientas de escritura: crear/editar/eliminar producto, editar portada, editar sección, subir imagen
+- [ ] Verificación de rol admin en cada tool de escritura
+- [ ] Documentar configuración de cliente MCP (Gemini Android, navegador, Antigravity, OpenCode)
+- [ ] Commit MCP sin push
 
-## Secciones terminadas y testeadas
+## Clientes objetivo del MCP
 
-- [x] Todas las vistas creadas y typecheck pasa
-- [ ] Tests pasando
-- [ ] Build pasando
+- App Gemini de Android
+- Navegador web
+- Antigravity
+- OpenCode
