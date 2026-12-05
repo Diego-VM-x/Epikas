@@ -24,6 +24,29 @@ export interface ImagenGaleria {
   actualizado: string | null;
 }
 
+/**
+ * Devuelve la URL de la imagen con parámetros de optimización (ancho y calidad)
+ * para que el proxy `/api/image` sirva una versión comprimida en WebP.
+ */
+export function urlImagenOptimizada(url: string, ancho?: number, calidad = 80): string {
+  const base = urlImagen(url);
+  const separador = base.includes("?") ? "&" : "?";
+  const params: string[] = [];
+  if (ancho && ancho > 0) params.push(`w=${ancho}`);
+  params.push(`q=${calidad}`);
+  return `${base}${separador}${params.join("&")}`;
+}
+
+/**
+ * Genera un atributo `srcSet` con varias resoluciones de la misma imagen, para
+ * que el navegador descargue solo el tamaño que necesita según el ancho de la
+ * pantalla. Las anchos por defecto cubren tarjetas, vistas medias y pantallas
+ * grandes.
+ */
+export function srcSetImagen(url: string, anchos: number[] = [300, 600, 900, 1200]): string {
+  return anchos.map((a) => `${urlImagenOptimizada(url, a)} ${a}w`).join(", ");
+}
+
 async function token(): Promise<string | null> {
   return (await auth.currentUser?.getIdToken()) ?? null;
 }

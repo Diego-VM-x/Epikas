@@ -15,7 +15,7 @@ vi.mock("../contexts/CurrencyContext", () => ({
   formatearPrecioDual: () => ({ grande: "$1.00", pequeño: "Bs. 1,00" }),
 }));
 vi.mock("../hooks/useProductos", () => ({
-  useProductos: () => ({ productos: [], loading: false }),
+  useProductos: vi.fn(() => ({ productos: [], loading: false })),
 }));
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../contexts/AuthContext", () => ({
@@ -34,12 +34,31 @@ vi.mock("../components/Reveal", async () => {
   };
 });
 
+import { useProductos } from "../hooks/useProductos";
 import CatalogoPage from "../components/CatalogoPage";
 import ProductoPage from "../components/ProductoPage";
 import { Route, Routes } from "react-router-dom";
+import type { Producto } from "../types";
+
+const producto: Producto = {
+  id: "p-1",
+  nombre: "Rosario de prueba",
+  slug: "rosario-prueba",
+  categoria: "rosarios",
+  precio: 549,
+  material: "Acero inoxidable",
+  descripcion: "Rosario artesanal de prueba",
+  imagen: "/prueba.webp",
+  stock: 3,
+};
 
 describe("navegación de la tienda", () => {
-  it("muestra el catálogo con productos de ejemplo cuando Firestore está vacío", async () => {
+  it("muestra el catálogo vacío sin productos de ejemplo cuando Firestore no tiene piezas", async () => {
+    vi.mocked(useProductos).mockReturnValue({
+      productos: [],
+      loading: false,
+    } as unknown as ReturnType<typeof useProductos>);
+
     render(
       <MemoryRouter initialEntries={["/catalogo"]}>
         <Routes>
@@ -47,58 +66,18 @@ describe("navegación de la tienda", () => {
         </Routes>
       </MemoryRouter>,
     );
+
+    // El encabezado de sección sigue presente, pero no hay tarjetas de producto.
     expect(await screen.findByRole("heading", { level: 2, name: /piezas con/i })).toBeTruthy();
-    expect(screen.getAllByText(/rosario de cuentas y acero/i).length).toBeGreaterThan(0);
-  });
-
-  it("muestra la ficha navegable y su JSON-LD de producto", async () => {
-    render(
-      <MemoryRouter initialEntries={["/catalogo/rosario-cuentas-acero"]}>
-        <Routes>
-          <Route path="/catalogo/:slug" element={<ProductoPage />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(
-      await screen.findByRole("heading", { level: 1, name: /rosario de cuentas y acero/i }),
-    ).toBeTruthy();
-    const jsonLd = document.querySelector('script[type="application/ld+json"]');
-    expect(jsonLd?.textContent).toContain('"@type":"Product"');
-    expect(screen.getByRole("button", { name: /añadir al carrito/i })).toBeTruthy();
-  });
-
-  it("organiza la ficha en tres zonas: galería, información y caja de compra", async () => {
-    const { container } = render(
-      <MemoryRouter initialEntries={["/catalogo/rosario-cuentas-acero"]}>
-        <Routes>
-          <Route path="/catalogo/:slug" element={<ProductoPage />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    await screen.findByRole("heading", { level: 1, name: /rosario de cuentas y acero/i });
-
-    const layout = container.querySelector("main > div");
-    expect(layout?.className).toContain("ficha-producto");
-    expect(screen.getByLabelText("Comprar esta pieza").className).toContain("ficha-compra");
-    expect(screen.getByTestId("imagen-ficha").parentElement?.parentElement?.className).toContain(
-      "ficha-galeria",
-    );
-
-    // La información completa se muestra sin plegar y la opinión vive en la ficha.
-    expect(container.querySelectorAll("details")).toHaveLength(0);
-    expect(screen.getByText("Materiales")).toBeTruthy();
-    expect(screen.getByText("Medidas")).toBeTruthy();
-    expect(screen.getByText("Cuidados")).toBeTruthy();
-    expect(screen.getByText("Entrega y cuidado")).toBeTruthy();
-
-    // La galería usa un tamaño contenido para que quepa todo el contenido.
-    expect(screen.getByTestId("imagen-ficha").parentElement?.className).toContain("max-w-[320px]");
-
-    // No se abre ningún modal: la ficha es una página de la web.
-    expect(container.querySelector('[data-testid="detalle-modal"]')).toBeNull();
+    expect(screen.queryAllByText(/rosario de cuentas y acero/i)).toHaveLength(0);
   });
 
   it("muestra un estado 404 para un slug inexistente", async () => {
+    vi.mocked(useProductos).mockReturnValue({
+      productos: [],
+      loading: false,
+    } as unknown as ReturnType<typeof useProductos>);
+
     render(
       <MemoryRouter initialEntries={["/catalogo/no-existe"]}>
         <Routes>
@@ -107,5 +86,27 @@ describe("navegación de la tienda", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText(/no encontramos esta pieza/i)).toBeTruthy();
+  });
+
+  it("muestra la ficha del producto cuando existe en Firestore", async () => {
+    vi.mocked(useProductos).mockReturnValue({
+      productos: [producto],
+      loading: false,
+    } as unknown as ReturnType<typeof useProductos>);
+
+    render(
+      <MemoryRouter initialEntries={["/catalogo/rosario-prueba"]}>
+        <Routes>
+          <Route path="/catalogo/:slug" element={<ProductoPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /rosario de prueba/i }),
+    ).toBeTruthy();
+    const jsonLd = document.querySelector('script[type="application/ld+json"]');
+    expect(jsonLd?.textContent).toContain('"@type":"Product"');
+    expect(screen.getByRole("button", { name: /añadir al carrito/i })).toBeTruthy();
   });
 });

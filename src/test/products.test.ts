@@ -6,42 +6,40 @@ import {
   getProductBySlug,
   getProductsByCategory,
   getRelatedProducts,
+  esProductoDeEjemplo,
 } from "../lib/products";
 
 describe("capa de productos (src/lib/products.ts)", () => {
-  it("getAllProducts devuelve los 6 ejemplos marcados como esEjemplo", () => {
+  it("getAllProducts devuelve vacío mientras no haya productos en Firestore", () => {
     const productos = getAllProducts();
-    expect(productos).toHaveLength(6);
-    expect(productos.every((p) => p.esEjemplo === true)).toBe(true);
+    expect(productos).toHaveLength(0);
   });
 
-  it("getProductBySlug encuentra el rosario de cuentas y acero", () => {
-    const producto = getProductBySlug("rosario-cuentas-acero");
-    expect(producto?.nombre).toMatch(/rosario de cuentas y acero/i);
-    expect(producto?.imagenes).toHaveLength(3);
+  it("getProductBySlug devuelve undefined sin productos publicados", () => {
+    expect(getProductBySlug("rosario-cuentas-acero")).toBeUndefined();
   });
 
-  it("getProductsByCategory acepta categorías y ocasiones", () => {
-    expect(getProductsByCategory("rosarios")).toHaveLength(1);
-    expect(getProductsByCategory("boda").length).toBeGreaterThanOrEqual(2);
-    expect(getProductsByCategory("todos")).toHaveLength(6);
+  it("getProductsByCategory devuelve vacío sin productos publicados", () => {
+    expect(getProductsByCategory("rosarios")).toHaveLength(0);
+    expect(getProductsByCategory("boda")).toHaveLength(0);
+    expect(getProductsByCategory("todos")).toHaveLength(0);
   });
 
-  it("getFeaturedProducts devuelve las piezas destacadas y respeta el límite", () => {
+  it("getFeaturedProducts devuelve vacío sin productos publicados", () => {
     const destacadas = getFeaturedProducts(3);
-    expect(destacadas).toHaveLength(3);
-    expect(destacadas.every((p) => p.destacado || p.favorito)).toBe(true);
+    expect(destacadas).toHaveLength(0);
   });
 
-  it("getRelatedProducts excluye la pieza actual y no repite", () => {
+  it("getRelatedProducts devuelve vacío sin productos publicados", () => {
     const relacionados = getRelatedProducts("rosario-cuentas-acero", 4);
-    expect(relacionados).toHaveLength(4);
-    expect(relacionados.some((p) => p.slug === "rosario-cuentas-acero")).toBe(false);
-    expect(new Set(relacionados.map((p) => p.id)).size).toBe(4);
+    expect(relacionados).toHaveLength(0);
   });
 
-  it("getAllSlugs devuelve los slugs públicos", () => {
-    expect(getAllSlugs()).toContain("medalla-comunion-acero");
-    expect(getAllSlugs()).toHaveLength(6);
+  it("getAllSlugs devuelve vacío sin productos publicados", () => {
+    expect(getAllSlugs()).toHaveLength(0);
+  });
+
+  it("esProductoDeEjemplo devuelve false sin ejemplos precargados", () => {
+    expect(esProductoDeEjemplo("rosario-cuentas-acero")).toBe(false);
   });
 });

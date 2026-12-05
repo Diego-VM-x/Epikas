@@ -19,7 +19,7 @@ import {
 import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
-import { urlImagen } from "../lib/galeria";
+import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import { incrementarMetrica } from "../lib/metricas";
 import { listarTodasValoraciones } from "../lib/valoraciones";
 import { useCart } from "../contexts/CartContext";
@@ -684,7 +684,9 @@ function Tarjeta({
         onClick={onVer}
       >
         <ImagenSegura
-          src={urlImagen(producto.imagenes?.[0] ?? producto.imagen)}
+          src={urlImagenOptimizada(producto.imagenes?.[0] ?? producto.imagen, 600)}
+          srcSet={srcSetImagen(producto.imagenes?.[0] ?? producto.imagen)}
+          sizes="(max-width: 640px) 100vw, 50vw"
           alt={producto.nombre}
           loading="lazy"
           decoding="async"

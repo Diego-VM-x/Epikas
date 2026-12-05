@@ -5,8 +5,8 @@ import PrecioDual from "./PrecioDual";
 import ValoracionesProducto from "./ValoracionesProducto";
 import { useProductos } from "../hooks/useProductos";
 import { useCart } from "../contexts/CartContext";
-import { getProductosLocales, getProductosRelacionados, slugDe } from "../lib/catalogo";
-import { urlImagen } from "../lib/galeria";
+import { slugDe } from "../lib/catalogo";
+import { urlImagen, urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import { incrementarMetrica } from "../lib/metricas";
 import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
@@ -61,7 +61,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
   const [agregado, setAgregado] = useState(false);
   const [varianteId, setVarianteId] = useState<string | null>(null);
 
-  const productos = remotos.length ? remotos : getProductosLocales();
+  const productos = remotos;
   const producto = productos.find((p) => slugDe(p) === slug);
   const imagenes = useMemo(
     () => (producto ? (producto.imagenes?.length ? producto.imagenes : [producto.imagen]) : []),
@@ -101,7 +101,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
     ? producto.valoraciones.reduce((s, v) => s + (Number(v.estrellas) || 0), 0) /
       producto.valoraciones.length
     : 0;
-  const relacionados = getProductosRelacionados(slug).filter((p) => p.id !== producto.id);
+  const relacionados = productos
+    .filter((p) => p.id !== producto.id && p.categoria === producto.categoria)
+    .slice(0, 4);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -208,7 +210,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
           >
             <div className="relative mx-auto w-full max-w-[320px] rounded-lg border border-oro-400/60 bg-white p-1.5">
               <ImagenSegura
-                src={urlImagen(imagenes[indice] ?? "")}
+                src={urlImagenOptimizada(imagenes[indice] ?? "", 1000)}
+                srcSet={srcSetImagen(imagenes[indice] ?? "")}
+                sizes="(max-width: 640px) 100vw, 50vw"
                 alt={`${producto.nombre} - imagen ${indice + 1}`}
                 loading={indice === 0 ? "eager" : "lazy"}
                 decoding="async"
@@ -491,7 +495,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
                   className="group rounded-lg border border-oro-400/25 bg-white p-2"
                 >
                   <ImagenSegura
-                    src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
+                    src={urlImagenOptimizada(p.imagenes?.[0] ?? p.imagen, 300)}
+                    srcSet={srcSetImagen(p.imagenes?.[0] ?? p.imagen)}
+                    sizes="(max-width: 640px) 100vw, 25vw"
                     alt={p.nombre}
                     loading="lazy"
                     decoding="async"

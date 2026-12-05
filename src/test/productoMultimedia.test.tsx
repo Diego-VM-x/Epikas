@@ -117,16 +117,16 @@ describe("ficha de producto", () => {
 
     const miniaturas = screen.getAllByRole("button", { name: /ver imagen \d de 3/i });
     expect(miniaturas).toHaveLength(3);
-    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/cover.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/cover.jpg?w=1000&q=80");
 
     fireEvent.click(miniaturas[1]);
-    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg?w=1000&q=80");
 
     fireEvent.click(screen.getByRole("button", { name: "Imagen siguiente" }));
-    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/dorso.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/dorso.jpg?w=1000&q=80");
 
     fireEvent.click(screen.getByRole("button", { name: "Imagen anterior" }));
-    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg");
+    expect(screen.getByTestId("imagen-ficha").getAttribute("src")).toBe("/detalle.jpg?w=1000&q=80");
   });
 
   it("enmarca la imagen completa con borde dorado y márgenes a todos los lados", async () => {
@@ -167,7 +167,9 @@ describe("ficha de producto", () => {
   it("usa imagen como portada cuando no hay imagenes", async () => {
     renderFicha({ ...producto, imagenes: undefined });
 
-    expect((await screen.findByTestId("imagen-ficha")).getAttribute("src")).toBe("/cover.jpg");
+    expect((await screen.findByTestId("imagen-ficha")).getAttribute("src")).toBe(
+      "/cover.jpg?w=1000&q=80",
+    );
     expect(screen.queryAllByRole("button", { name: /ver imagen/i })).toHaveLength(0);
   });
 

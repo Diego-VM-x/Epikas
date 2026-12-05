@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Catalogo from "./Catalogo";
 import Footer from "./Footer";
 import { useProductos } from "../hooks/useProductos";
-import { getProductosLocales, slugDe } from "../lib/catalogo";
+import { slugDe } from "../lib/catalogo";
 import { CATEGORIAS, OCASIONES, type Categoria, type Ocasion, type Producto } from "../types";
 import { OPCIONES_ORDEN, type TipoOrden } from "../lib/utils";
 
@@ -16,7 +16,7 @@ export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
 
-  const productos = remotos.length ? remotos : getProductosLocales();
+  const productos = remotos;
   const categoriaParam = params.get("categoria") || "todos";
   const busqueda = params.get("q") || "";
   const ordenParam = params.get("orden") || "";

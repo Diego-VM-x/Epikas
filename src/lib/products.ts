@@ -1,79 +1,47 @@
 import type { Categoria, Ocasion, Producto } from "../types";
-import rosarioCuentas from "../data/products/rosario-cuentas-acero.json";
-import medallaComunion from "../data/products/medalla-comunion-acero.json";
-import mantaBautizo from "../data/products/manta-bautizo-bordada.json";
-import lazoTela from "../data/products/lazo-ceremonial-tela.json";
-import arrasCuentas from "../data/products/arras-de-cuentas.json";
-import bolsaTela from "../data/products/bolsa-recuerdos-tela.json";
 
-/**
- * Catálogo local de ejemplo. Es la fuente de verdad mientras Firestore no
- * tenga piezas publicadas. Todas las piezas llevan `esEjemplo: true` y se
- * pueden borrar sin tocar el código (ver docs/qa-final.md).
- */
 /** Slug público de una pieza (compatibilidad con documentos sin `slug`). */
 export function slugDe(producto: Producto): string {
   return producto.slug || producto.id;
 }
 
-const EJEMPLOS = [
-  rosarioCuentas,
-  medallaComunion,
-  mantaBautizo,
-  lazoTela,
-  arrasCuentas,
-  bolsaTela,
-] as unknown as Producto[];
-
-/** Todas las piezas del catálogo local (6 ejemplos). */
+/** Todas las piezas del catálogo (viene de Firestore; vacío hasta que se publiquen). */
 export function getAllProducts(): Producto[] {
-  return [...EJEMPLOS];
+  return [];
 }
 
 /** Busca por slug público (admite también el id como respaldo). */
 export function getProductBySlug(slug: string): Producto | undefined {
-  return EJEMPLOS.find((p) => slugDe(p) === slug || p.id === slug);
+  return undefined;
+}
+
+/** Piezas destacadas para la home. */
+export function getFeaturedProducts(limit = 4): Producto[] {
+  return [];
 }
 
 /**
- * Piezas destacadas para la home. Se ordenan por `destacado` y luego por
- * `favorito`, manteniendo el orden del catálogo como desempate.
+ * Piezas de una categoría u ocasión. Devuelve vacío cuando no hay productos
+ * publicados en Firestore.
  */
-export function getFeaturedProducts(limit = 4): Producto[] {
-  const destacadas = EJEMPLOS.filter((p) => p.destacado || p.favorito);
-  return (destacadas.length ? destacadas : EJEMPLOS).slice(0, Math.max(0, limit));
-}
-
-/** Acepta tanto una categoría de producto como una ocasión (bautizo, boda...). */
 export function getProductsByCategory(cat: Categoria | Ocasion | "todos"): Producto[] {
-  if (cat === "todos") return getAllProducts();
-  const porCategoria = EJEMPLOS.filter((p) => p.categoria === cat);
-  if (porCategoria.length) return porCategoria;
-  return EJEMPLOS.filter((p) => (p.ocasion ?? []).includes(cat as Ocasion));
+  return [];
 }
 
-/** Misma categoría primero, luego misma ocasión; completa con el resto. */
+/**
+ * Piezas relacionadas de la misma categoría. Sin relleno: si no hay otras
+ * piezas de esa categoría, devuelve vacío.
+ */
 export function getRelatedProducts(slug: string, limit = 4): Producto[] {
-  const actual = getProductBySlug(slug);
-  const resto = EJEMPLOS.filter((p) => slugDe(p) !== slug && p.id !== slug);
-  if (!actual) return resto.slice(0, Math.max(0, limit));
-  const mismaCategoria = resto.filter((p) => p.categoria === actual.categoria);
-  const mismaOcasion = resto.filter(
-    (p) =>
-      p.categoria !== actual.categoria &&
-      (p.ocasion ?? []).some((o) => (actual.ocasion ?? []).includes(o)),
-  );
-  const usados = new Set([...mismaCategoria, ...mismaOcasion].map((p) => p.id));
-  const relleno = resto.filter((p) => !usados.has(p.id));
-  return [...mismaCategoria, ...mismaOcasion, ...relleno].slice(0, Math.max(0, limit));
+  return [];
 }
 
 /** Slugs públicos de todas las piezas (para sitemap y generateStaticParams). */
 export function getAllSlugs(): string[] {
-  return EJEMPLOS.map((p) => slugDe(p));
+  return [];
 }
 
 /** Indica si el slug pertenece a una pieza de ejemplo borrable. */
 export function esProductoDeEjemplo(slug: string): boolean {
-  return Boolean(getProductBySlug(slug)?.esEjemplo);
+  return false;
 }

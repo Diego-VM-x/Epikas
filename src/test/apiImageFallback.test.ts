@@ -30,6 +30,16 @@ vi.mock("@aws-sdk/client-s3", () => {
   return { S3Client, GetObjectCommand, ListObjectsV2Command };
 });
 
+vi.mock("sharp", () => {
+  return {
+    default: vi.fn(() => ({
+      resize: vi.fn().mockReturnThis(),
+      webp: vi.fn().mockReturnThis(),
+      toBuffer: vi.fn().mockResolvedValue(Buffer.from([42])),
+    })),
+  };
+});
+
 vi.mock("firebase-admin/app", () => ({
   cert: vi.fn(),
   getApps: () => [{}],
@@ -116,7 +126,7 @@ describe("/api/image con claves antiguas", () => {
       expect.objectContaining({ Prefix: "catalogo/p-1/" }),
     );
     expect(status).toHaveBeenCalledWith(200);
-    expect(send).toHaveBeenCalledWith(Buffer.from([9]));
+    expect(send).toHaveBeenCalledWith(Buffer.from([42]));
   });
 
   it("sirve un marcador visual cuando no queda ninguna foto del producto", async () => {

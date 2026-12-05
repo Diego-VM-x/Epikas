@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useCart } from "../contexts/CartContext";
 import { formatearPrecio, enlaceWhatsApp } from "../types";
 import { mensajeCarrito } from "../lib/whatsappMensajes";
-import { urlImagen } from "../lib/galeria";
+import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import { useCurrency, formatearPrecioDual } from "../contexts/CurrencyContext";
 import { IconoCerrar, IconoBolsa, IconoExplorar, IconoWhatsApp } from "./icons";
 import ImagenSegura from "./ImagenSegura";
@@ -173,7 +173,14 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                         <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                           {item.producto.imagen ? (
                             <ImagenSegura
-                              src={urlImagen(item.producto.imagenes?.[0] ?? item.producto.imagen)}
+                              src={urlImagenOptimizada(
+                                item.producto.imagenes?.[0] ?? item.producto.imagen,
+                                200,
+                              )}
+                              srcSet={srcSetImagen(
+                                item.producto.imagenes?.[0] ?? item.producto.imagen,
+                              )}
+                              sizes="(max-width: 640px) 100vw, 20vw"
                               alt={item.producto.nombre}
                               className="h-full w-full object-cover"
                             />
@@ -329,7 +336,12 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
                     <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       {s.producto.imagen ? (
                         <ImagenSegura
-                          src={urlImagen(s.producto.imagenes?.[0] ?? s.producto.imagen)}
+                          src={urlImagenOptimizada(
+                            s.producto.imagenes?.[0] ?? s.producto.imagen,
+                            150,
+                          )}
+                          srcSet={srcSetImagen(s.producto.imagenes?.[0] ?? s.producto.imagen)}
+                          sizes="(max-width: 640px) 100vw, 14vw"
                           alt={s.producto.nombre}
                           className="h-full w-full object-cover"
                         />

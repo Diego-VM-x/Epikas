@@ -3,7 +3,7 @@ import type { Producto } from "../types";
 import { formatearPrecio } from "../types";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
-import { urlImagen } from "../lib/galeria";
+import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 
 interface FavoritosModalProps {
   abierto: boolean;
@@ -87,7 +87,9 @@ export default function FavoritosModal({
                   >
                     {p.imagen ? (
                       <ImagenSegura
-                        src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
+                        src={urlImagenOptimizada(p.imagenes?.[0] ?? p.imagen, 200)}
+                        srcSet={srcSetImagen(p.imagenes?.[0] ?? p.imagen)}
+                        sizes="(max-width: 640px) 100vw, 20vw"
                         alt={p.nombre}
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transform-none"
                       />

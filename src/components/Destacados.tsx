@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { enlaceWhatsApp, type Producto } from "../types";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
-import { urlImagen } from "../lib/galeria";
+import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -74,7 +74,9 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
                 >
                   <div className="relative aspect-[3/4] w-full overflow-hidden bg-marfil-100">
                     <ImagenSegura
-                      src={urlImagen(p.imagenes?.[0] ?? p.imagen)}
+                      src={urlImagenOptimizada(p.imagenes?.[0] ?? p.imagen, 600)}
+                      srcSet={srcSetImagen(p.imagenes?.[0] ?? p.imagen)}
+                      sizes="(max-width: 640px) 100vw, 25vw"
                       alt={p.nombre}
                       loading="lazy"
                       decoding="async"

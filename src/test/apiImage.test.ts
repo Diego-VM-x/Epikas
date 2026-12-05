@@ -9,6 +9,16 @@ vi.mock("@aws-sdk/client-s3", () => ({
   GetObjectCommand: vi.fn(),
 }));
 
+vi.mock("sharp", () => {
+  return {
+    default: vi.fn(() => ({
+      resize: vi.fn().mockReturnThis(),
+      webp: vi.fn().mockReturnThis(),
+      toBuffer: vi.fn().mockResolvedValue(Buffer.from([42])),
+    })),
+  };
+});
+
 import handler from "../../api/image";
 import { urlImagen } from "../lib/galeria";
 

@@ -22,7 +22,7 @@ import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
 import { enlaceWhatsApp } from "./types";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./lib/config";
-import { getProductosLocales, slugDe } from "./lib/catalogo";
+import { slugDe } from "./lib/catalogo";
 import { mensajeAsesor } from "./lib/whatsappMensajes";
 import { trackEvent } from "./lib/analytics";
 import { IconoWhatsApp } from "./components/icons";
@@ -128,10 +128,7 @@ function AppContent() {
   const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
   // La home y /catalogo deben mostrar lo mismo: si Firestore está vacío,
   // ambas usan el catálogo local de ejemplo.
-  const productosVisibles = useMemo(
-    () => (productos.length ? productos : getProductosLocales()),
-    [productos],
-  );
+  const productosVisibles = useMemo(() => productos, [productos]);
 
   const [categoria, setCategoria] = useState<Categoria | "todos">("todos");
   const [busqueda, setBusqueda] = useState("");
