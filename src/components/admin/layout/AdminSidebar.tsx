@@ -16,8 +16,12 @@ const DOMINIOS: {
     rutas: [
       { label: "Portada", path: "/admin/landing/portada", vista: "portada" },
       { label: "Colecciones", path: "/admin/landing/colecciones", vista: "colecciones" },
-      { label: "Nosotros", path: "/admin/landing/nosotros", vista: "nosotros" },
-      { label: "Sacramentos", path: "/admin/landing/sacramentos", vista: "sacramentos" },
+      { label: "Sobre Epikas", path: "/admin/landing/nosotros", vista: "nosotros" },
+      {
+        label: "Encargos personalizados",
+        path: "/admin/landing/sacramentos",
+        vista: "sacramentos",
+      },
       { label: "Orden de secciones", path: "/admin/landing/orden", vista: "orden-secciones" },
     ],
   },

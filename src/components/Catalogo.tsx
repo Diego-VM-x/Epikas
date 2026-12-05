@@ -296,7 +296,7 @@ export default function Catalogo({
 
   return (
     <section id="catalogo" className="bg-marfil-50 pb-12 pt-10 sm:pb-16 sm:pt-12">
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
         {/* Encabezado de sección: más aire arriba para que no se vea apretado */}
         <Reveal className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
           <span className="mb-3 block text-[11px] font-bold uppercase tracking-[0.3em] text-oro-600 sm:text-xs">
@@ -498,7 +498,7 @@ export default function Catalogo({
               <>
                 <div
                   data-testid="catalogo-grid"
-                  className="catalogo-productos grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-3 lg:gap-5"
+                  className="catalogo-productos grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 xl:gap-6"
                 >
                   {paginados.map((p, i) => (
                     <Reveal key={p.id} delay={(i % 3) * 100}>

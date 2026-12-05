@@ -395,7 +395,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => setMenu((m) => !m)}
-              className={`${PASTILLA_ICONO} min-[1600px]:hidden`}
+              className={`${PASTILLA_ICONO} shrink-0 min-[1600px]:hidden`}
               aria-label={menu ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={menu}
               aria-controls="menu-movil"
