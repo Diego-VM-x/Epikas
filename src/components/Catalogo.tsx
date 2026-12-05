@@ -677,10 +677,10 @@ function Tarjeta({
   const cantidad = cantidadValida(cantidadSeleccionada, producto.stock);
 
   return (
-    <article className="transicion-suave group flex h-full flex-col overflow-hidden rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)] motion-reduce:transform-none">
+    <article className="transicion-suave group flex h-full flex-row sm:flex-col overflow-hidden rounded-lg border border-oro-400/30 bg-[#1F1018] shadow-[0_14px_38px_rgba(20,5,11,0.35)] hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-[0_22px_50px_rgba(20,5,11,0.5)] motion-reduce:transform-none">
       {/* Imagen: cuadrado, a sangre, sin marco de arco ni borde pesado. */}
       <div
-        className="relative aspect-square w-full cursor-pointer overflow-hidden bg-vino-950"
+        className="relative w-32 shrink-0 sm:aspect-square sm:w-full cursor-pointer overflow-hidden bg-vino-950"
         onClick={onVer}
       >
         <ImagenSegura
@@ -877,9 +877,9 @@ function Tarjeta({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
-                aria-label="Pedir por WhatsApp"
-                title="Pedir por WhatsApp"
+                onClick={() => trackEvent("WhatsApp", { product: producto.nombre })}
+                aria-label="WhatsApp"
+                title="WhatsApp"
                 className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-700 text-white hover:-translate-y-0.5 hover:bg-emerald-800 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:px-2"
               >
                 {/* Móvil: círculo verde de 44 px, solo el icono. El texto se oculta. */}
@@ -892,7 +892,7 @@ function Tarjeta({
                 {/* Escritorio: icono + texto. */}
                 <span className="hidden items-center justify-center gap-1.5 text-xs font-semibold uppercase leading-tight tracking-wide sm:flex">
                   <IconoWhatsApp className="h-4 w-4 shrink-0" />
-                  <span>Pedir por WhatsApp</span>
+                  <span>WhatsApp</span>
                 </span>
               </a>
             )}
