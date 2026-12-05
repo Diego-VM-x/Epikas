@@ -26,7 +26,7 @@ export default defineConfig({
           firebase: ["firebase/app", "firebase/auth", "firebase/firestore"],
           chart: ["recharts", "d3-shape", "d3-scale", "d3-timer"],
           motion: ["framer-motion", "motion", "@dnd-kit/core", "@dnd-kit/sortable"],
-          admin: ["src/components/AdminPanel.tsx"],
+          admin: ["src/components/admin/AdminApp.tsx"],
           cart: ["src/components/CarritoModal.tsx", "src/contexts/CartContext.tsx"],
           pages: ["src/pages/PoliticaPrivacidad.tsx", "src/pages/TerminosCondiciones.tsx"],
         },

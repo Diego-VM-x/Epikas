@@ -27,7 +27,7 @@ import { mensajeAsesor } from "./lib/whatsappMensajes";
 import { trackEvent } from "./lib/analytics";
 import { IconoWhatsApp } from "./components/icons";
 
-const AdminPanel = lazy(() => import("./components/AdminPanel"));
+const AdminApp = lazy(() => import("./components/admin/AdminApp"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
@@ -132,8 +132,6 @@ function AppContent() {
   const [categoria, setCategoria] = useState<Categoria | "todos">("todos");
   const [busqueda, setBusqueda] = useState("");
   const [detalle, setDetalle] = useState<Producto | null>(null);
-  const [panelAbierto, setPanelAbierto] = useState(false);
-  const [editando, setEditando] = useState<Producto | null>(null);
   const [aviso, setAviso] = useState<AvisoToast | null>(null);
   const [authModalAbierto, setAuthModalAbierto] = useState(false);
   const [favoritosModalAbierto, setFavoritosModalAbierto] = useState(false);
@@ -260,8 +258,7 @@ function AppContent() {
       setAuthModalAbierto(true);
       return;
     }
-    setEditando(p);
-    setPanelAbierto(true);
+    navigate(`/admin/catalogo/producto/${p.id}`);
   }
 
   function handleToggleFavorito(productoId: string) {
@@ -281,7 +278,7 @@ function AppContent() {
       notificar("Solo administradores pueden acceder al panel");
       return;
     }
-    setPanelAbierto(true);
+    navigate("/admin");
   }
 
   function handleFavoritosClick() {
@@ -357,27 +354,6 @@ function AppContent() {
         onAdmin={handleAdminClick}
         onVerLegal={(pagina) => navigate(`/${pagina}`)}
       />
-
-      <Suspense fallback={null}>
-        <AdminPanel
-          abierto={panelAbierto}
-          esAdmin={isAdmin}
-          productos={productos}
-          editando={editando}
-          onClose={() => {
-            setPanelAbierto(false);
-            setEditando(null);
-          }}
-          onLogout={manejarLogout}
-          onSave={guardarProducto}
-          onDelete={manejarEliminarProducto}
-          onEditandoListo={() => setEditando(null)}
-          sections={sections}
-          onSectionToggle={toggleSection}
-          onSectionReorder={reorderSections}
-          onSectionUpdateConfig={updateSectionConfig}
-        />
-      </Suspense>
 
       <AuthModal abierto={authModalAbierto} onClose={() => setAuthModalAbierto(false)} />
 
