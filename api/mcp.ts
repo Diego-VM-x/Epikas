@@ -253,7 +253,7 @@ function crearServidorMCP(): Server {
       {
         name: "subir_imagen",
         description:
-          "Sube una imagen en base64 a Tigris y devuelve su URL pública. Requiere autenticación admin.",
+          "Sube una imagen a Tigris desde base64 o desde una URL pública (imageUrl) y devuelve su ruta interna (/api/image?key=...) y URL pública. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
@@ -270,12 +270,17 @@ function crearServidorMCP(): Server {
               type: "string",
               description: "Contenido de la imagen codificado en base64 (sin prefijo data:)",
             },
+            imageUrl: {
+              type: "string",
+              description:
+                "URL pública de la imagen para descargar y subir a Tigris (alternativa a contenidoBase64)",
+            },
             contentType: {
               type: "string",
               description: "MIME type (ej. image/webp, image/png, image/jpeg)",
             },
           },
-          required: ["nombreArchivo", "contenidoBase64"],
+          required: ["nombreArchivo"],
         },
       },
       {
@@ -422,7 +427,8 @@ function crearServidorMCP(): Server {
           );
           resultado = (resp.Contents ?? []).map((obj) => ({
             key: obj.Key,
-            url: `${publicBase}/${obj.Key}`,
+            url: `/api/image?key=${encodeURIComponent(obj.Key ?? "")}`,
+            publicUrl: `${publicBase}/${obj.Key}`,
             size: obj.Size,
             lastModified: obj.LastModified,
           }));
@@ -434,8 +440,18 @@ function crearServidorMCP(): Server {
           const carpeta = String(input.carpeta ?? "general").replace(/[^a-zA-Z0-9_-]/g, "");
           const nombre = String(input.nombreArchivo).replace(/[^a-zA-Z0-9._-]/g, "-");
           const key = `catalogo/${carpeta}/${Date.now()}-${nombre}`;
-          const buffer = Buffer.from(String(input.contenidoBase64), "base64");
-          const contentType = String(input.contentType ?? "image/webp");
+          let buffer: Buffer;
+          let contentType = String(input.contentType ?? "image/webp");
+          if (input.imageUrl) {
+            const resp = await fetch(String(input.imageUrl));
+            if (!resp.ok) throw new Error(`No se pudo descargar la imagen (${resp.status})`);
+            buffer = Buffer.from(await resp.arrayBuffer());
+            contentType = resp.headers.get("content-type") || contentType;
+          } else if (input.contenidoBase64) {
+            buffer = Buffer.from(String(input.contenidoBase64), "base64");
+          } else {
+            throw new Error("Debes enviar contenidoBase64 o imageUrl");
+          }
           await s3.send(
             new PutObjectCommand({
               Bucket: bucket,
@@ -444,7 +460,12 @@ function crearServidorMCP(): Server {
               ContentType: contentType,
             }),
           );
-          resultado = { ok: true, key, url: `${publicBase}/${key}` };
+          resultado = {
+            ok: true,
+            key,
+            url: `/api/image?key=${encodeURIComponent(key)}`,
+            publicUrl: `${publicBase}/${key}`,
+          };
           break;
         }
         case "eliminar_imagen": {
