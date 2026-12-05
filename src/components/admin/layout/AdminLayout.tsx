@@ -15,8 +15,8 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-white text-slate-900">
-      <aside className="hidden lg:flex lg:w-64 flex-col border-r border-e2e8f0 bg-slate-50">
-        <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-e2e8f0 bg-white">
+      <aside className="hidden lg:flex lg:w-64 flex-col border-r border-slate-200 bg-white">
+        <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-slate-200 bg-white">
           <div className="flex items-center gap-2">
             <IconoLogo className="h-7 w-7 text-blue-900" />
             <span className="font-display font-bold text-blue-900 tracking-tight">Epikas</span>
@@ -26,7 +26,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           </span>
         </div>
         <AdminSidebar />
-        <div className="mt-auto border-t border-e2e8f0 p-4 bg-slate-50">
+        <div className="mt-auto border-t border-slate-200 p-4 bg-slate-50/60">
           <AdminButtonSecundario onClick={() => void navigate("/")} className="w-full">
             Volver a la tienda
           </AdminButtonSecundario>
@@ -36,7 +36,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex flex-col flex-1">
         <AdminHeader />
 
-        <main className="flex-1 overflow-y-auto bg-white p-6 sm:p-8">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-slate-50/80 p-6 sm:p-8 lg:p-10">{children}</main>
       </div>
     </div>
   );

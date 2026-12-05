@@ -9,8 +9,8 @@ export const AdminCard = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElemen
     <div
       ref={ref}
       className={[
-        "rounded-xl border border-solid border-e2e8f0 bg-white shadow-sm",
-        "transition-all duration-200 hover:border-slate-300/60",
+        "rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm",
+        "transition-all duration-200 hover:border-slate-300",
         "motion-reduce:transition-none",
         className,
       ].join(" ")}
@@ -35,7 +35,9 @@ export function AdminCardHeader({
 }) {
   return (
     <div
-      className={["flex flex-col gap-1 pb-4 border-b border-e2e8f0 sm:pb-5", className].join(" ")}
+      className={["flex flex-col gap-1 pb-4 border-b border-slate-100 sm:pb-5", className].join(
+        " ",
+      )}
     >
       <h3 className="text-sm font-semibold text-slate-900 sm:text-base">{titulo}</h3>
       {descripcion && <p className="text-[12px] leading-relaxed text-slate-500">{descripcion}</p>}
