@@ -1,0 +1,366 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { getApps, initializeApp, cert } from "firebase-admin/app";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
+
+function getDb(): FirebaseFirestore.Firestore {
+  const apps = getApps();
+  if (apps.length > 0) return getFirestore(apps[0]);
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!serviceAccount) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
+  const parsed = JSON.parse(serviceAccount) as Parameters<typeof cert>[0];
+  initializeApp({ credential: cert(parsed) });
+  return getFirestore();
+}
+
+const ADMIN_UID = process.env.MCP_ADMIN_UID;
+
+async function requerirAdmin(db: FirebaseFirestore.Firestore, maybeUid?: string): Promise<string> {
+  const uid = maybeUid ?? ADMIN_UID;
+  if (!uid) throw new Error("Se requiere autenticación de administrador");
+  const snap = await db.collection("perfiles").doc(uid).get();
+  if (!snap.exists) throw new Error("El usuario no tiene rol de administrador");
+  return uid;
+}
+
+function slugify(nombre: string): string {
+  return nombre
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function productoDeDoc(doc: DocumentSnapshot) {
+  const d = doc.data() as Record<string, unknown>;
+  return {
+    id: doc.id,
+    slug: (d.slug as string) || undefined,
+    nombre: String(d.nombre ?? ""),
+    categoria: String(d.categoria ?? "rosarios"),
+    precio: Number(d.precio ?? 0),
+    material: String(d.material ?? ""),
+    descripcion: String(d.descripcion ?? ""),
+    imagen: String(d.imagen ?? ""),
+    imagenes: Array.isArray(d.imagenes)
+      ? (d.imagenes as string[]).filter((x): x is string => typeof x === "string")
+      : undefined,
+    imagen_fit: d.imagen_fit === "cover" ? "cover" : "contain",
+    stock: Number(d.stock ?? 0),
+    materialGrupo: d.materialGrupo as string | undefined,
+    ocasion: d.ocasion as string[] | undefined,
+    nuevo: !!d.nuevo,
+    favorito: !!d.favorito,
+    destacado: !!d.destacado,
+    esEjemplo: !!d.esEjemplo,
+    descripcionCorta: (d.descripcionCorta as string) || undefined,
+    descripcionLarga: (d.descripcionLarga as string) || undefined,
+    materiales: (d.materiales as string) || undefined,
+    medidas: (d.medidas as string) || undefined,
+    cuidados: (d.cuidados as string) || undefined,
+    envio: (d.envio as string) || undefined,
+    activo: d.activo !== false,
+    actualizadoEn: d.actualizadoEn,
+  };
+}
+
+function crearServidorMCP(): Server {
+  const db = getDb();
+  const server = new Server(
+    { name: "epikas-admin-mcp", version: "1.0.0" },
+    { capabilities: { tools: {} } },
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: [
+      {
+        name: "listar_productos",
+        description:
+          "Lista los productos del catálogo de Epikas con filtros opcionales por categoría, estado activo o búsqueda de texto.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            categoria: { type: "string", description: "Filtrar por categoría" },
+            soloActivos: {
+              type: "boolean",
+              description: "Si true, devuelve solo activos",
+            },
+            limite: { type: "number", description: "Máximo de resultados (default 50)" },
+          },
+        },
+      },
+      {
+        name: "obtener_producto",
+        description: "Obtiene el detalle completo de un producto por su ID o slug.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            idOSlug: { type: "string", description: "ID del documento o slug" },
+          },
+          required: ["idOSlug"],
+        },
+      },
+      {
+        name: "listar_secciones",
+        description:
+          "Lista todas las secciones configurables de la landing (hero, footer, categorias, contacto, etc.).",
+        inputSchema: { type: "object", properties: {} },
+      },
+      {
+        name: "metricas_catalogo",
+        description:
+          "Devuelve resumen de métricas del catálogo: total productos, sin stock, bajo stock, destacados y categorías.",
+        inputSchema: { type: "object", properties: {} },
+      },
+      {
+        name: "listar_pedidos",
+        description:
+          "Lista los pedidos registrados en Firestore, opcionalmente filtrados por estado.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            estado: { type: "string" },
+            limite: { type: "number" },
+          },
+        },
+      },
+      {
+        name: "crear_producto",
+        description: "Crea un nuevo producto en Firestore. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID admin (opcional si hay MCP_ADMIN_UID)" },
+            nombre: { type: "string" },
+            categoria: {
+              type: "string",
+              enum: [
+                "rosarios",
+                "pulseras",
+                "collares",
+                "aretes",
+                "anillos",
+                "sets",
+                "dijes",
+                "decenarios",
+                "cadenas",
+              ],
+            },
+            precio: { type: "number" },
+            material: { type: "string" },
+            descripcion: { type: "string" },
+            imagen: { type: "string", description: "URL de la imagen principal" },
+            imagenes: { type: "array", items: { type: "string" } },
+            imagen_fit: { type: "string", enum: ["contain", "cover"] },
+            stock: { type: "number" },
+            destacado: { type: "boolean" },
+            nuevo: { type: "boolean" },
+            favorito: { type: "boolean" },
+            activo: { type: "boolean" },
+          },
+          required: ["nombre", "categoria", "precio", "material", "descripcion", "imagen"],
+        },
+      },
+      {
+        name: "editar_producto",
+        description: "Actualiza campos de un producto existente por ID.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string" },
+            cambios: { type: "object", description: "Campos a actualizar" },
+          },
+          required: ["id", "cambios"],
+        },
+      },
+      {
+        name: "eliminar_producto",
+        description: "Elimina un producto por ID.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string" },
+          },
+          required: ["id"],
+        },
+      },
+      {
+        name: "editar_seccion",
+        description:
+          "Actualiza el config_data de una sección de la landing (hero, footer, categorias, etc.).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string" },
+            config_data: { type: "object" },
+          },
+          required: ["id", "config_data"],
+        },
+      },
+    ],
+  }));
+
+  server.setRequestHandler(CallToolRequestSchema, async (req) => {
+    const { name, arguments: args = {} } = req.params;
+    const input = args as Record<string, unknown>;
+    try {
+      let resultado: unknown;
+      switch (name) {
+        case "listar_productos": {
+          const limite = Number(input.limite ?? 50);
+          let q: Query = db.collection("productos");
+          if (input.categoria) q = q.where("categoria", "==", String(input.categoria));
+          const snap = await q.limit(limite).get();
+          let lista = snap.docs.map(productoDeDoc);
+          if (input.soloActivos) lista = lista.filter((p) => p.activo !== false);
+          resultado = lista;
+          break;
+        }
+        case "obtener_producto": {
+          const idOSlug = String(input.idOSlug);
+          const doc = await db.collection("productos").doc(idOSlug).get();
+          if (doc.exists) {
+            resultado = productoDeDoc(doc);
+          } else {
+            const q = await db.collection("productos").where("slug", "==", idOSlug).limit(1).get();
+            resultado = q.empty ? null : productoDeDoc(q.docs[0]);
+          }
+          break;
+        }
+        case "listar_secciones": {
+          const snap = await db.collection("page_sections").get();
+          resultado = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          break;
+        }
+        case "metricas_catalogo": {
+          const snap = await db.collection("productos").get();
+          const productos = snap.docs.map(productoDeDoc);
+          const porCategoria: Record<string, number> = {};
+          for (const p of productos) {
+            porCategoria[p.categoria] = (porCategoria[p.categoria] || 0) + 1;
+          }
+          resultado = {
+            total: productos.length,
+            activos: productos.filter((p) => p.activo !== false).length,
+            sinStock: productos.filter((p) => p.stock === 0).length,
+            bajoStock: productos.filter((p) => p.stock > 0 && p.stock <= 3).length,
+            destacados: productos.filter((p) => p.destacado).length,
+            porCategoria,
+          };
+          break;
+        }
+        case "listar_pedidos": {
+          const limite = Number(input.limite ?? 30);
+          let q: Query = db.collection("pedidos");
+          if (input.estado) q = q.where("estado", "==", String(input.estado));
+          const snap = await q.limit(limite).get();
+          resultado = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          break;
+        }
+        case "crear_producto": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const slug = slugify(String(input.nombre));
+          const data: Record<string, unknown> = {
+            nombre: String(input.nombre),
+            slug,
+            categoria: String(input.categoria),
+            precio: Number(input.precio),
+            material: String(input.material),
+            descripcion: String(input.descripcion),
+            imagen: String(input.imagen),
+            imagenes: Array.isArray(input.imagenes) ? input.imagenes : [String(input.imagen)],
+            imagen_fit: input.imagen_fit === "cover" ? "cover" : "contain",
+            stock: Number(input.stock ?? 5),
+            destacado: !!input.destacado,
+            nuevo: !!input.nuevo,
+            favorito: !!input.favorito,
+            activo: input.activo !== false,
+            creadoEn: FieldValue.serverTimestamp(),
+            actualizadoEn: FieldValue.serverTimestamp(),
+          };
+          const ref = await db.collection("productos").add(data);
+          resultado = { id: ref.id, slug };
+          break;
+        }
+        case "editar_producto": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const id = String(input.id);
+          const cambios = { ...(input.cambios as Record<string, unknown>) };
+          delete cambios.id;
+          cambios.actualizadoEn = FieldValue.serverTimestamp();
+          await db.collection("productos").doc(id).update(cambios);
+          resultado = { ok: true, id };
+          break;
+        }
+        case "eliminar_producto": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const id = String(input.id);
+          await db.collection("productos").doc(id).delete();
+          resultado = { ok: true, id };
+          break;
+        }
+        case "editar_seccion": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const id = String(input.id);
+          await db.collection("page_sections").doc(id).set(
+            {
+              config_data: input.config_data,
+              actualizadoEn: FieldValue.serverTimestamp(),
+            },
+            { merge: true },
+          );
+          resultado = { ok: true, id };
+          break;
+        }
+        default:
+          throw new Error(`Herramienta desconocida: ${name}`);
+      }
+      return {
+        content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }],
+      };
+    } catch (e) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: e instanceof Error ? e.message : "Error desconocido",
+          },
+        ],
+      };
+    }
+  });
+
+  return server;
+}
+
+export default async function handler(
+  req: IncomingMessage & { body?: unknown },
+  res: ServerResponse,
+) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, GET, DELETE, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Accept, Mcp-Session-Id, x-admin-uid",
+  );
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  const server = crearServidorMCP();
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+}
