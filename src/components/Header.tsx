@@ -17,7 +17,6 @@ import { trackEvent } from "../lib/analytics";
 import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor } from "../lib/whatsappMensajes";
 import { alternarAnimaciones, animacionesActivas } from "../lib/animaciones";
-import ControlAnimaciones from "./ControlAnimaciones";
 
 interface HeaderProps {
   user: { email?: string | null } | null;
@@ -124,10 +123,6 @@ export default function Header({
     window.addEventListener("epikas:animaciones", alCambiar);
     return () => window.removeEventListener("epikas:animaciones", alCambiar);
   }, []);
-
-  function cambiarAnimaciones() {
-    setAnimaciones(alternarAnimaciones());
-  }
 
   useEffect(() => {
     let cuadro = 0;
@@ -306,13 +301,6 @@ export default function Header({
                   <path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3" />
                 </svg>
               </button>
-
-              {/* Opt-in de animaciones a la vista, sin tener que bajar al pie. */}
-              <ControlAnimaciones
-                nombreAccesible="Animaciones (cabecera)"
-                compacto
-                className={PASTILLA_ICONO}
-              />
 
               {esAdmin ? (
                 <button
@@ -503,7 +491,7 @@ export default function Header({
                 </svg>
               }
               badge={animaciones ? "Activadas" : "Desactivadas"}
-              onClick={() => cerrarY(cambiarAnimaciones)}
+              onClick={() => cerrarY(() => setAnimaciones(alternarAnimaciones()))}
             />
             {user ? (
               <>

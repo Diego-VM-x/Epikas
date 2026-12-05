@@ -65,6 +65,19 @@ interface Formulario {
   ocasion: Ocasion[];
   nuevo: boolean;
   favorito: boolean;
+  /** Slug público de la ficha (/catalogo/:slug). */
+  slug: string;
+  /** Texto breve y ampliado que se muestran en la ficha de producto. */
+  descripcionCorta: string;
+  descripcionLarga: string;
+  /** Bloques informativos de la ficha tipo Amazon. */
+  materiales: string;
+  medidas: string;
+  cuidados: string;
+  envio: string;
+  /** Controla la insignia "Destacado" y la pieza de demostración. */
+  destacado: boolean;
+  esEjemplo: boolean;
 }
 
 const FORM_VACIO: Formulario = {
@@ -83,6 +96,15 @@ const FORM_VACIO: Formulario = {
   ocasion: ["devocion"],
   nuevo: false,
   favorito: false,
+  slug: "",
+  descripcionCorta: "",
+  descripcionLarga: "",
+  materiales: "",
+  medidas: "",
+  cuidados: "",
+  envio: "",
+  destacado: false,
+  esEjemplo: false,
 };
 
 /* Superficies y controles del panel: mismo lenguaje visual que la web pública. */
@@ -174,6 +196,15 @@ export default function AdminPanel({
         ocasion: editando.ocasion?.length ? editando.ocasion : ["devocion"],
         nuevo: editando.nuevo || false,
         favorito: editando.favorito || false,
+        slug: editando.slug ?? "",
+        descripcionCorta: editando.descripcionCorta ?? "",
+        descripcionLarga: editando.descripcionLarga ?? "",
+        materiales: editando.materiales ?? "",
+        medidas: editando.medidas ?? "",
+        cuidados: editando.cuidados ?? "",
+        envio: editando.envio ?? "",
+        destacado: editando.destacado || false,
+        esEjemplo: editando.esEjemplo || false,
       };
       setForm(inicial);
       setFormInicial(inicial);
@@ -321,6 +352,15 @@ export default function AdminPanel({
       ocasion: form.ocasion,
       nuevo: form.nuevo,
       favorito: form.favorito,
+      ...(form.slug.trim() ? { slug: form.slug.trim() } : {}),
+      ...(form.descripcionCorta.trim() ? { descripcionCorta: form.descripcionCorta.trim() } : {}),
+      ...(form.descripcionLarga.trim() ? { descripcionLarga: form.descripcionLarga.trim() } : {}),
+      ...(form.materiales.trim() ? { materiales: form.materiales.trim() } : {}),
+      ...(form.medidas.trim() ? { medidas: form.medidas.trim() } : {}),
+      ...(form.cuidados.trim() ? { cuidados: form.cuidados.trim() } : {}),
+      ...(form.envio.trim() ? { envio: form.envio.trim() } : {}),
+      destacado: form.destacado,
+      esEjemplo: form.esEjemplo,
     };
 
     onSave(producto);
@@ -347,6 +387,15 @@ export default function AdminPanel({
       ocasion: p.ocasion?.length ? p.ocasion : ["devocion"],
       nuevo: p.nuevo || false,
       favorito: p.favorito || false,
+      slug: p.slug ?? "",
+      descripcionCorta: p.descripcionCorta ?? "",
+      descripcionLarga: p.descripcionLarga ?? "",
+      materiales: p.materiales ?? "",
+      medidas: p.medidas ?? "",
+      cuidados: p.cuidados ?? "",
+      envio: p.envio ?? "",
+      destacado: p.destacado || false,
+      esEjemplo: p.esEjemplo || false,
     };
     setForm(inicial);
     setFormInicial(inicial);
@@ -636,11 +685,119 @@ export default function AdminPanel({
                       value={form.descripcion}
                       onChange={(e) => setForm((p) => ({ ...p, descripcion: e.target.value }))}
                       className={`${campo} min-h-[100px] resize-y`}
-                      placeholder="Material + significado + bendición..."
+                      placeholder="Material + significado de la pieza..."
                     />
                     <p className="mt-1 text-[11px] text-marfil-100/45">
                       Así se verá en la ficha del catálogo.
                     </p>
+                  </div>
+
+                  {/* Ficha navegable: todo lo que se ve en /catalogo/:slug */}
+                  <div className="mt-8 border-t border-oro-400/15 pt-7">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oro-400/80">
+                      Ficha del producto
+                    </p>
+                    <p className="mt-1 text-[11px] text-marfil-100/50">
+                      Estos textos se muestran ampliados en la ficha de la pieza.
+                    </p>
+                    <div className="mt-5 grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="admin-slug" className={etiqueta}>
+                          Slug (dirección de la ficha)
+                        </label>
+                        <input
+                          id="admin-slug"
+                          type="text"
+                          value={form.slug}
+                          onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
+                          className={campo}
+                          placeholder="medalla-comunion-acero"
+                        />
+                        <p className="mt-1 text-[11px] text-marfil-100/45">
+                          Si se deja vacío se usa el ID de la pieza.
+                        </p>
+                      </div>
+                      <div>
+                        <label htmlFor="admin-materiales" className={etiqueta}>
+                          Materiales
+                        </label>
+                        <input
+                          id="admin-materiales"
+                          type="text"
+                          value={form.materiales}
+                          onChange={(e) => setForm((p) => ({ ...p, materiales: e.target.value }))}
+                          className={campo}
+                          placeholder="Acero inoxidable y cinta de tela."
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="admin-medidas" className={etiqueta}>
+                          Medidas
+                        </label>
+                        <input
+                          id="admin-medidas"
+                          type="text"
+                          value={form.medidas}
+                          onChange={(e) => setForm((p) => ({ ...p, medidas: e.target.value }))}
+                          className={campo}
+                          placeholder="Medalla de 18 mm; cinta ajustable."
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="admin-cuidados" className={etiqueta}>
+                          Cuidados
+                        </label>
+                        <input
+                          id="admin-cuidados"
+                          type="text"
+                          value={form.cuidados}
+                          onChange={(e) => setForm((p) => ({ ...p, cuidados: e.target.value }))}
+                          className={campo}
+                          placeholder="Guarda en un lugar seco. Limpia con un paño suave."
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="admin-envio" className={etiqueta}>
+                          Entrega
+                        </label>
+                        <input
+                          id="admin-envio"
+                          type="text"
+                          value={form.envio}
+                          onChange={(e) => setForm((p) => ({ ...p, envio: e.target.value }))}
+                          className={campo}
+                          placeholder="Coordinamos la entrega por WhatsApp."
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-6">
+                      <label htmlFor="admin-descripcion-corta" className={etiqueta}>
+                        Descripción corta
+                      </label>
+                      <textarea
+                        id="admin-descripcion-corta"
+                        value={form.descripcionCorta}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, descripcionCorta: e.target.value }))
+                        }
+                        className={`${campo} min-h-[72px] resize-y`}
+                        placeholder="Medalla de acero para primera comunión."
+                      />
+                    </div>
+                    <div className="mt-6">
+                      <label htmlFor="admin-descripcion-larga" className={etiqueta}>
+                        Descripción completa
+                      </label>
+                      <textarea
+                        id="admin-descripcion-larga"
+                        value={form.descripcionLarga}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, descripcionLarga: e.target.value }))
+                        }
+                        className={`${campo} min-h-[100px] resize-y`}
+                        placeholder="Detalles de la pieza, taller y significado."
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-8 rounded-lg border border-oro-400/20 bg-vino-950/60 p-4 sm:p-5">
@@ -821,7 +978,7 @@ export default function AdminPanel({
                   <div className="mt-8 rounded-lg border border-oro-400/20 bg-vino-950/50 p-4 sm:p-5">
                     <p className={etiqueta}>Valoraciones</p>
                     <p className="mt-2 text-xs leading-relaxed text-marfil-100/55">
-                      Las estrellas y los comentarios los publican los clientes desde el detalle de
+                      Las estrellas y los comentarios los publican los clientes desde la ficha de
                       cada pieza. Aquí solo se conservan las valoraciones antiguas; este panel ya no
                       las crea ni las modifica.
                     </p>
@@ -850,6 +1007,24 @@ export default function AdminPanel({
                         className="h-4 w-4 rounded accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
                       />
                       Favorito del admin
+                    </label>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-marfil-100/75">
+                      <input
+                        type="checkbox"
+                        checked={form.destacado}
+                        onChange={(e) => setForm((p) => ({ ...p, destacado: e.target.checked }))}
+                        className="h-4 w-4 rounded accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
+                      />
+                      Destacada
+                    </label>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-marfil-100/75">
+                      <input
+                        type="checkbox"
+                        checked={form.esEjemplo}
+                        onChange={(e) => setForm((p) => ({ ...p, esEjemplo: e.target.checked }))}
+                        className="h-4 w-4 rounded accent-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-400"
+                      />
+                      Pieza de ejemplo
                     </label>
                   </div>
 

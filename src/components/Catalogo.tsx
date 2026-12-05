@@ -294,7 +294,7 @@ export default function Catalogo({
   ];
 
   return (
-    <section id="catalogo" className="bg-marfil-50 pb-12 pt-14 sm:pb-16 sm:pt-20">
+    <section id="catalogo" className="bg-marfil-50 pb-12 pt-10 sm:pb-16 sm:pt-12">
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         {/* Encabezado de sección: más aire arriba para que no se vea apretado */}
         <Reveal className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">

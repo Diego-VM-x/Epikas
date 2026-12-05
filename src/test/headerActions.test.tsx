@@ -429,27 +429,17 @@ describe("controles superiores de la cabecera", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
-  it("ofrece el control de animaciones en la cabecera y en el menú móvil", () => {
+  it("no muestra el control de animaciones en la barra y lo conserva en el menú móvil", () => {
     localStorage.setItem("epikas_animaciones", "off");
     renderHeader();
 
-    const cabecera = screen.getByRole("button", { name: "Animaciones (cabecera)" });
-    expect(cabecera.getAttribute("aria-pressed")).toBe("false");
-    expect(cabecera.querySelector("svg")).not.toBeNull();
-    expect(cabecera.className).toContain("min-h-11");
-    expect(cabecera.title).toContain(
-      "Activa/desactiva animaciones incluso si el sistema pide reducir movimiento",
-    );
-
-    fireEvent.click(cabecera);
-    expect(localStorage.getItem("epikas_animaciones")).toBe("on");
-    expect(cabecera.getAttribute("aria-pressed")).toBe("true");
+    // El icono de revertir entre moneda y administración se eliminó de la barra.
+    expect(screen.queryByRole("button", { name: "Animaciones (cabecera)" })).toBeNull();
 
     const fila = within(abrirMenu()).getByRole("button", { name: /^animaciones/i });
     expect(fila.className).toContain("min-h-12");
     fireEvent.click(fila);
-    expect(localStorage.getItem("epikas_animaciones")).toBe("off");
-    expect(cabecera.getAttribute("aria-pressed")).toBe("false");
+    expect(localStorage.getItem("epikas_animaciones")).toBe("on");
   });
 });
 

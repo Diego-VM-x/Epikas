@@ -193,7 +193,7 @@ describe("formulario del panel de administración", () => {
 
     expect(screen.queryByLabelText("Autor de la valoración")).toBeNull();
     expect(screen.queryByRole("button", { name: "Añadir valoración" })).toBeNull();
-    expect(screen.getByText(/los clientes desde el detalle/i)).not.toBeNull();
+    expect(screen.getByText(/los clientes desde la ficha/i)).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
@@ -201,6 +201,73 @@ describe("formulario del panel de administración", () => {
     expect(guardado.imagen).toBe("https://img.example/portada.webp");
     expect(guardado.imagenes).toEqual(["https://img.example/portada.webp"]);
     expect(guardado.valoraciones).toEqual([]);
+  });
+
+  it("permite editar todos los campos de la ficha tipo Amazon", () => {
+    const onSave = vi.fn();
+    render(
+      <AdminPanel
+        abierto
+        esAdmin
+        productos={[]}
+        editando={null}
+        onClose={vi.fn()}
+        onLogout={vi.fn()}
+        onSave={onSave}
+        onDelete={vi.fn()}
+        onEditandoListo={vi.fn()}
+        sections={[]}
+        onSectionToggle={vi.fn()}
+        onSectionReorder={vi.fn()}
+        onSectionUpdateConfig={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /nuevo producto/i }));
+    fireEvent.change(screen.getByLabelText(/nombre \*/i), {
+      target: { value: "Medalla de comunión" },
+    });
+    fireEvent.change(screen.getByLabelText(/precio/i), { target: { value: "68" } });
+    fireEvent.change(screen.getByLabelText("Slug (dirección de la ficha)"), {
+      target: { value: "medalla-comunion-acero" },
+    });
+    fireEvent.change(screen.getByLabelText("Materiales"), {
+      target: { value: "Acero inoxidable y cinta de tela." },
+    });
+    fireEvent.change(screen.getByLabelText("Medidas"), {
+      target: { value: "Medalla de 18 mm; cinta ajustable." },
+    });
+    fireEvent.change(screen.getByLabelText("Cuidados"), {
+      target: { value: "Guarda en un lugar seco." },
+    });
+    fireEvent.change(screen.getByLabelText("Entrega"), {
+      target: { value: "Coordinamos la entrega por WhatsApp." },
+    });
+    fireEvent.change(screen.getByLabelText("Descripción corta"), {
+      target: { value: "Medalla de acero para primera comunión." },
+    });
+    fireEvent.change(screen.getByLabelText("Descripción completa"), {
+      target: { value: "Pieza de ejemplo con cáliz y paloma en relieve." },
+    });
+    fireEvent.change(screen.getByLabelText("Añadir imagen"), {
+      target: { value: "https://img.example/medalla.webp" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Agregar imagen a la galería" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Destacada" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pieza de ejemplo" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /agregar producto/i }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const guardado = onSave.mock.calls[0][0];
+    expect(guardado.slug).toBe("medalla-comunion-acero");
+    expect(guardado.materiales).toBe("Acero inoxidable y cinta de tela.");
+    expect(guardado.medidas).toBe("Medalla de 18 mm; cinta ajustable.");
+    expect(guardado.cuidados).toBe("Guarda en un lugar seco.");
+    expect(guardado.envio).toBe("Coordinamos la entrega por WhatsApp.");
+    expect(guardado.descripcionCorta).toBe("Medalla de acero para primera comunión.");
+    expect(guardado.descripcionLarga).toBe("Pieza de ejemplo con cáliz y paloma en relieve.");
+    expect(guardado.destacado).toBe(true);
+    expect(guardado.esEjemplo).toBe(true);
   });
 
   it("añade varias fotos a la misma pieza sin borrar las anteriores", async () => {
