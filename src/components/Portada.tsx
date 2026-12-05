@@ -7,6 +7,7 @@ import { usePortadaConfig } from "../hooks/usePortadaConfig";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
 import { IconoDestello, IconoExplorar, IconoWhatsApp } from "./icons";
 import Reveal from "./Reveal";
+import { BotonPrincipal, EnlaceWhatsApp } from "./Botones";
 
 interface PortadaProps {
   onExplorar: () => void;
@@ -310,26 +311,21 @@ export default function Portada({ onExplorar, esAdmin }: PortadaProps) {
             data-testid="hero-cta"
             className="flex flex-col items-center justify-center gap-3 text-center sm:flex-row"
           >
-            <button
+            <BotonPrincipal
+              tamano="hero"
               onClick={() => {
                 trackEvent("Explorar Catálogo");
                 onExplorar();
               }}
               title="Explorar catálogo sacro"
-              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-oro-500 via-oro-400 to-oro-500 px-7 text-sm font-bold uppercase tracking-[0.12em] text-vino-950 shadow-lg shadow-oro-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl hover:shadow-oro-500/30 active:translate-y-0 active:brightness-95 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-16"
             >
               <IconoExplorar className="h-5 w-5" />
               <span>Explorar catálogo</span>
-            </button>
-            <a
-              href={enlaceWhatsApp(mensajeEncargo())}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full border border-oro-500/50 bg-vino-900/70 px-7 text-sm font-semibold uppercase tracking-[0.12em] text-marfil-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-oro-400 hover:bg-vino-800 hover:shadow-xl hover:shadow-vino-950/40 active:translate-y-0 active:bg-vino-900 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-16 max-sm:min-h-11 max-sm:border-transparent max-sm:bg-transparent max-sm:px-3 max-sm:text-xs max-sm:shadow-none max-sm:hover:bg-transparent max-sm:hover:shadow-none max-sm:active:bg-transparent"
-            >
-              <IconoWhatsApp className="h-5 w-5 text-emerald-400" />
+            </BotonPrincipal>
+            <EnlaceWhatsApp tamano="hero" href={enlaceWhatsApp(mensajeEncargo())}>
+              <IconoWhatsApp className="h-5 w-5" />
               <span>Encargo personalizado</span>
-            </a>
+            </EnlaceWhatsApp>
           </div>
         </Reveal>
       </div>

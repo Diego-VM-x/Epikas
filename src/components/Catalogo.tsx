@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Categoria, Producto } from "../types";
 import {
   CATEGORIAS,
@@ -26,34 +26,17 @@ import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
 import {
-  IconoAnillo,
   IconoBorrar,
   IconoBolsa,
   IconoBuscar,
-  IconoCollar,
   IconoCorazonFill,
   IconoCorazonOutline,
-  IconoDestello,
   IconoEditar,
-  IconoFlecha,
-  IconoMedalla,
   IconoOjo,
-  IconoOrdenar,
-  IconoPulsera,
   IconoRegalo,
-  IconoRombo,
-  IconoRosario,
   IconoWhatsApp,
 } from "./icons";
-
-const ICONO: Record<Categoria, ComponentType<{ className?: string }>> = {
-  rosarios: IconoRosario,
-  collares: IconoCollar,
-  anillos: IconoAnillo,
-  pulseras: IconoPulsera,
-  medallas: IconoMedalla,
-  detalles: IconoRegalo,
-};
+import { BotonSecundario, EnlacePrincipal, EnlaceWhatsApp } from "./Botones";
 
 /** Texto llano (sin emoji) para consultar disponibilidad real: no inventamos piezas. */
 const MENSAJE_DISPONIBILIDAD = "Hola Epikas, ¿qué piezas tienen disponibles?";
@@ -444,31 +427,18 @@ export default function Catalogo({
             )}
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
               {filtrosActivos ? (
-                <button
-                  onClick={limpiarFiltros}
-                  className="control-suave foco-oro min-h-11 rounded-lg border border-stone-300 bg-white px-6 text-xs font-semibold uppercase tracking-[0.15em] text-stone-700 hover:bg-stone-100"
-                >
-                  Ver todas
-                </button>
+                <BotonSecundario onClick={limpiarFiltros}>Ver todas</BotonSecundario>
               ) : (
-                <a
-                  href="/admin"
-                  className="control-suave foco-oro inline-flex min-h-11 items-center justify-center rounded-lg bg-vino-900 px-6 text-xs font-semibold uppercase tracking-[0.15em] text-white hover:bg-vino-800"
-                >
-                  Añadir piezas desde /admin
-                </a>
+                <EnlacePrincipal href="/admin">Añadir piezas desde /admin</EnlacePrincipal>
               )}
-              <a
+              <EnlaceWhatsApp
                 href={enlaceWhatsApp(MENSAJE_DISPONIBILIDAD)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Escríbenos por WhatsApp"
+                ariaLabel="Escríbenos por WhatsApp"
                 title="Escríbenos por WhatsApp"
-                className="control-suave foco-oro inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-800"
               >
                 <IconoWhatsApp className="h-5 w-5 shrink-0" />
                 <span>Escríbenos por WhatsApp</span>
-              </a>
+              </EnlaceWhatsApp>
             </div>
           </div>
         ) : (
@@ -599,18 +569,16 @@ export default function Catalogo({
                 </p>
               </div>
             </div>
-            <a
+            <EnlaceWhatsApp
               href={enlaceWhatsApp(mensajeObsequio())}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Personalizar obsequio"
+              ariaLabel="Personalizar obsequio"
               title="Personalizar obsequio"
-              className="control-suave foco-oro inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-5 text-xs font-semibold uppercase tracking-wider text-white hover:-translate-y-0.5 hover:bg-emerald-800"
+              className="h-12"
             >
               <IconoRegalo className="h-5 w-5 shrink-0" />
               <span>Personalizar obsequio</span>
               <IconoWhatsApp className="h-4 w-4 shrink-0" />
-            </a>
+            </EnlaceWhatsApp>
           </div>
         </Reveal>
       </div>
@@ -771,7 +739,7 @@ function Tarjeta({
             onClick={onVer}
             aria-label="Ver"
             title="Ver detalles"
-            className="control-suave foco-oro inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-oro-400/40 bg-vino-950/60 px-2.5 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:border-oro-400 hover:bg-oro-400 hover:text-vino-950"
+            className="control-suave foco-oro inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-oro-400/40 bg-vino-950/60 px-3 text-xs font-semibold uppercase tracking-wide text-oro-200 hover:bg-oro-400 hover:text-vino-950"
           >
             <IconoOjo className="h-4 w-4 shrink-0" />
             <span>Ver</span>
@@ -835,7 +803,7 @@ function Tarjeta({
             {agotado ? (
               <button
                 disabled
-                className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-xl border border-stone-300 text-xs font-semibold uppercase tracking-wide text-stone-400"
+                className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-full border border-stone-300 text-xs font-semibold uppercase tracking-wide text-stone-400"
               >
                 Agotado
               </button>
@@ -854,7 +822,7 @@ function Tarjeta({
                 onClick={() => trackEvent("Pedir por WhatsApp", { product: producto.nombre })}
                 aria-label="Pedir por WhatsApp"
                 title="Pedir por WhatsApp"
-                className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-700 text-white hover:-translate-y-0.5 hover:bg-emerald-800 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:rounded-lg sm:px-1.5"
+                className="control-suave foco-oro inline-flex h-11 w-11 justify-self-center rounded-full bg-emerald-700 text-white hover:-translate-y-0.5 hover:bg-emerald-800 sm:w-full sm:justify-self-stretch sm:gap-1.5 sm:px-2"
               >
                 {/* Móvil: círculo verde de 44 px, solo el icono. El texto se oculta. */}
                 <span
@@ -877,7 +845,7 @@ function Tarjeta({
               }}
               aria-label="Agregar al carrito"
               title="Agregar al carrito"
-              className="control-suave foco-oro inline-flex h-11 items-center justify-center rounded-lg border border-oro-400 bg-oro-400 px-1.5 text-xs font-semibold uppercase tracking-wide text-vino-950 hover:bg-oro-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="control-suave foco-oro inline-flex h-11 items-center justify-center rounded-full bg-oro-400 px-2 text-xs font-semibold uppercase tracking-wide text-vino-950 hover:bg-oro-300 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {/* Móvil: únicamente el SVG del carrito (sin texto). */}
               <span className="flex items-center justify-center sm:hidden" aria-hidden="true">

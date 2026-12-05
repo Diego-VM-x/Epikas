@@ -7,8 +7,11 @@ import { getProductosLocales, slugDe } from "../lib/catalogo";
 import { CATEGORIAS, OCASIONES, type Categoria, type Ocasion, type Producto } from "../types";
 import { OPCIONES_ORDEN, type TipoOrden } from "../lib/utils";
 
-/** Página de catálogo navegable: /catalogo?categoria=...&q=... */
-export default function CatalogoPage() {
+/**
+ * Página de catálogo navegable: /catalogo?categoria=...&q=...
+ * `conChrome=false` la incrusta bajo la cabecera y el pie compartidos de la app.
+ */
+export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean }) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
@@ -44,27 +47,29 @@ export default function CatalogoPage() {
 
   return (
     <div className="min-h-screen bg-marfil-50">
-      <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-          <Link
-            to="/"
-            className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
-          >
-            Epikas
-          </Link>
-          <nav
-            aria-label="Navegación principal"
-            className="flex items-center gap-4 text-xs sm:text-sm"
-          >
-            <Link className="foco-oro text-marfil-100 hover:text-oro-300" to="/">
-              Inicio
+      {conChrome && (
+        <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+            <Link
+              to="/"
+              className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
+            >
+              Epikas
             </Link>
-            <Link className="foco-oro text-oro-300" to="/catalogo" aria-current="page">
-              Catálogo
-            </Link>
-          </nav>
-        </div>
-      </header>
+            <nav
+              aria-label="Navegación principal"
+              className="flex items-center gap-4 text-xs sm:text-sm"
+            >
+              <Link className="foco-oro text-marfil-100 hover:text-oro-300" to="/">
+                Inicio
+              </Link>
+              <Link className="foco-oro text-oro-300" to="/catalogo" aria-current="page">
+                Catálogo
+              </Link>
+            </nav>
+          </div>
+        </header>
+      )}
 
       <nav
         aria-label="Migas de pan"
@@ -113,12 +118,14 @@ export default function CatalogoPage() {
         />
       </main>
 
-      <Footer
-        esAdmin={false}
-        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
-        onAdmin={() => navigate("/admin")}
-        onVerLegal={(pagina) => navigate(`/${pagina}`)}
-      />
+      {conChrome && (
+        <Footer
+          esAdmin={false}
+          onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
+          onAdmin={() => navigate("/admin")}
+          onVerLegal={(pagina) => navigate(`/${pagina}`)}
+        />
+      )}
     </div>
   );
 }

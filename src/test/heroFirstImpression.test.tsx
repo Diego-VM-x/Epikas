@@ -232,7 +232,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
 
     expect(explorar.querySelector("svg")).not.toBeNull();
     expect(whatsapp.querySelector("svg")).not.toBeNull();
-    expect(whatsapp.querySelector("svg")?.getAttribute("class")).toContain("emerald-400");
+    expect(whatsapp.className).toContain("bg-emerald-700");
     expect(whatsapp.getAttribute("href")).toContain("wa.me");
 
     const cta = screen.getByTestId("hero-cta");
@@ -241,7 +241,7 @@ describe("primera impresión del inicio (hero centrado sin marca ni destacados)"
 
     // Movimiento sutil y respetuoso con reduced motion.
     for (const control of [explorar, whatsapp]) {
-      expect(control.className).toContain("transition-all");
+      expect(control.className).toContain("transition");
       expect(control.className).toContain("duration-300");
       expect(control.className).toContain("hover:-translate-y-0.5");
       expect(control.className).toContain("active:translate-y-0");

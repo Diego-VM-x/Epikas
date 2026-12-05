@@ -39,8 +39,10 @@ export default function PoliticaPrivacidad({ onClose }: PoliticaPrivacidadProps)
               1. Datos personales recopilados
             </h2>
             <ul className="list-disc space-y-2 pl-5 text-stone-600">
-              <li>Nombre completo y datos de contacto (correo electrónico, teléfono).</li>
-              <li>Dirección de envío, cuando es necesaria para entregar tu pedido.</li>
+              <li>
+                Nombre y datos de contacto (correo electrónico y teléfono) que nos das al
+                escribirnos por WhatsApp.
+              </li>
               <li>Detalles del pedido y mensajes que nos envías por WhatsApp.</li>
               <li>
                 Datos de navegación anónimos recogidos por Plausible Analytics (sin cookies ni
@@ -106,12 +108,6 @@ export default function PoliticaPrivacidad({ onClose }: PoliticaPrivacidadProps)
             </p>
             <div className="mt-4 rounded-xl bg-marfil-50 p-5 text-stone-600">
               <p className="font-semibold text-stone-900">Epikas — Taller de Diseño y Confección</p>
-              <p className="mt-1">
-                Correo:{" "}
-                <a href="mailto:taller@epikas.mx" className="text-oro-500 hover:text-oro-600">
-                  taller@epikas.mx
-                </a>
-              </p>
               <p>
                 WhatsApp:{" "}
                 <a href="tel:+584245307377" className="text-oro-500 hover:text-oro-600">

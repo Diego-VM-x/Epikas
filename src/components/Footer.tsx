@@ -6,7 +6,6 @@ import {
   IconoCandado,
   IconoCamion,
   IconoCheck,
-  IconoCorreo,
   IconoCruz,
   IconoEscudo,
   IconoIglesia,
@@ -14,7 +13,6 @@ import {
   IconoTrofeo,
   IconoWhatsApp,
 } from "./icons";
-import ControlAnimaciones from "./ControlAnimaciones";
 
 interface FooterProps {
   esAdmin: boolean;
@@ -49,8 +47,6 @@ const TRUST_BADGES: {
     subtitulo: "Pedidos confirmados por WhatsApp",
   },
 ];
-
-const CATALOGO_LINKS = ["Rosarios", "Medallas", "Crucifijos", "Pulseras", "Encargos a medida"];
 
 export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: FooterProps) {
   const [email, setEmail] = useState("");
@@ -167,9 +163,15 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
           <div className="space-y-3 lg:col-span-2">
             <p className="text-xs font-bold uppercase tracking-[0.15em] text-oro-400">Catálogo</p>
             <ul className="space-y-2 text-xs text-stone-400">
-              {CATALOGO_LINKS.map((link) => (
-                <li key={link}>
-                  <button className="transition hover:text-oro-300">{link}</button>
+              {CATEGORIAS.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => onCategoria(c.id)}
+                    className="transition hover:text-oro-300"
+                  >
+                    {c.nombre}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -186,10 +188,6 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 <span>+58 424 530 7377</span>
               </li>
               <li className="flex items-center space-x-2">
-                <IconoCorreo className="h-4 w-4 shrink-0 text-oro-500" />
-                <span>taller@epikas.mx</span>
-              </li>
-              <li className="flex items-center space-x-2">
                 <IconoReloj className="h-4 w-4 shrink-0 text-oro-500" />
                 <span>Lun — Sáb · 9:00 a 19:00</span>
               </li>
@@ -202,7 +200,6 @@ export default function Footer({ esAdmin, onCategoria, onAdmin, onVerLegal }: Fo
                 <IconoCandado className="h-3.5 w-3.5" />
                 <span>Acceso Administración</span>
               </button>
-              <ControlAnimaciones />
             </div>
           </div>
         </div>

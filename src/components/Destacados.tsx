@@ -6,6 +6,7 @@ import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
 import { IconoWhatsApp } from "./icons";
+import { BotonPrincipal, EnlaceWhatsApp } from "./Botones";
 
 interface DestacadosProps {
   productos: Producto[];
@@ -98,22 +99,11 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
         )}
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button
-            type="button"
-            onClick={onVerCatalogo}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-vino-900 px-7 text-xs font-bold uppercase tracking-[0.15em] text-marfil-50 transition hover:bg-vino-800"
-          >
-            Ver todo el catálogo
-          </button>
-          <a
-            href={enlaceWhatsApp(mensajeEncargo())}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-700/40 px-6 text-xs font-bold uppercase tracking-[0.15em] text-emerald-800 transition hover:bg-emerald-50"
-          >
+          <BotonPrincipal onClick={onVerCatalogo}>Ver todo el catálogo</BotonPrincipal>
+          <EnlaceWhatsApp href={enlaceWhatsApp(mensajeEncargo())}>
             <IconoWhatsApp className="h-4 w-4" />
             Encargo personalizado
-          </a>
+          </EnlaceWhatsApp>
         </div>
       </div>
     </section>

@@ -10,7 +10,7 @@ import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { SITE_URL } from "../lib/config";
 import Footer from "./Footer";
-import type { Producto } from "../types";
+import { BotonPrincipal, EnlaceWhatsApp } from "./Botones";
 
 function Estrellas({ valor }: { valor: number }) {
   return (
@@ -33,8 +33,12 @@ function Estrellas({ valor }: { valor: number }) {
   );
 }
 
-/** Ficha navegable: /catalogo/:slug */
-export default function ProductoPage() {
+/**
+ * Ficha navegable: /catalogo/:slug.
+ * `conChrome=false` la incrusta bajo la cabecera y el pie compartidos de la app
+ * (mismo panel superior en todas las vistas).
+ */
+export default function ProductoPage({ conChrome = true }: { conChrome?: boolean }) {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
@@ -104,27 +108,29 @@ export default function ProductoPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-          <Link
-            to="/"
-            className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
-          >
-            Epikas
-          </Link>
-          <nav
-            aria-label="Navegación principal"
-            className="flex items-center gap-4 text-xs sm:text-sm"
-          >
-            <Link to="/" className="foco-oro text-marfil-100 hover:text-oro-300">
-              Inicio
+      {conChrome && (
+        <header className="sticky top-0 z-40 border-b border-oro-400/25 bg-vino-900/95 backdrop-blur">
+          <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+            <Link
+              to="/"
+              className="foco-oro font-display text-xl uppercase tracking-[0.14em] text-white"
+            >
+              Epikas
             </Link>
-            <Link to="/catalogo" className="foco-oro text-marfil-100 hover:text-oro-300">
-              Catálogo
-            </Link>
-          </nav>
-        </div>
-      </header>
+            <nav
+              aria-label="Navegación principal"
+              className="flex items-center gap-4 text-xs sm:text-sm"
+            >
+              <Link to="/" className="foco-oro text-marfil-100 hover:text-oro-300">
+                Inicio
+              </Link>
+              <Link to="/catalogo" className="foco-oro text-marfil-100 hover:text-oro-300">
+                Catálogo
+              </Link>
+            </nav>
+          </div>
+        </header>
+      )}
 
       <nav
         aria-label="Migas de pan"
@@ -284,28 +290,24 @@ export default function ProductoPage() {
                   +
                 </button>
               </div>
-              <button
-                type="button"
+              <BotonPrincipal
                 onClick={() => {
                   for (let i = 0; i < cantidad; i++) addItem(producto);
                   setAgregado(true);
                   window.setTimeout(() => setAgregado(false), 2000);
                 }}
                 disabled={producto.stock === 0}
-                className="foco-oro min-h-11 rounded-full bg-oro-400 px-6 text-sm font-semibold uppercase tracking-wider text-vino-950 disabled:opacity-50"
+                ariaLabel="Añadir al carrito"
               >
                 {agregado ? "¡Agregado!" : "Añadir al carrito"}
-              </button>
-              <a
+              </BotonPrincipal>
+              <EnlaceWhatsApp
                 href={enlaceWhatsApp(
                   mensajeDetalle(producto.nombre, formatearPrecio(precio), cantidad),
                 )}
-                target="_blank"
-                rel="noreferrer"
-                className="foco-oro inline-flex min-h-11 items-center rounded-full bg-emerald-700 px-6 text-sm font-semibold uppercase tracking-wider text-white"
               >
                 Pedir por WhatsApp
-              </a>
+              </EnlaceWhatsApp>
             </div>
 
             <div className="mt-2 space-y-2 border-t border-oro-400/25 pt-4">
@@ -367,12 +369,14 @@ export default function ProductoPage() {
         )}
       </main>
 
-      <Footer
-        esAdmin={false}
-        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
-        onAdmin={() => navigate("/admin")}
-        onVerLegal={(pagina) => navigate(`/${pagina}`)}
-      />
+      {conChrome && (
+        <Footer
+          esAdmin={false}
+          onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
+          onAdmin={() => navigate("/admin")}
+          onVerLegal={(pagina) => navigate(`/${pagina}`)}
+        />
+      )}
 
       <div
         className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-oro-400/30 bg-white/95 px-4 py-3 backdrop-blur sm:hidden"

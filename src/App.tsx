@@ -21,8 +21,12 @@ import { useCartSupabase } from "./hooks/useCartSupabase";
 import { useEpikasTheme } from "./hooks/useEpikasTheme";
 import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
+import { enlaceWhatsApp } from "./types";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "./lib/config";
 import { getProductosLocales } from "./lib/catalogo";
+import { mensajeAsesor } from "./lib/whatsappMensajes";
+import { trackEvent } from "./lib/analytics";
+import { IconoWhatsApp } from "./components/icons";
 
 const AdminPanel = lazy(() => import("./components/AdminPanel"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
@@ -38,6 +42,8 @@ const META_POR_DEFECTO = {
 
 export interface OpcionesMetaRuta {
   slugRuta?: string | null;
+  /** Slug cuando la ficha vive en /catalogo/:slug (canonico real de la tienda). */
+  slugCatalogo?: string | null;
   rutaLegal?: "privacidad" | "terminos" | null;
   producto?: Producto | null;
 }
@@ -49,17 +55,20 @@ export interface OpcionesMetaRuta {
  */
 export function aplicarMetaRuta({
   slugRuta = null,
+  slugCatalogo = null,
   rutaLegal = null,
   producto = null,
 }: OpcionesMetaRuta): () => void {
-  const productoDeRuta = slugRuta ? producto : null;
+  const productoDeRuta = slugRuta || slugCatalogo ? producto : null;
   const titulo = productoDeRuta ? `${productoDeRuta.nombre} | Epikas` : META_POR_DEFECTO.titulo;
   const descripcion = productoDeRuta?.descripcion?.slice(0, 160) || META_POR_DEFECTO.descripcion;
-  const canonical = slugRuta
-    ? `${SITE_URL}/producto/${slugRuta}`
-    : rutaLegal
-      ? `${SITE_URL}/${rutaLegal}`
-      : `${SITE_URL}/`;
+  const canonical = slugCatalogo
+    ? `${SITE_URL}/catalogo/${slugCatalogo}`
+    : slugRuta
+      ? `${SITE_URL}/producto/${slugRuta}`
+      : rutaLegal
+        ? `${SITE_URL}/${rutaLegal}`
+        : `${SITE_URL}/`;
 
   const establecerMeta = (selector: string, atributo: "name" | "property", valor: string) => {
     let elemento = document.querySelector<HTMLMetaElement>(selector);
@@ -136,6 +145,11 @@ function AppContent() {
   const slugRuta = location.pathname.startsWith("/producto/")
     ? decodeURIComponent(location.pathname.split("/")[2] || "")
     : null;
+  // /catalogo y /catalogo/:slug comparten la misma plantilla (cabecera y pie únicos).
+  const esRutaCatalogo = location.pathname === "/catalogo";
+  const slugCatalogo = location.pathname.startsWith("/catalogo/")
+    ? decodeURIComponent(location.pathname.split("/")[2] || "")
+    : null;
   const rutaLegal =
     location.pathname === "/privacidad"
       ? "privacidad"
@@ -144,33 +158,69 @@ function AppContent() {
         : null;
 
   useEffect(() => {
-    if (!slugRuta) {
+    const slugActivo = slugRuta || slugCatalogo;
+    if (!slugActivo) {
       setDetalle(null);
       return;
     }
     if (!loadingProductos) {
-      const encontrado = productosVisibles.find((p) => (p.slug || p.id) === slugRuta);
+      const encontrado = productosVisibles.find((p) => (p.slug || p.id) === slugActivo);
       if (encontrado) setDetalle(encontrado);
     }
-  }, [slugRuta, productosVisibles, loadingProductos]);
+  }, [slugRuta, slugCatalogo, productosVisibles, loadingProductos]);
 
   useEffect(() => {
     setPaginaLegal(rutaLegal);
   }, [rutaLegal]);
 
   useEffect(
-    () => aplicarMetaRuta({ slugRuta, rutaLegal, producto: slugRuta ? detalle : null }),
-    [slugRuta, rutaLegal, detalle],
+    () =>
+      aplicarMetaRuta({
+        slugRuta,
+        slugCatalogo,
+        rutaLegal,
+        producto: slugRuta || slugCatalogo ? detalle : null,
+      }),
+    [slugRuta, slugCatalogo, rutaLegal, detalle],
   );
 
   const metaTitulo = slugRuta && detalle ? detalle.nombre : undefined;
   const metaDescripcion = slugRuta && detalle ? detalle.descripcion?.slice(0, 160) : undefined;
-  const metaPath = slugRuta ? `/producto/${slugRuta}` : rutaLegal ? `/${rutaLegal}` : "/";
+  const metaPath = slugCatalogo
+    ? `/catalogo/${slugCatalogo}`
+    : slugRuta
+      ? `/producto/${slugRuta}`
+      : rutaLegal
+        ? `/${rutaLegal}`
+        : "/";
 
   const notificar = (texto: string) => setAviso({ id: Date.now(), texto });
 
-  const irA = (id: string) =>
+  const irA = (id: string) => {
+    if (id === "catalogo") {
+      if (!esRutaCatalogo) {
+        navigate("/catalogo");
+        return;
+      }
+      document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (location.pathname !== "/") {
+      navigate(`/#${id}`);
+      return;
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Llegadas a /#seccion desde otras vistas: desplazar cuando ya montó la home.
+  useEffect(() => {
+    if (!location.hash) return;
+    const id = decodeURIComponent(location.hash.slice(1));
+    const temporizador = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+    return () => window.clearTimeout(temporizador);
+  }, [location.hash]);
 
   async function manejarLogout() {
     await signOut();
@@ -269,26 +319,32 @@ function AppContent() {
             No pudimos cargar el catálogo en este momento. Intenta recargar la página.
           </p>
         )}
-        <EpikasDynamicPage
-          sections={sections}
-          onExplorar={() => navigate("/catalogo")}
-          onVerCatalogo={(c) =>
-            navigate(c && c !== "todos" ? `/catalogo?categoria=${c}` : "/catalogo")
-          }
-          esAdmin={isAdmin}
-          productos={productosVisibles}
-          categoria={categoria}
-          onCategoria={setCategoria}
-          busqueda={busqueda}
-          onBusqueda={setBusqueda}
-          onVer={setDetalle}
-          onEditar={editarDesdeTarjeta}
-          onEliminar={manejarEliminarProducto}
-          favoritos={favoritos}
-          onToggleFavorito={handleToggleFavorito}
-          esFavorito={esFavorito}
-          irA={irA}
-        />
+        {slugCatalogo ? (
+          <ProductoPage conChrome={false} />
+        ) : esRutaCatalogo ? (
+          <CatalogoPage conChrome={false} />
+        ) : (
+          <EpikasDynamicPage
+            sections={sections}
+            onExplorar={() => navigate("/catalogo")}
+            onVerCatalogo={(c) =>
+              navigate(c && c !== "todos" ? `/catalogo?categoria=${c}` : "/catalogo")
+            }
+            esAdmin={isAdmin}
+            productos={productosVisibles}
+            categoria={categoria}
+            onCategoria={setCategoria}
+            busqueda={busqueda}
+            onBusqueda={setBusqueda}
+            onVer={setDetalle}
+            onEditar={editarDesdeTarjeta}
+            onEliminar={manejarEliminarProducto}
+            favoritos={favoritos}
+            onToggleFavorito={handleToggleFavorito}
+            esFavorito={esFavorito}
+            irA={irA}
+          />
+        )}
       </main>
 
       <Footer
@@ -351,6 +407,19 @@ function AppContent() {
         )}
       </Suspense>
 
+      {/* WhatsApp siempre a un toque: burbuja fija en toda la tienda. */}
+      <a
+        href={enlaceWhatsApp(mensajeAsesor())}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent("WhatsApp flotante")}
+        aria-label="Escríbenos por WhatsApp"
+        title="Escríbenos por WhatsApp"
+        className="control-suave foco-oro fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-700 text-white shadow-xl shadow-emerald-900/40 ring-1 ring-emerald-300/50 transition hover:-translate-y-0.5 hover:bg-emerald-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:bottom-6 sm:right-6"
+      >
+        <IconoWhatsApp className="h-6 w-6" />
+      </a>
+
       <Toast aviso={aviso} />
     </div>
   );
@@ -366,8 +435,8 @@ export default function App() {
             <Route path="/producto/:slug" element={<AppContent />} />
             <Route path="/privacidad" element={<AppContent />} />
             <Route path="/terminos" element={<AppContent />} />
-            <Route path="/catalogo" element={<CatalogoPage />} />
-            <Route path="/catalogo/:slug" element={<ProductoPage />} />
+            <Route path="/catalogo" element={<AppContent />} />
+            <Route path="/catalogo/:slug" element={<AppContent />} />
             <Route
               path="/admin"
               element={

@@ -58,8 +58,8 @@ export default function TerminosCondiciones({ onClose }: TerminosCondicionesProp
             <p className="leading-relaxed text-stone-600">
               Todos los precios se muestran en bolívares venezolanos (VES) e incluyen impuestos
               aplicables. Nos reservamos el derecho de modificar precios sin previo aviso, aunque
-              los cambios no afectarán los pedidos ya confirmados. Los costos de envío se calculan
-              por separado y se muestran antes de finalizar la compra.
+              los cambios no afectarán los pedidos ya confirmados. La forma de entrega y cualquier
+              costo se acuerdan contigo por WhatsApp antes de confirmar el pedido.
             </p>
           </section>
 

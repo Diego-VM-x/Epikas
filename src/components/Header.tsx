@@ -73,6 +73,10 @@ const ENLACES = [
 
 const enlaceContacto = () => enlaceWhatsApp(mensajeAsesor());
 
+/** Pastilla estándar de la cabecera: todas las acciones comparten este diseño. */
+const PASTILLA_ACCION =
+  "control-suave foco-oro inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50";
+
 export default function Header({
   user,
   esAdmin,
@@ -259,7 +263,7 @@ export default function Header({
                 disabled={cargando}
                 aria-label={`${monedaActual} · Cambiar moneda`}
                 title="Cambiar moneda entre USD y bolívares"
-                className="control-suave foco-oro flex min-h-11 items-center gap-1.5 rounded-full border border-oro-400/40 px-3 py-1.5 text-sm font-semibold text-oro-300 hover:bg-oro-400 hover:text-vino-950 disabled:opacity-50"
+                className={PASTILLA_ACCION}
               >
                 <IconoMoneda className="h-4 w-4" />
                 <span>{monedaActual}</span>
@@ -286,7 +290,7 @@ export default function Header({
                   onClick={onAdmin}
                   aria-label="Panel de administración"
                   title="Panel de administración"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/50 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
+                  className={PASTILLA_ACCION}
                 >
                   <IconoLlave className="h-4 w-4" />
                   Panel
@@ -297,7 +301,7 @@ export default function Header({
                     type="button"
                     onClick={onAuthClick}
                     aria-label="Mi cuenta"
-                    className="flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
+                    className={PASTILLA_ACCION}
                   >
                     <IconoUsuario className="h-4 w-4" />
                     <span className="max-w-[88px] truncate">{user.email?.split("@")[0]}</span>
@@ -317,7 +321,7 @@ export default function Header({
                   type="button"
                   onClick={onAuthClick}
                   aria-label="Ingresar"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 control-suave foco-oro hover:bg-oro-400 hover:text-vino-950"
+                  className={PASTILLA_ACCION}
                 >
                   <IconoUsuario className="h-4 w-4" />
                   Ingresar
@@ -325,12 +329,14 @@ export default function Header({
               )}
             </div>
 
-            <a
-              href="/catalogo"
-              className="control-suave foco-oro hidden min-h-11 items-center rounded-full border border-oro-400/40 px-3.5 py-1.5 text-sm font-semibold uppercase tracking-[0.12em] text-oro-300 hover:bg-oro-400 hover:text-vino-950 sm:inline-flex"
+            <button
+              type="button"
+              onClick={() => navegar("catalogo")}
+              aria-current={seccionActiva === "catalogo" ? "page" : undefined}
+              className={PASTILLA_ACCION + " hidden sm:inline-flex"}
             >
               Catálogo
-            </a>
+            </button>
 
             {/* WhatsApp: único acceso, siempre verde, circular en móvil y con icono SVG */}
             <a
@@ -411,19 +417,11 @@ export default function Header({
                 onClick={() => cerrarY(() => irA(e.id))}
               />
             ))}
-            <a
-              href="/catalogo"
-              onClick={() => setMenu(false)}
-              className="foco-oro flex min-h-12 w-full items-center gap-3 rounded-lg border border-oro-400/25 bg-vino-900/60 px-3 text-base font-semibold text-marfil-100"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 items-center justify-center rounded-lg bg-oro-400/10 text-oro-300"
-              >
-                <IconoFlecha className="h-5 w-5" />
-              </span>
-              Catálogo
-            </a>
+            <FilaMovil
+              etiqueta="Catálogo"
+              icono={<IconoFlecha className="h-5 w-5" />}
+              onClick={() => navegar("catalogo")}
+            />
           </nav>
 
           <div className="my-4 h-px bg-oro-400/20" aria-hidden="true" />

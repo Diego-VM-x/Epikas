@@ -238,7 +238,7 @@ export default function ColeccionesHistorias({
                 <button
                   type="button"
                   onClick={() => addItem(actual)}
-                  className="flex grow items-center justify-center rounded-lg bg-oro-500 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-vino-950 transition-colors duration-300 hover:bg-oro-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-300 motion-reduce:transition-none"
+                  className="flex grow items-center justify-center rounded-full bg-oro-500 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-vino-950 transition-colors duration-300 hover:bg-oro-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro-300 motion-reduce:transition-none"
                 >
                   Agregar al carrito
                 </button>
@@ -247,7 +247,7 @@ export default function ColeccionesHistorias({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Pedir por WhatsApp"
-                  className="flex grow items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
+                  className="flex grow items-center justify-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
                 >
                   <IconoWhatsApp className="h-4 w-4 shrink-0" />
                   Pedir por WhatsApp
