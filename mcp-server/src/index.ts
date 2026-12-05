@@ -1,28 +1,31 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import * as admin from "firebase-admin";
+import { getApps, initializeApp, cert } from "firebase-admin/app";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-let db!: admin.firestore.Firestore;
+let db!: FirebaseFirestore.Firestore;
 
 function initFirebase() {
-  if (admin.apps.length > 0) {
-    db = admin.apps[0]!.firestore();
+  const apps = getApps();
+  if (apps.length > 0) {
+    db = getFirestore(apps[0]);
     return;
   }
   const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!serviceAccount) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
-  let parsed: admin.ServiceAccount;
+  let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(serviceAccount);
   } catch {
     throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON no es JSON válido");
   }
-  admin.initializeApp({ credential: admin.credential.cert(parsed) });
-  db = admin.apps[0]!.firestore();
+  initializeApp({ credential: cert(parsed as Parameters<typeof cert>[0]) });
+  db = getFirestore();
 }
 
 initFirebase();
@@ -79,7 +82,7 @@ interface ProductoFirestore {
   actualizadoEn?: unknown;
 }
 
-function productoDeDoc(doc: admin.firestore.DocumentSnapshot): ProductoFirestore {
+function productoDeDoc(doc: DocumentSnapshot): ProductoFirestore {
   const d = doc.data() as Record<string, unknown>;
   return {
     id: doc.id,
@@ -197,7 +200,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   // ---- Lectura ----
   if (name === "admin_listar_productos") {
-    let q = db.collection("productos") as admin.firestore.Query;
+    let q = db.collection("productos") as unknown as Query;
     if (a.activo !== undefined) q = q.where("activo", "==", a.activo);
     if (a.destacado !== undefined) q = q.where("destacado", "==", a.destacado);
     const snap = await q.get();
@@ -446,7 +449,7 @@ async function crearProducto(args: Record<string, unknown>): Promise<unknown> {
     destacado: !!args.destacado,
     esEjemplo: false,
     activo: true,
-    actualizadoEn: admin.firestore.FieldValue.serverTimestamp(),
+    actualizadoEn: FieldValue.serverTimestamp(),
   };
   await db.collection("productos").doc(id).set(producto);
   return { ok: true, id, slug, nombre };
@@ -459,7 +462,7 @@ async function editarProducto(args: Record<string, unknown>): Promise<unknown> {
   if (!snap.exists) return { ok: false, error: "Producto no encontrado" };
   const actualizar: Record<string, unknown> = {
     ...args,
-    actualizadoEn: admin.firestore.FieldValue.serverTimestamp(),
+    actualizadoEn: FieldValue.serverTimestamp(),
   };
   delete actualizar.uid;
   delete actualizar.id;
@@ -482,7 +485,7 @@ async function editarPortada(args: Record<string, unknown>): Promise<unknown> {
     .set(
       {
         ...(args.datos as Record<string, unknown>),
-        actualizadoEn: admin.firestore.FieldValue.serverTimestamp(),
+        actualizadoEn: FieldValue.serverTimestamp(),
       },
       { merge: true },
     );
@@ -492,16 +495,13 @@ async function editarPortada(args: Record<string, unknown>): Promise<unknown> {
 async function editarSeccion(args: Record<string, unknown>): Promise<unknown> {
   await requerirAdmin(args.uid as string | undefined);
   const id = String(args.id);
-  await db
-    .collection("page_sections")
-    .doc(id)
-    .set(
-      {
-        config_data: args.config_data,
-        actualizadoEn: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true },
-    );
+  await db.collection("page_sections").doc(id).set(
+    {
+      config_data: args.config_data,
+      actualizadoEn: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
   return { ok: true, id };
 }
 
