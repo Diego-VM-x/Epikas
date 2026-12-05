@@ -56,13 +56,13 @@ export function mensajeCarrito(items: ItemCarritoMensaje[], total: string): stri
     (i) => `• ${i.producto.nombre} (${i.producto.material}) ×${i.cantidad} — ${i.precio}`,
   );
   return [
-    "📱 Hola Epikas, quisiera confirmar este pedido:",
-    "",
+    "PEDIDO — Epikas",
+    "------------------------------",
     ...lineas,
+    "------------------------------",
+    `*Total: ${total}*`,
     "",
-    `*Subtotal: ${total}*`,
-    "",
-    "¿Me confirman disponibilidad, envío y forma de pago? Gracias.",
+    "¿Me confirman disponibilidad y forma de pago? Gracias.",
   ].join("\n");
 }
 

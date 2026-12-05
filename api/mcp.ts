@@ -2,12 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import {
-  DeleteObjectCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { getApps, initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
@@ -185,7 +180,7 @@ function crearServidorMCP(): Server {
             precio: { type: "number" },
             material: { type: "string" },
             descripcion: { type: "string" },
-            imagen: { type: "string", description: "URL de la imagen principal" },
+            imagen: { type: "string", description: "URL de la imagen principal (opcional)" },
             imagenes: { type: "array", items: { type: "string" } },
             imagen_fit: { type: "string", enum: ["contain", "cover"] },
             stock: { type: "number" },
@@ -194,7 +189,7 @@ function crearServidorMCP(): Server {
             favorito: { type: "boolean" },
             activo: { type: "boolean" },
           },
-          required: ["nombre", "categoria", "precio", "material", "descripcion", "imagen"],
+          required: ["nombre", "categoria", "precio", "material", "descripcion"],
         },
       },
       {
@@ -251,39 +246,6 @@ function crearServidorMCP(): Server {
         },
       },
       {
-        name: "subir_imagen",
-        description:
-          "Sube una imagen a Tigris desde base64 o desde una URL pública (imageUrl) y devuelve su ruta interna (/api/image?key=...) y URL pública. Requiere autenticación admin.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            uid: { type: "string" },
-            carpeta: {
-              type: "string",
-              description: "Subcarpeta dentro de catalogo/ (ej. productos, colecciones, portada)",
-            },
-            nombreArchivo: {
-              type: "string",
-              description: "Nombre del archivo (ej. rosario-dorado.webp)",
-            },
-            contenidoBase64: {
-              type: "string",
-              description: "Contenido de la imagen codificado en base64 (sin prefijo data:)",
-            },
-            imageUrl: {
-              type: "string",
-              description:
-                "URL pública de la imagen para descargar y subir a Tigris (alternativa a contenidoBase64)",
-            },
-            contentType: {
-              type: "string",
-              description: "MIME type (ej. image/webp, image/png, image/jpeg)",
-            },
-          },
-          required: ["nombreArchivo"],
-        },
-      },
-      {
         name: "eliminar_imagen",
         description:
           "Elimina una imagen de Tigris por su clave (key). Requiere autenticación admin.",
@@ -325,7 +287,10 @@ function crearServidorMCP(): Server {
             precio: { type: "number" },
             material: { type: "string" },
             descripcion: { type: "string" },
-            imagen: { type: "string", description: "URL pública de la imagen ya subida a Tigris" },
+            imagen: {
+              type: "string",
+              description: "URL pública de la imagen ya subida a Tigris (opcional)",
+            },
             imagenes: { type: "array", items: { type: "string" } },
             stock: { type: "number" },
             destacado: { type: "boolean" },
@@ -333,7 +298,7 @@ function crearServidorMCP(): Server {
             favorito: { type: "boolean" },
             activo: { type: "boolean" },
           },
-          required: ["nombre", "categoria", "precio", "material", "descripcion", "imagen"],
+          required: ["nombre", "categoria", "precio", "material", "descripcion"],
         },
       },
       {
@@ -460,6 +425,7 @@ function crearServidorMCP(): Server {
         case "crear_producto": {
           await requerirAdmin(db, input.uid as string | undefined);
           const slug = slugify(String(input.nombre));
+          const imagenPrincipal = String(input.imagen ?? "");
           const data: Record<string, unknown> = {
             nombre: String(input.nombre),
             slug,
@@ -467,8 +433,12 @@ function crearServidorMCP(): Server {
             precio: Number(input.precio),
             material: String(input.material),
             descripcion: String(input.descripcion),
-            imagen: String(input.imagen),
-            imagenes: Array.isArray(input.imagenes) ? input.imagenes : [String(input.imagen)],
+            imagen: imagenPrincipal,
+            imagenes: Array.isArray(input.imagenes)
+              ? input.imagenes
+              : imagenPrincipal
+                ? [imagenPrincipal]
+                : [],
             imagen_fit: input.imagen_fit === "cover" ? "cover" : "contain",
             stock: Number(input.stock ?? 5),
             destacado: !!input.destacado,
@@ -532,40 +502,6 @@ function crearServidorMCP(): Server {
           }));
           break;
         }
-        case "subir_imagen": {
-          await requerirAdmin(db, input.uid as string | undefined);
-          const { s3, bucket, publicBase } = getS3();
-          const carpeta = String(input.carpeta ?? "general").replace(/[^a-zA-Z0-9_-]/g, "");
-          const nombre = String(input.nombreArchivo).replace(/[^a-zA-Z0-9._-]/g, "-");
-          const key = `catalogo/${carpeta}/${Date.now()}-${nombre}`;
-          let buffer: Buffer;
-          let contentType = String(input.contentType ?? "image/webp");
-          if (input.imageUrl) {
-            const resp = await fetch(String(input.imageUrl));
-            if (!resp.ok) throw new Error(`No se pudo descargar la imagen (${resp.status})`);
-            buffer = Buffer.from(await resp.arrayBuffer());
-            contentType = resp.headers.get("content-type") || contentType;
-          } else if (input.contenidoBase64) {
-            buffer = Buffer.from(String(input.contenidoBase64), "base64");
-          } else {
-            throw new Error("Debes enviar contenidoBase64 o imageUrl");
-          }
-          await s3.send(
-            new PutObjectCommand({
-              Bucket: bucket,
-              Key: key,
-              Body: buffer,
-              ContentType: contentType,
-            }),
-          );
-          resultado = {
-            ok: true,
-            key,
-            url: `/api/image?key=${encodeURIComponent(key)}`,
-            publicUrl: `${publicBase}/${key}`,
-          };
-          break;
-        }
         case "eliminar_imagen": {
           await requerirAdmin(db, input.uid as string | undefined);
           const { s3, bucket } = getS3();
@@ -581,6 +517,7 @@ function crearServidorMCP(): Server {
           await requerirAdmin(db, input.uid as string | undefined);
           const nombre = String(input.nombre);
           const slug = slugify(nombre);
+          const imagenPrincipal = String(input.imagen ?? "");
           const data: Record<string, unknown> = {
             nombre,
             slug,
@@ -588,10 +525,12 @@ function crearServidorMCP(): Server {
             precio: Number(input.precio ?? 0),
             material: String(input.material),
             descripcion: String(input.descripcion),
-            imagen: String(input.imagen),
+            imagen: imagenPrincipal,
             imagenes: Array.isArray(input.imagenes)
               ? input.imagenes.filter((x): x is string => typeof x === "string")
-              : [String(input.imagen)],
+              : imagenPrincipal
+                ? [imagenPrincipal]
+                : [],
             stock: Number(input.stock ?? 5),
             destacado: !!input.destacado,
             nuevo: !!input.nuevo,

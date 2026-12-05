@@ -1,8 +1,9 @@
 import { useCallback, useState } from "react";
 import { IconoBendicion } from "../../../../components/icons";
 import { usePageSections } from "../../../../hooks/usePageSections";
+import { guardarSecciones } from "../../../../lib/firestore/config";
+import type { PageSection } from "../../../../types";
 import { AdminCard, AdminCardHeader, AdminCardBody } from "../../components/AdminCard";
-import { AdminButton } from "../../components/AdminButton";
 import { AdminInput, AdminTextarea } from "../../components/AdminInput";
 import {
   AdminSection,
@@ -10,6 +11,8 @@ import {
   AdminSeccionTitulo,
 } from "../../components/AdminSection";
 import { AdminContent, AdminVistaEncabezado } from "../../layout/AdminContent";
+
+const DEFAULT_ID = "sec-sacramentos";
 
 /**
  * Editor de la sección Sacramentos de la portada.
@@ -26,10 +29,24 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
     (key: string, valor: string) => {
       setError(null);
       const next = { ...config, [key]: valor };
-      void updateSectionConfig(seccion?.id ?? "", next);
+
+      if (seccion) {
+        void updateSectionConfig(seccion.id, next);
+      } else {
+        const nuevaSeccion: PageSection = {
+          id: DEFAULT_ID,
+          component_name: "Sacramentos",
+          is_active: true,
+          order_index: 3,
+          config_data: next,
+        };
+        const updated = [...sections, nuevaSeccion];
+        void guardarSecciones(updated);
+      }
+
       onAviso("Sacramentos guardado");
     },
-    [config, seccion?.id, updateSectionConfig, onAviso],
+    [config, seccion, sections, updateSectionConfig, onAviso],
   );
 
   return (

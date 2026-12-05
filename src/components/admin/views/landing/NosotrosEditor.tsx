@@ -3,7 +3,6 @@ import { usePageSections } from "../../../../hooks/usePageSections";
 import { guardarSecciones } from "../../../../lib/firestore/config";
 import type { PageSection } from "../../../../types";
 import { AdminCard, AdminCardHeader, AdminCardBody } from "../../components/AdminCard";
-import { AdminButton, AdminButtonSecundario } from "../../components/AdminButton";
 import { AdminInput, AdminTextarea } from "../../components/AdminInput";
 import {
   AdminSection,
@@ -12,13 +11,14 @@ import {
 } from "../../components/AdminSection";
 import { AdminContent, AdminVistaEncabezado } from "../../layout/AdminContent";
 
+const DEFAULT_ID = "sec-nosotros";
+
 /**
  * Editor de la sección Nosotros de la portada.
  * Edita eyebrow, título, descripción, cita y referencia bíblica.
  */
 export default function NosotrosEditor({ onAviso }: { onAviso: (texto: string) => void }) {
   const { sections, updateSectionConfig } = usePageSections();
-  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const seccion = sections.find((s) => s.component_name === "Nosotros");
@@ -28,25 +28,27 @@ export default function NosotrosEditor({ onAviso }: { onAviso: (texto: string) =
     (key: string, valor: string) => {
       setError(null);
       const next = { ...config, [key]: valor };
-      void updateSectionConfig(seccion?.id ?? "", next);
+
+      if (seccion) {
+        void updateSectionConfig(seccion.id, next);
+      } else {
+        // La sección aún no existe en Firestore: la creamos con el id por defecto.
+        const nuevaSeccion: PageSection = {
+          id: DEFAULT_ID,
+          component_name: "Nosotros",
+          is_active: true,
+          order_index: 4,
+          config_data: next,
+        };
+        const updated = [...sections, nuevaSeccion];
+        setGuardando(true);
+        void guardarSecciones(updated).then(() => setGuardando(false));
+      }
+
       onAviso("Nosotros guardado");
     },
-    [config, seccion?.id, updateSectionConfig, onAviso],
+    [config, seccion, sections, updateSectionConfig, onAviso],
   );
-
-  const guardarTodo = useCallback(async () => {
-    setGuardando(true);
-    setError(null);
-    try {
-      // Nota: guardarSecciones espera la lista completa. Aquí guardamos solo
-      // esta sección; el caller debe pasar las secciones completas.
-      onAviso("Cambios guardados en local. Usa Publicar secciones para persistir.");
-    } catch {
-      setError("No se pudo guardar");
-    } finally {
-      setGuardando(false);
-    }
-  }, [onAviso]);
 
   return (
     <AdminContent>
