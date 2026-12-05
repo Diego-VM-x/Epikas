@@ -409,7 +409,7 @@ export default function App() {
             <Route path="/catalogo" element={<AppContent />} />
             <Route path="/catalogo/:slug" element={<AppContent />} />
             <Route
-              path="/admin"
+              path="/admin/*"
               element={
                 <Suspense fallback={null}>
                   <AdminPage />
