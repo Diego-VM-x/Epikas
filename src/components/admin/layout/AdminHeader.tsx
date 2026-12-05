@@ -16,9 +16,10 @@ export function AdminHeader() {
   };
 
   return (
-    <header className="shrink-0 border-b border-e2e8f0 bg-white px-6 sm:px-8">
+    <header className="shrink-0 border-b border-[#E8DFD1] bg-white/95 backdrop-blur px-6 sm:px-8">
       <div className="flex h-16 shrink-0 items-center justify-between">
         <div className="flex items-center gap-3">
+          <img src="/admin-logo.png" alt="Epikas" className="h-8 w-8 object-contain lg:hidden" />
           <div className="flex flex-col">
             <h2 className="text-sm font-semibold text-slate-900">Panel de administración</h2>
             <p className="text-[11px] text-slate-500">Epikas · Bisutería Artesanal Católica</p>
@@ -29,7 +30,7 @@ export function AdminHeader() {
           <div className="hidden sm:flex items-center gap-2 text-sm">
             <IconoUsuario className="h-4 w-4 text-slate-400" />
             <span className="text-slate-600">{user?.email?.split("@")[0] ?? "Usuario"}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
               Admin
             </span>
           </div>

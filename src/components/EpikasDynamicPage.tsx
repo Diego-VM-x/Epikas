@@ -65,9 +65,15 @@ function renderSection(
 }
 
 export default function EpikasDynamicPage(props: DynamicPageProps) {
+  const vistas = new Set<SectionComponentName>();
   const sorted = [...props.sections]
     .filter((s) => s.is_active)
-    .sort((a, b) => a.order_index - b.order_index);
+    .sort((a, b) => a.order_index - b.order_index)
+    .filter((s) => {
+      if (vistas.has(s.component_name)) return false;
+      vistas.add(s.component_name);
+      return true;
+    });
 
   // Cada sección ya anima sus propios bloques con Reveal. Envolver aquí cada
   // sección creaba reveals anidados (opacity compuesta y transiciones duplicadas).

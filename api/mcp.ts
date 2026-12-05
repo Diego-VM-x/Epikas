@@ -2,6 +2,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import {
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getApps, initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
@@ -14,6 +20,23 @@ function getDb(): FirebaseFirestore.Firestore {
   const parsed = JSON.parse(serviceAccount) as Parameters<typeof cert>[0];
   initializeApp({ credential: cert(parsed) });
   return getFirestore();
+}
+
+function getS3(): { s3: S3Client; bucket: string; publicBase: string } {
+  const endpoint = process.env.TIGRIS_ENDPOINT || "https://fly.storage.tigris.dev";
+  const bucket = process.env.TIGRIS_BUCKET;
+  const accessKeyId = process.env.TIGRIS_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.TIGRIS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY;
+  if (!bucket || !accessKeyId || !secretAccessKey) {
+    throw new Error("Falta configuración de Tigris (TIGRIS_BUCKET / credenciales)");
+  }
+  const publicBase = process.env.TIGRIS_PUBLIC_URL || `https://${bucket}.t3.storage.dev`;
+  const s3 = new S3Client({
+    region: "auto",
+    endpoint,
+    credentials: { accessKeyId, secretAccessKey },
+  });
+  return { s3, bucket, publicBase: publicBase.replace(/\/$/, "") };
 }
 
 const ADMIN_UID = process.env.MCP_ADMIN_UID;
@@ -71,7 +94,16 @@ function productoDeDoc(doc: DocumentSnapshot) {
 function crearServidorMCP(): Server {
   const db = getDb();
   const server = new Server(
-    { name: "epikas-admin-mcp", version: "1.0.0" },
+    {
+      name: "epikas-admin-mcp",
+      version: "1.0.0",
+      icons: [
+        {
+          src: "https://epikas.vercel.app/admin-logo.png",
+          mimeType: "image/png",
+        },
+      ],
+    },
     { capabilities: { tools: {} } },
   );
 
@@ -204,6 +236,64 @@ function crearServidorMCP(): Server {
           required: ["id", "config_data"],
         },
       },
+      {
+        name: "listar_imagenes",
+        description: "Lista las imágenes almacenadas en Tigris (galería del catálogo).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            prefijo: {
+              type: "string",
+              description: "Prefijo opcional (default: catalogo/)",
+            },
+            limite: { type: "number", description: "Máximo de resultados (default 50)" },
+          },
+        },
+      },
+      {
+        name: "subir_imagen",
+        description:
+          "Sube una imagen en base64 a Tigris y devuelve su URL pública. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            carpeta: {
+              type: "string",
+              description: "Subcarpeta dentro de catalogo/ (ej. productos, colecciones, portada)",
+            },
+            nombreArchivo: {
+              type: "string",
+              description: "Nombre del archivo (ej. rosario-dorado.webp)",
+            },
+            contenidoBase64: {
+              type: "string",
+              description: "Contenido de la imagen codificado en base64 (sin prefijo data:)",
+            },
+            contentType: {
+              type: "string",
+              description: "MIME type (ej. image/webp, image/png, image/jpeg)",
+            },
+          },
+          required: ["nombreArchivo", "contenidoBase64"],
+        },
+      },
+      {
+        name: "eliminar_imagen",
+        description:
+          "Elimina una imagen de Tigris por su clave (key). Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            key: {
+              type: "string",
+              description: "Clave completa en Tigris (ej. catalogo/productos/foto.webp)",
+            },
+          },
+          required: ["key"],
+        },
+      },
     ],
   }));
 
@@ -317,6 +407,55 @@ function crearServidorMCP(): Server {
             { merge: true },
           );
           resultado = { ok: true, id };
+          break;
+        }
+        case "listar_imagenes": {
+          const { s3, bucket, publicBase } = getS3();
+          const prefijo = String(input.prefijo ?? "catalogo/");
+          const limite = Number(input.limite ?? 50);
+          const resp = await s3.send(
+            new ListObjectsV2Command({
+              Bucket: bucket,
+              Prefix: prefijo,
+              MaxKeys: limite,
+            }),
+          );
+          resultado = (resp.Contents ?? []).map((obj) => ({
+            key: obj.Key,
+            url: `${publicBase}/${obj.Key}`,
+            size: obj.Size,
+            lastModified: obj.LastModified,
+          }));
+          break;
+        }
+        case "subir_imagen": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const { s3, bucket, publicBase } = getS3();
+          const carpeta = String(input.carpeta ?? "general").replace(/[^a-zA-Z0-9_-]/g, "");
+          const nombre = String(input.nombreArchivo).replace(/[^a-zA-Z0-9._-]/g, "-");
+          const key = `catalogo/${carpeta}/${Date.now()}-${nombre}`;
+          const buffer = Buffer.from(String(input.contenidoBase64), "base64");
+          const contentType = String(input.contentType ?? "image/webp");
+          await s3.send(
+            new PutObjectCommand({
+              Bucket: bucket,
+              Key: key,
+              Body: buffer,
+              ContentType: contentType,
+            }),
+          );
+          resultado = { ok: true, key, url: `${publicBase}/${key}` };
+          break;
+        }
+        case "eliminar_imagen": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const { s3, bucket } = getS3();
+          const key = String(input.key);
+          if (!key.startsWith("catalogo/") || key.includes("..")) {
+            throw new Error("Clave de imagen inválida");
+          }
+          await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+          resultado = { ok: true, key };
           break;
         }
         default:

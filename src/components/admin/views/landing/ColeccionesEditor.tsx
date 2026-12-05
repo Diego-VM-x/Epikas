@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { IconoGema } from "../../../../components/icons";
+import { useCallback, useState } from "react";
 import { usePageSections } from "../../../../hooks/usePageSections";
-import { leerColecciones, serializarColecciones } from "../../../../lib/colecciones";
+import { useProductos } from "../../../../hooks/useProductos";
+import {
+  leerColecciones,
+  MAX_PRODUCTOS_HISTORIA,
+  serializarColecciones,
+  type ColeccionConfig,
+} from "../../../../lib/colecciones";
 import { guardarSecciones } from "../../../../lib/firestore/config";
-import type { PageSection } from "../../../../types";
 import {
   AdminCard,
   AdminCardHeader,
   AdminCardBody,
   AdminCardFooter,
 } from "../../components/AdminCard";
-import { AdminButton, AdminButtonSecundario } from "../../components/AdminButton";
-import { AdminInput } from "../../components/AdminInput";
+import { AdminButtonSecundario } from "../../components/AdminButton";
+import { AdminImageUpload } from "../../components/AdminImageUpload";
+import { AdminInput, AdminTextarea } from "../../components/AdminInput";
 import {
   AdminSection,
   AdminDominioEtiqueta,
@@ -22,13 +26,14 @@ import { AdminContent, AdminVistaEncabezado } from "../../layout/AdminContent";
 
 /**
  * Editor de la sección Colecciones de la portada.
- * Edita eyebrow, title y las colecciones (nombre, subtítulo, descripción, imagen, productos).
+ * Edita eyebrow, title y las colecciones (nombre, subtítulo, descripción, portada y productos).
  */
 export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string) => void }) {
-  const navigate = useNavigate();
   const { sections, updateSectionConfig } = usePageSections();
+  const { productos: products } = useProductos();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [abierta, setAbierta] = useState<string | null>(null);
 
   const seccion = sections.find((s) => s.component_name === "Colecciones");
   const config = (seccion?.config_data ?? {}) as Record<string, unknown>;
@@ -44,14 +49,30 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
     [config, seccion?.id, updateSectionConfig, onAviso],
   );
 
-  const cambiarColecciones = useCallback(
-    (lista: unknown[]) => {
+  const actualizarColeccion = useCallback(
+    (id: string, cambios: Partial<ColeccionConfig>) => {
       setError(null);
-      const next = { ...config, colecciones: serializarColecciones(lista as any) };
+      const actualizadas = colecciones.map((c) => (c.id === id ? { ...c, ...cambios } : c));
+      const next = { ...config, colecciones: serializarColecciones(actualizadas) };
       void updateSectionConfig(seccion?.id ?? "", next);
-      onAviso("Colecciones guardado");
+      onAviso("Colección actualizada");
     },
-    [config, seccion?.id, updateSectionConfig, onAviso],
+    [colecciones, config, seccion?.id, updateSectionConfig, onAviso],
+  );
+
+  const toggleProducto = useCallback(
+    (col: ColeccionConfig, productoId: string) => {
+      const existe = col.producto_ids.includes(productoId);
+      if (!existe && col.producto_ids.length >= MAX_PRODUCTOS_HISTORIA) {
+        setError(`Máximo ${MAX_PRODUCTOS_HISTORIA} productos por colección.`);
+        return;
+      }
+      const nextIds = existe
+        ? col.producto_ids.filter((id) => id !== productoId)
+        : [...col.producto_ids, productoId];
+      actualizarColeccion(col.id, { producto_ids: nextIds });
+    },
+    [actualizarColeccion],
   );
 
   const guardarTodo = useCallback(async () => {
@@ -71,7 +92,7 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
     <AdminContent>
       <AdminVistaEncabezado
         titulo="Colecciones"
-        descripcion="Edita el encabezado y las colecciones destacadas de la página principal."
+        descripcion="Edita el encabezado, las portadas y los productos de cada colección en la página principal."
       />
 
       <AdminSection>
@@ -82,7 +103,7 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
         />
       </AdminSection>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2">
         <AdminCard>
           <AdminCardHeader
             titulo="Texto superior (eyebrow)"
@@ -112,26 +133,127 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
         </AdminCard>
       </div>
 
-      <AdminCard className="col-span-full">
+      <AdminCard>
         <AdminCardHeader
           titulo="Colecciones individuales"
-          descripcion="Edita nombre, subtítulo, descripción, imagen y productos de cada colección."
+          descripcion="Haz clic en una colección para editar su portada, textos y los productos que muestra."
         />
-        <AdminCardBody>
-          {/* Aquí se podría renderizar un editor de lista de colecciones.
-             Por simplicidad, mostramos un botón que abre el editor existente. */}
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-slate-500">
-              Las colecciones se gestionan desde la sección correspondiente. Esta vista permite
-              editar los textos globales de la sección.
-            </p>
-            <AdminButton
-              onClick={() => void navigate("/admin/landing")}
-              className="text-[10px] px-4 py-2"
-            >
-              Volver a Landing
-            </AdminButton>
-          </div>
+        <AdminCardBody className="space-y-4">
+          {colecciones.map((col) => {
+            const estaAbierta = abierta === col.id;
+            return (
+              <div
+                key={col.id}
+                className="rounded-xl border border-slate-200 bg-[#FDFBF7] overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setAbierta(estaAbierta ? null : col.id)}
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-amber-50/40 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    {col.imagen ? (
+                      <img
+                        src={col.imagen}
+                        alt={col.nombre}
+                        className="h-12 w-12 rounded-lg object-cover border border-slate-200 bg-white"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 rounded-lg border border-dashed border-slate-300 bg-white" />
+                    )}
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">{col.nombre}</p>
+                      <p className="text-xs text-slate-500">
+                        {col.producto_ids.length} productos seleccionados · {col.subtitulo}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold text-[#5C162E]">
+                    {estaAbierta ? "Ocultar" : "Editar"}
+                  </span>
+                </button>
+
+                {estaAbierta && (
+                  <div className="border-t border-slate-200 bg-white p-5 space-y-6">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <AdminInput
+                        label="Nombre"
+                        value={col.nombre}
+                        onChange={(e) => actualizarColeccion(col.id, { nombre: e.target.value })}
+                      />
+                      <AdminInput
+                        label="Subtítulo"
+                        value={col.subtitulo}
+                        onChange={(e) => actualizarColeccion(col.id, { subtitulo: e.target.value })}
+                      />
+                    </div>
+
+                    <AdminTextarea
+                      label="Descripción"
+                      filas={3}
+                      value={col.descripcion}
+                      onChange={(e) => actualizarColeccion(col.id, { descripcion: e.target.value })}
+                    />
+
+                    <div className="space-y-3">
+                      <AdminImageUpload
+                        etiqueta="Portada de la colección"
+                        urlActual={col.imagen}
+                        onSubida={(url) => actualizarColeccion(col.id, { imagen: url })}
+                      />
+                      <AdminInput
+                        label="URL de portada (manual)"
+                        value={col.imagen}
+                        onChange={(e) => actualizarColeccion(col.id, { imagen: e.target.value })}
+                        placeholder="https://..."
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-600">
+                        Productos dentro de esta colección ({col.producto_ids.length}/
+                        {MAX_PRODUCTOS_HISTORIA})
+                      </p>
+                      <div className="grid max-h-72 gap-2 overflow-y-auto rounded-lg border border-slate-200 p-3 sm:grid-cols-2">
+                        {products.map((p) => {
+                          const seleccionado = col.producto_ids.includes(p.id);
+                          return (
+                            <label
+                              key={p.id}
+                              className={[
+                                "flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-xs transition-colors",
+                                seleccionado
+                                  ? "border-amber-400 bg-amber-50/60 text-slate-900"
+                                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                              ].join(" ")}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={seleccionado}
+                                onChange={() => toggleProducto(col, p.id)}
+                                className="h-4 w-4 accent-[#5C162E]"
+                              />
+                              <img
+                                src={p.imagen}
+                                alt={p.nombre}
+                                className="h-9 w-9 shrink-0 rounded object-cover bg-slate-100"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate font-medium text-slate-900">{p.nombre}</p>
+                                <p className="text-[10px] text-slate-400 capitalize">
+                                  {p.categoria}
+                                </p>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </AdminCardBody>
         <AdminCardFooter>
           <AdminButtonSecundario
