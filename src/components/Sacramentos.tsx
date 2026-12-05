@@ -109,7 +109,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
         </Reveal>
 
         <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-5">
+          <Reveal className="lg:col-span-4">
             <div className="rounded-2xl border border-oro-500/25 bg-white p-6 shadow-sm sm:p-8">
               <h3 className="font-display text-xl text-vino-900">Cuéntanos tu idea</h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">
@@ -138,7 +138,7 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
             </div>
           </Reveal>
 
-          <Reveal delay={120} className="lg:col-span-7">
+          <Reveal delay={120} className="lg:col-span-8">
             <form
               onSubmit={enviar}
               className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xl sm:p-8"

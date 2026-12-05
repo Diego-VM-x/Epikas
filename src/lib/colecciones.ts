@@ -13,7 +13,7 @@ export interface ColeccionConfig {
 }
 
 /** Tope de productos que el administrador puede elegir por historia. */
-export const MAX_PRODUCTOS_HISTORIA = 12;
+export const MAX_PRODUCTOS_HISTORIA = 6;
 const MAX_PRODUCTOS_DEFAULT = 6;
 
 /** Copy heredado que no debe volver a mostrarse (metales, lujo, bendiciones). */
@@ -137,23 +137,31 @@ function esColeccionGuardada(valor: unknown): valor is Record<string, unknown> {
 /**
  * Mezcla las colecciones guardadas en `config_data.colecciones` sobre los valores
  * por defecto, por `id`. Ignora ids inválidos y conserva el valor por defecto
- * cuando un campo falta o queda vacío.
+ * cuando un campo falta o queda vacío. Incluye colecciones guardadas adicionales
+ * que no estén en los valores por defecto.
  */
 export function leerColecciones(config_data?: Record<string, unknown>): ColeccionConfig[] {
   const guardadas = Array.isArray(config_data?.colecciones) ? config_data.colecciones : [];
-  const porId = new Map<Categoria, Partial<Record<string, unknown>>>();
+  const porId = new Map<string, Partial<Record<string, unknown>>>();
 
   for (const entrada of guardadas) {
     if (!esColeccionGuardada(entrada)) continue;
     const id = entrada.id;
-    if (typeof id !== "string" || !IDS_VALIDOS.has(id)) continue;
-    porId.set(id as Categoria, entrada);
+    if (typeof id !== "string" || id.trim() === "") continue;
+    porId.set(id.trim(), entrada);
   }
 
-  return COLECCIONES_DEFAULT.map((defecto) => {
+  const resultado: ColeccionConfig[] = [];
+
+  // Primero las colecciones por defecto (si existen en guardadas o como defaults)
+  for (const defecto of COLECCIONES_DEFAULT) {
     const guardada = porId.get(defecto.id);
-    if (!guardada) return { ...defecto, producto_ids: [...defecto.producto_ids] };
-    return {
+    if (!guardada) {
+      resultado.push({ ...defecto, producto_ids: [...defecto.producto_ids] });
+      porId.delete(defecto.id);
+      continue;
+    }
+    resultado.push({
       id: defecto.id,
       tipo_prenda: categoriaValida(guardada.tipo_prenda) ? guardada.tipo_prenda : defecto.id,
       nombre: textoHonesto(guardada.nombre, defecto.nombre),
@@ -161,24 +169,40 @@ export function leerColecciones(config_data?: Record<string, unknown>): Coleccio
       descripcion: textoHonesto(guardada.descripcion, defecto.descripcion),
       imagen: texto(guardada.imagen, defecto.imagen),
       producto_ids: idsProductos(guardada.producto_ids, defecto.producto_ids),
-    };
-  });
+    });
+    porId.delete(defecto.id);
+  }
+
+  // Luego las colecciones adicionales guardadas que no son por defecto
+  for (const [id, guardada] of porId) {
+    const tipo = guardada.tipo_prenda;
+    resultado.push({
+      id: id as unknown as Categoria,
+      tipo_prenda: (categoriaValida(tipo) ? tipo : id) as unknown as Categoria,
+      nombre: textoHonesto(guardada.nombre, id.charAt(0).toUpperCase() + id.slice(1)),
+      subtitulo: textoHonesto(guardada.subtitulo, ""),
+      descripcion: textoHonesto(guardada.descripcion, ""),
+      imagen: texto(guardada.imagen, ""),
+      producto_ids: idsProductos(guardada.producto_ids, []),
+    });
+  }
+
+  return resultado;
 }
 
 /** Versión lista para guardar en `config_data.colecciones`. */
 export function serializarColecciones(lista: ColeccionConfig[]): ColeccionConfig[] {
-  return CATEGORIAS_COLECCION.map((id) => {
-    const defecto = COLECCIONES_DEFAULT.find((c) => c.id === id)!;
-    const actual = lista.find((c) => c.id === id);
-    const tipo = actual?.tipo_prenda;
+  return lista.map((actual) => {
+    const defecto = COLECCIONES_DEFAULT.find((c) => c.id === actual.id);
+    const tipo = actual.tipo_prenda;
     return {
-      id,
-      tipo_prenda: categoriaValida(tipo) ? tipo : id,
-      nombre: textoHonesto(actual?.nombre, defecto.nombre),
-      subtitulo: textoHonesto(actual?.subtitulo, defecto.subtitulo),
-      descripcion: textoHonesto(actual?.descripcion, defecto.descripcion),
-      imagen: texto(actual?.imagen, defecto.imagen),
-      producto_ids: idsProductos(actual?.producto_ids, defecto.producto_ids),
+      id: actual.id,
+      tipo_prenda: categoriaValida(tipo) ? tipo : (actual.id as unknown as Categoria),
+      nombre: textoHonesto(actual.nombre, defecto?.nombre ?? actual.id),
+      subtitulo: textoHonesto(actual.subtitulo, defecto?.subtitulo ?? ""),
+      descripcion: textoHonesto(actual.descripcion, defecto?.descripcion ?? ""),
+      imagen: texto(actual.imagen, defecto?.imagen ?? ""),
+      producto_ids: idsProductos(actual.producto_ids, defecto?.producto_ids ?? []),
     };
   });
 }

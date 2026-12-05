@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import { useCart } from "../contexts/CartContext";
-import { formatearPrecio, enlaceWhatsApp } from "../types";
+import { enlaceWhatsApp } from "../types";
 import { mensajeCarrito } from "../lib/whatsappMensajes";
 import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
-import { useCurrency, formatearPrecioDual } from "../contexts/CurrencyContext";
+import { useCurrency, formatearPrecioMoneda } from "../contexts/CurrencyContext";
 import { IconoCerrar, IconoBolsa, IconoExplorar, IconoWhatsApp } from "./icons";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
@@ -33,6 +33,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
     totalPrice,
     savedCount,
   } = useCart();
+  const { moneda, tasa } = useCurrency();
 
   const [toasts, setToasts] = useState<Toast[]>([]);
 
@@ -91,9 +92,9 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
     items.map((i) => ({
       producto: i.producto,
       cantidad: i.cantidad,
-      precio: formatearPrecio(i.producto.precio * i.cantidad),
+      precio: formatearPrecioMoneda(i.producto.precio * i.cantidad, moneda, tasa),
     })),
-    formatearPrecio(totalPrice),
+    formatearPrecioMoneda(totalPrice, moneda, tasa),
   );
 
   return (
@@ -217,7 +218,7 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
 
                           {/* Unit price */}
                           <p className="mt-1.5 text-xs text-stone-500">
-                            {formatearPrecio(item.producto.precio)} / pieza
+                            {formatearPrecioMoneda(item.producto.precio, moneda, tasa)} / pieza
                           </p>
 
                           {/* Quantity + Actions */}

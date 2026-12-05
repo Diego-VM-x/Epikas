@@ -7,6 +7,7 @@ import {
   serializarColecciones,
   type ColeccionConfig,
 } from "../../../../lib/colecciones";
+import type { Categoria } from "../../../../types";
 import { guardarSecciones } from "../../../../lib/firestore/config";
 import {
   AdminCard,
@@ -14,7 +15,7 @@ import {
   AdminCardBody,
   AdminCardFooter,
 } from "../../components/AdminCard";
-import { AdminButtonSecundario } from "../../components/AdminButton";
+import { AdminButton, AdminButtonSecundario } from "../../components/AdminButton";
 import { AdminImageUpload } from "../../components/AdminImageUpload";
 import { AdminInput, AdminTextarea } from "../../components/AdminInput";
 import {
@@ -27,6 +28,7 @@ import { AdminContent, AdminVistaEncabezado } from "../../layout/AdminContent";
 /**
  * Editor de la sección Colecciones de la portada.
  * Edita eyebrow, title y las colecciones (nombre, subtítulo, descripción, portada y productos).
+ * Permite crear y eliminar colecciones dinámicamente. Máximo 6 productos por colección.
  */
 export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string) => void }) {
   const { sections, updateSectionConfig } = usePageSections();
@@ -34,10 +36,11 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [abierta, setAbierta] = useState<string | null>(null);
+  const [nuevaColeccion, setNuevaColeccion] = useState<ColeccionConfig | null>(null);
 
   const seccion = sections.find((s) => s.component_name === "Colecciones");
   const config = (seccion?.config_data ?? {}) as Record<string, unknown>;
-  const colecciones = leerColecciones(config);
+  let colecciones = leerColecciones(config);
 
   const actualizarTexto = useCallback(
     (key: string, valor: string) => {
@@ -53,11 +56,25 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
     (id: string, cambios: Partial<ColeccionConfig>) => {
       setError(null);
       const actualizadas = colecciones.map((c) => (c.id === id ? { ...c, ...cambios } : c));
+      colecciones = actualizadas;
       const next = { ...config, colecciones: serializarColecciones(actualizadas) };
       void updateSectionConfig(seccion?.id ?? "", next);
       onAviso("Colección actualizada");
     },
     [colecciones, config, seccion?.id, updateSectionConfig, onAviso],
+  );
+
+  const eliminarColeccion = useCallback(
+    (id: string) => {
+      setError(null);
+      const siguiente = colecciones.filter((c) => c.id !== id);
+      if (abierta === id) setAbierta(null);
+      colecciones = siguiente;
+      const next = { ...config, colecciones: serializarColecciones(siguiente) };
+      void updateSectionConfig(seccion?.id ?? "", next);
+      onAviso("Colección eliminada");
+    },
+    [colecciones, config, seccion?.id, updateSectionConfig, abierta, onAviso],
   );
 
   const toggleProducto = useCallback(
@@ -74,6 +91,26 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
     },
     [actualizarColeccion],
   );
+
+  const crearColeccion = useCallback(() => {
+    setError(null);
+    const id = `coleccion-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const nueva = {
+      id,
+      tipo_prenda: "detalles" as Categoria,
+      nombre: "Nueva colección",
+      subtitulo: "",
+      descripcion: "",
+      imagen: "",
+      producto_ids: [],
+    } as unknown as ColeccionConfig;
+    setNuevaColeccion(nueva);
+    colecciones = [...colecciones, nueva];
+    const next = { ...config, colecciones: serializarColecciones(colecciones) };
+    void updateSectionConfig(seccion?.id ?? "", next);
+    setAbierta(id);
+    onAviso("Nueva colección creada");
+  }, [colecciones, config, seccion?.id, updateSectionConfig, onAviso]);
 
   const guardarTodo = useCallback(async () => {
     setGuardando(true);
@@ -168,9 +205,25 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs font-semibold text-[#5C162E]">
-                    {estaAbierta ? "Ocultar" : "Editar"}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {estaAbierta ? (
+                      <span className="text-xs font-semibold text-[#5C162E]">Ocultar</span>
+                    ) : (
+                      <span className="text-xs font-semibold text-[#5C162E]">Editar</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        eliminarColeccion(col.id);
+                      }}
+                      className="h-7 w-7 flex items-center justify-center rounded-full border border-rose-500/40 text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors"
+                      title="Eliminar colección"
+                      aria-label="Eliminar colección"
+                    >
+                      ×
+                    </button>
+                  </div>
                 </button>
 
                 {estaAbierta && (
@@ -230,6 +283,9 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
                               <input
                                 type="checkbox"
                                 checked={seleccionado}
+                                disabled={
+                                  !seleccionado && col.producto_ids.length >= MAX_PRODUCTOS_HISTORIA
+                                }
                                 onChange={() => toggleProducto(col, p.id)}
                                 className="h-4 w-4 accent-[#5C162E]"
                               />
@@ -254,6 +310,14 @@ export default function ColeccionesEditor({ onAviso }: { onAviso: (texto: string
               </div>
             );
           })}
+
+          <button
+            type="button"
+            onClick={crearColeccion}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-[#FDFBF7]/50 px-5 py-4 text-sm font-semibold text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-oro-700 transition-colors"
+          >
+            +<span>Agregar colección</span>
+          </button>
         </AdminCardBody>
         <AdminCardFooter>
           <AdminButtonSecundario

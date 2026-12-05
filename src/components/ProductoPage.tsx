@@ -8,9 +8,10 @@ import { useCart } from "../contexts/CartContext";
 import { slugDe } from "../lib/catalogo";
 import { urlImagen, urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import { incrementarMetrica } from "../lib/metricas";
-import { enlaceWhatsApp, formatearPrecio, nombreCategoria } from "../types";
+import { enlaceWhatsApp, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { SITE_URL } from "../lib/config";
+import { useCurrency, formatearPrecioMoneda } from "../contexts/CurrencyContext";
 import Footer from "./Footer";
 import { BotonPrincipal, EnlaceWhatsApp } from "./Botones";
 import { IconoBolsa, IconoWhatsApp } from "./icons";
@@ -56,6 +57,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
   const { addItem } = useCart();
+  const { moneda, tasa } = useCurrency();
   const [indice, setIndice] = useState(0);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
@@ -114,7 +116,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
     offers: {
       "@type": "Offer",
       price: precioUnitario,
-      priceCurrency: "VES",
+      priceCurrency: moneda,
       availability:
         producto.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       url: `${SITE_URL}/catalogo/${slug}`,
@@ -362,7 +364,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
                         {extra !== 0 && (
                           <span className="ml-1 font-normal text-stone-500">
                             {extra > 0 ? "+" : "−"}
-                            {formatearPrecio(Math.abs(extra))}
+                            {formatearPrecioMoneda(Math.abs(extra), moneda, tasa)}
                           </span>
                         )}
                       </button>
@@ -463,7 +465,11 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
                 </BotonPrincipal>
                 <EnlaceWhatsApp
                   href={enlaceWhatsApp(
-                    mensajeDetalle(producto.nombre, formatearPrecio(precio), cantidad),
+                    mensajeDetalle(
+                      producto.nombre,
+                      formatearPrecioMoneda(precio, moneda, tasa),
+                      cantidad,
+                    ),
                   )}
                   className="w-full"
                 >
@@ -506,7 +512,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
                     className="aspect-[3/4] w-full rounded-md object-cover transition group-hover:scale-[1.02]"
                   />
                   <p className="mt-2 truncate text-sm font-semibold text-vino-900">{p.nombre}</p>
-                  <p className="text-xs text-stone-600">{formatearPrecio(p.precio)}</p>
+                  <p className="text-xs text-stone-600">
+                    {formatearPrecioMoneda(p.precio, moneda, tasa)}
+                  </p>
                 </Link>
               ))}
             </div>
@@ -528,7 +536,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
         className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t border-oro-400/30 bg-white/95 px-4 py-3 backdrop-blur sm:hidden"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <span className="text-sm font-semibold text-vino-900">{formatearPrecio(precio)}</span>
+        <span className="text-sm font-semibold text-vino-900">
+          {formatearPrecioMoneda(precio, moneda, tasa)}
+        </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -541,7 +551,11 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
           </button>
           <a
             href={enlaceWhatsApp(
-              mensajeDetalle(producto.nombre, formatearPrecio(precio), cantidad),
+              mensajeDetalle(
+                producto.nombre,
+                formatearPrecioMoneda(precio, moneda, tasa),
+                cantidad,
+              ),
             )}
             target="_blank"
             rel="noreferrer"

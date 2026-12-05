@@ -4,12 +4,12 @@ import {
   CATEGORIAS,
   MATERIAL_GRUPOS,
   OCASIONES,
-  formatearPrecio,
   nombreCategoria,
   enlaceWhatsApp,
   type MaterialGrupo,
   type Ocasion,
 } from "../types";
+import { useCurrency, formatearPrecioMoneda } from "../contexts/CurrencyContext";
 import {
   ordenarProductos,
   type Calificaciones,
@@ -664,6 +664,7 @@ function Tarjeta({
   onToggleFavorito: () => void;
 }) {
   const { addItem } = useCart();
+  const { moneda, tasa } = useCurrency();
   const [confirmando, setConfirmando] = useState(false);
   const [cantidadSeleccionada, setCantidadSeleccionada] = useState(1);
 
@@ -889,7 +890,7 @@ function Tarjeta({
                     cantidad,
                     producto.nombre,
                     producto.material,
-                    formatearPrecio(producto.precio),
+                    formatearPrecioMoneda(producto.precio, moneda, tasa),
                   ),
                 )}
                 target="_blank"

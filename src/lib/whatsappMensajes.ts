@@ -1,4 +1,8 @@
-/** Textos canónicos de WhatsApp. Reglas: voz clara, sin emojis y con una pregunta concreta. */
+/**
+ * Textos canónicos de WhatsApp.
+ * Reglas: voz clara, emojis compatibles (📱 💬 que WhatsApp renderiza sin problemas)
+ * y una pregunta concreta. Se evitan caracteres raros que se vean como �.
+ */
 
 export interface ItemCarritoMensaje {
   producto: { nombre: string; material: string };
@@ -22,15 +26,15 @@ export interface DatosSacramento {
 }
 
 export function mensajeEncargo(ocasion?: string): string {
-  return `Hola Epikas, me gustaría un encargo personalizado. ¿Podrían ayudarme a elegir la pieza y el grabado?${ocasion ? ` Mi ocasión es: ${ocasion}.` : ""}`;
+  return `📱 Hola Epikas, me gustaría un encargo personalizado. ¿Podrían ayudarme a elegir la pieza y el grabado?${ocasion ? ` Mi ocasión es: ${ocasion}.` : ""}`;
 }
 
 export function mensajePiezaDestacada(nombre: string): string {
-  return `Hola Epikas, me interesa *${nombre}*. ¿Está disponible y cuánto tarda el envío a Venezuela?`;
+  return `📱 Hola Epikas, me interesa *${nombre}*. ¿Está disponible y cuánto tarda el envío a Venezuela?`;
 }
 
 export function mensajeObsequio(): string {
-  return "Hola Epikas, quiero consultar un obsequio para un sacramento (bautizo / comunión / boda). ¿Me ayudan a elegir la pieza y el grabado?";
+  return "💬 Hola Epikas, quiero consultar un obsequio para un sacramento (bautizo / comunión / boda). ¿Me ayudan a elegir la pieza y el grabado?";
 }
 
 export function mensajePedido(
@@ -39,12 +43,12 @@ export function mensajePedido(
   material: string,
   precio: string,
 ): string {
-  return `Hola Epikas, quisiera pedir ${cantidad} × *${nombre}* (${material}, ${precio}). ¿Me confirman disponibilidad y costo de envío? Gracias.`;
+  return `📱 Hola Epikas, quisiera pedir ${cantidad} × *${nombre}* (${material}, ${precio}). ¿Me confirman disponibilidad y costo de envío? Gracias.`;
 }
 
 export function mensajeDetalle(nombre: string, precio: string, cantidad: number): string {
   const pieza = cantidad === 1 ? "pieza" : "piezas";
-  return `Hola Epikas, me interesa *${nombre}* (${precio}). Quisiera ${cantidad} ${pieza}. ¿La tienen disponible?`;
+  return `📱 Hola Epikas, me interesa *${nombre}* (${precio}). Quisiera ${cantidad} ${pieza}. ¿La tienen disponible?`;
 }
 
 export function mensajeCarrito(items: ItemCarritoMensaje[], total: string): string {
@@ -52,7 +56,7 @@ export function mensajeCarrito(items: ItemCarritoMensaje[], total: string): stri
     (i) => `• ${i.producto.nombre} (${i.producto.material}) ×${i.cantidad} — ${i.precio}`,
   );
   return [
-    "Hola Epikas, quisiera confirmar este pedido:",
+    "📱 Hola Epikas, quisiera confirmar este pedido:",
     "",
     ...lineas,
     "",
@@ -63,12 +67,12 @@ export function mensajeCarrito(items: ItemCarritoMensaje[], total: string): stri
 }
 
 export function mensajeAsesor(): string {
-  return "Hola Epikas, quisiera hablar con el asesor sobre un encargo personalizado.";
+  return "💬 Hola Epikas, quisiera hablar con el asesor sobre un encargo personalizado.";
 }
 
 export function mensajeSacramento(d: DatosSacramento): string {
   return [
-    "Hola Epikas, quisiera cotizar un encargo personalizado:",
+    "📱 Hola Epikas, quisiera cotizar un encargo personalizado:",
     "",
     `• Motivo: ${d.motivo ?? d.sacramento ?? "A definir"}${d.categoria ? ` (${d.categoria})` : ""}`,
     `• Tipo de prenda: ${d.tipoPrenda ?? "A definir"}`,

@@ -187,7 +187,7 @@ export default function Header({
     accion();
   };
 
-  const monedaActual = moneda === "USD" ? "USD $" : "Bs.";
+  const monedaActual = moneda === "USD" ? "$" : "Bs.";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">

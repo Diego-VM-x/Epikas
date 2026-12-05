@@ -45,6 +45,36 @@ const formatearNumero = (valor: number): string =>
     maximumFractionDigits: 2,
   });
 
+/** Convierte un precio en USD a su par en VES usando la tasa vigente (o la fallback). */
+export function convertirTasa(
+  precioUSD: number,
+  tasa: number | null,
+): { usd: number; ves: number } {
+  const usd = numeroSeguro(precioUSD);
+  const efectiva = esTasaValida(tasa) ? tasa : TASA_VES_FALLBACK;
+  const convertido = usd * efectiva;
+  const ves = Number.isFinite(convertido) ? Math.round(convertido * 100) / 100 : 0;
+  return { usd, ves };
+}
+
+/**
+ * Formatea un precio en USD según la moneda seleccionada.
+ * - USD: "$5.00 USD"
+ * - VES: "Bs. 182,50"
+ * Sirve tanto para la UI (panel, catálogo, carrito, favoritos) como para los
+ * mensajes de WhatsApp, garantizando que la moneda elegida se mantenga en cualquier vista.
+ */
+export function formatearPrecioMoneda(
+  precioUSD: number,
+  moneda: "USD" | "VES",
+  tasa: number | null,
+): string {
+  const { usd, ves } = convertirTasa(precioUSD, tasa);
+  const textoUSD = `$${formatearNumero(usd)} USD`;
+  const textoVES = `Bs. ${formatearNumero(ves)}`;
+  return moneda === "USD" ? textoUSD : textoVES;
+}
+
 function monedaInicial(): "USD" | "VES" {
   try {
     const guardada = localStorage.getItem(STORAGE_KEY);
@@ -107,16 +137,7 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     setMoneda((prev) => (prev === "USD" ? "VES" : "USD"));
   }, []);
 
-  const convertir = useCallback(
-    (precioUSD: number) => {
-      const usd = numeroSeguro(precioUSD);
-      const efectiva = esTasaValida(tasa) ? tasa : TASA_VES_FALLBACK;
-      const convertido = usd * efectiva;
-      const ves = Number.isFinite(convertido) ? Math.round(convertido * 100) / 100 : 0;
-      return { usd, ves };
-    },
-    [tasa],
-  );
+  const convertir = useCallback((precioUSD: number) => convertirTasa(precioUSD, tasa), [tasa]);
 
   return (
     <CurrencyContext.Provider value={{ moneda, toggle, tasa, cargando, error, convertir }}>

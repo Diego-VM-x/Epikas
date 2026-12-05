@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useCurrency, formatearPrecioMoneda } from "../../../../contexts/CurrencyContext";
 import { IconoCaja, IconoMas } from "../../../../components/icons";
 import { useProductos } from "../../../../hooks/useProductos";
 import type { Producto } from "../../../../types";
@@ -27,6 +28,7 @@ import { AdminEmpty } from "../../components/AdminEmpty";
 export default function CatalogoIndex({ onAviso }: { onAviso: (texto: string) => void }) {
   const navigate = useNavigate();
   const { productos, loading, eliminarProducto } = useProductos();
+  const { moneda, tasa } = useCurrency();
   const [busqueda, setBusqueda] = useState("");
   const [categoria, setCategoria] = useState<"todos" | (typeof CATEGORIAS)[number]["id"]>("todos");
   const [idBorrando, setIdBorrando] = useState<string | null>(null);
@@ -133,7 +135,7 @@ export default function CatalogoIndex({ onAviso }: { onAviso: (texto: string) =>
                   <p className="truncate text-sm font-medium text-slate-900">{p.nombre}</p>
                   <p className="truncate text-[11px] text-slate-500">
                     {nombreCategoria(p.categoria)} ·{p.stock === 0 ? "Agotado" : `Stock ${p.stock}`}{" "}
-                    · Bs. {p.precio.toLocaleString("es-VE", { minimumFractionDigits: 2 })}
+                    · {formatearPrecioMoneda(p.precio, moneda, tasa)}
                   </p>
                 </div>
                 <div className="flex gap-1">
