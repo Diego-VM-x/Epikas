@@ -420,6 +420,7 @@ export default function App() {
             <Route path="/terminos" element={<AppContent />} />
             <Route path="/catalogo" element={<AppContent />} />
             <Route path="/catalogo/:slug" element={<AppContent />} />
+            <Route path="/carrito" element={<AppContent />} />
             <Route
               path="/admin/*"
               element={

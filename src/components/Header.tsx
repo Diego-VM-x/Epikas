@@ -199,7 +199,7 @@ export default function Header({
         {/* Una sola fila: marca + navegación a la izquierda, acciones a la derecha.
             El bloque de acciones nunca encoge (shrink-0), de modo que el carrito
             queda siempre visible; la navegación es lo único que cede espacio. */}
-        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center gap-2 px-5 sm:h-20 sm:px-7 lg:h-[5.5rem] lg:gap-4 lg:px-8 2xl:max-w-[1600px] 2xl:px-10">
+        <div className="relative mx-auto flex h-16 w-full max-w-[1240px] items-center gap-1.5 px-3 sm:h-20 sm:gap-2 sm:px-7 lg:h-[5.5rem] lg:gap-4 lg:px-8 2xl:max-w-[1600px] 2xl:px-10">
           {/* Marca: escudo + wordmark, siempre a la IZQUIERDA */}
           <button
             type="button"

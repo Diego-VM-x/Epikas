@@ -39,6 +39,7 @@ export default function OrdenSecciones({ onAviso }: { onAviso: (texto: string) =
 
   const handleToggle = (id: string) => {
     setError(null);
+    setOrden((prev) => prev.map((s) => (s.id === id ? { ...s, is_active: !s.is_active } : s)));
     toggleSection(id);
     onAviso("Sección actualizada");
   };
