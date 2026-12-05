@@ -1,6 +1,5 @@
 import { IconoCerrar, IconoCorazonFill, IconoCorazonOutline, IconoExplorar } from "./icons";
 import type { Producto } from "../types";
-import { formatearPrecio } from "../types";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";

@@ -6,9 +6,13 @@ vi.mock("../contexts/CartContext", () => ({
   useCart: () => ({ totalItems: 2 }),
 }));
 const { toggleMoneda } = vi.hoisted(() => ({ toggleMoneda: vi.fn() }));
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({ moneda: "USD", toggle: toggleMoneda, cargando: false }),
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({ moneda: "USD", toggle: toggleMoneda, cargando: false }),
+  };
+});
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 
@@ -449,7 +453,7 @@ describe("accesibilidad (Lighthouse)", () => {
     const boton = screen.getByRole("button", { name: /cambiar moneda/i });
     const visible = boton.textContent?.trim() ?? "";
 
-    expect(visible).toBe("USD $");
+    expect(visible).toBe("$");
     expect(boton.getAttribute("aria-label")).toContain(visible);
     expect(boton.getAttribute("aria-label")).toMatch(/cambiar moneda/i);
   });

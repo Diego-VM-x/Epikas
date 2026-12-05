@@ -2,15 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("../contexts/CartContext", () => ({ useCart: () => ({ addItem: vi.fn() }) }));
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({
-    moneda: "USD",
-    toggle: vi.fn(),
-    cargando: false,
-    convertir: (n: number) => n,
-  }),
-  formatearPrecioDual: () => ({ grande: "$549.00", pequeño: "Bs. 20.038,50" }),
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => n,
+    }),
+    formatearPrecioDual: () => ({ grande: "$549.00", pequeño: "Bs. 20.038,50" }),
+  };
+});
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
 vi.mock("../lib/firebase", () => ({ auth: {}, db: {} }));
 vi.mock("../components/Reveal", async () => {

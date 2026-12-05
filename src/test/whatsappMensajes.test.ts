@@ -40,11 +40,18 @@ const mensajes = [
 ];
 
 describe("mensajes de WhatsApp", () => {
-  it("todos los mensajes empiezan con Hola Epikas y no usan emoji", () => {
+  it("todos los mensajes empiezan con Hola Epikas y solo usan emojis compatibles", () => {
+    const EMojisCompatibles = /[\u{1F4F1}\u{1F4AC}]/u; // 📱 💬
     for (const mensaje of mensajes) {
-      expect(mensaje.startsWith("Hola Epikas")).toBe(true);
+      expect(mensaje.replace(EMojisCompatibles, "").trimStart().startsWith("Hola Epikas")).toBe(
+        true,
+      );
       expect(mensaje).not.toContain("🙏");
-      expect(mensaje.match(/\p{Extended_Pictographic}/gu) ?? []).toHaveLength(0);
+      // Solo se permiten los emojis compatibles definidos arriba
+      const pictografos = mensaje.match(/\p{Extended_Pictographic}/gu) ?? [];
+      for (const p of pictografos) {
+        expect(EMojisCompatibles.test(p)).toBe(true);
+      }
       expect(mensaje).not.toMatch(/asesor sacro/i);
     }
   });

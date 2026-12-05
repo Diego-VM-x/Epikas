@@ -172,6 +172,49 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: "admin_editar_site_config",
+        description: "Actualiza la configuración global del sitio en site_config.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string", description: "ID del documento (default: main)" },
+            config_data: { type: "object" },
+          },
+          required: ["config_data"],
+        },
+      },
+      {
+        name: "admin_crear_seccion",
+        description: "Crea una nueva sección de la landing en page_sections.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            component_name: {
+              type: "string",
+              enum: ["Portada", "Colecciones", "Catalogo", "Sacramentos", "Nosotros"],
+            },
+            config_data: { type: "object" },
+            order_index: { type: "number" },
+            is_active: { type: "boolean" },
+          },
+          required: ["component_name", "config_data"],
+        },
+      },
+      {
+        name: "admin_eliminar_seccion",
+        description: "Elimina una sección de la landing por su ID.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string" },
+          },
+          required: ["id"],
+        },
+      },
+      {
         name: "admin_listar_top_productos",
         description:
           "Lista los productos más destacados por una métrica (vistas, clicks, favoritos).",
@@ -412,6 +455,18 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const resultado = await editarSeccion(a);
     return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
   }
+  if (name === "admin_editar_site_config") {
+    const resultado = await editarSiteConfig(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_crear_seccion") {
+    const resultado = await crearSeccion(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_eliminar_seccion") {
+    const resultado = await eliminarSeccion(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
 
   return {
     content: [
@@ -502,6 +557,44 @@ async function editarSeccion(args: Record<string, unknown>): Promise<unknown> {
     },
     { merge: true },
   );
+  return { ok: true, id };
+}
+
+async function editarSiteConfig(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const id = String(args.id ?? "main");
+  await db.collection("site_config").doc(id).set(
+    {
+      config_data: args.config_data,
+      actualizadoEn: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+  return { ok: true, id };
+}
+
+async function crearSeccion(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const component_name = String(args.component_name);
+  const id = `sec-${slugify(component_name)}-${Date.now().toString(36)}`;
+  await db
+    .collection("page_sections")
+    .doc(id)
+    .set({
+      component_name,
+      config_data: args.config_data ?? {},
+      order_index: Number(args.order_index ?? 0),
+      is_active: args.is_active !== false,
+      creadoEn: FieldValue.serverTimestamp(),
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  return { ok: true, id };
+}
+
+async function eliminarSeccion(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const id = String(args.id);
+  await db.collection("page_sections").doc(id).delete();
   return { ok: true, id };
 }
 

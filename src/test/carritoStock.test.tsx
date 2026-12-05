@@ -70,10 +70,14 @@ vi.mock(import("../contexts/CartContext"), async (importOriginal) => {
   };
 });
 
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({ moneda: "USD", toggle: vi.fn(), cargando: false }),
-  formatearPrecioDual: () => "Bs. 1.098,00",
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({ moneda: "USD", toggle: vi.fn(), cargando: false }),
+    formatearPrecioDual: () => "Bs. 1.098,00",
+  };
+});
 
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 

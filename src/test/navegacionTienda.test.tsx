@@ -5,15 +5,19 @@ import { MemoryRouter } from "react-router-dom";
 vi.mock("../contexts/CartContext", () => ({
   useCart: () => ({ addItem: vi.fn(), items: [], totalItems: 0 }),
 }));
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({
-    moneda: "USD",
-    toggle: vi.fn(),
-    cargando: false,
-    convertir: (n: number) => n,
-  }),
-  formatearPrecioDual: () => ({ grande: "$1.00", pequeño: "Bs. 1,00" }),
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => n,
+    }),
+    formatearPrecioDual: () => ({ grande: "$1.00", pequeño: "Bs. 1,00" }),
+  };
+});
 vi.mock("../hooks/useProductos", () => ({
   useProductos: vi.fn(() => ({ productos: [], loading: false })),
 }));

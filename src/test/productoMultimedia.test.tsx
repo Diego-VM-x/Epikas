@@ -22,15 +22,19 @@ vi.mock("../contexts/AuthContext", () => ({
     user: { id: "u-1", uid: "u-1", email: "marta@example.com", nombre: "Marta" },
   }),
 }));
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({
-    moneda: "USD",
-    toggle: vi.fn(),
-    cargando: false,
-    convertir: (n: number) => n,
-  }),
-  formatearPrecioDual: (n: number) => ({ grande: `$${n}.00`, pequeño: `Bs. ${n}` }),
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => n,
+    }),
+    formatearPrecioDual: (n: number) => ({ grande: `$${n}.00`, pequeño: `Bs. ${n}` }),
+  };
+});
 vi.mock("../hooks/useProductos", () => ({ useProductos: vi.fn() }));
 vi.mock("firebase/firestore", () => ({
   collection: vi.fn(),

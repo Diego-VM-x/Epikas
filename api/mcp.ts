@@ -299,6 +299,104 @@ function crearServidorMCP(): Server {
           required: ["key"],
         },
       },
+      {
+        name: "subir_producto_con_foto",
+        description:
+          "Crea un producto en Firestore con su imagen ya subida a Tigris (URL pública). Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID admin (opcional si hay MCP_ADMIN_UID)" },
+            nombre: { type: "string" },
+            categoria: {
+              type: "string",
+              enum: [
+                "rosarios",
+                "pulseras",
+                "collares",
+                "aretes",
+                "anillos",
+                "sets",
+                "dijes",
+                "decenarios",
+                "cadenas",
+              ],
+            },
+            precio: { type: "number" },
+            material: { type: "string" },
+            descripcion: { type: "string" },
+            imagen: { type: "string", description: "URL pública de la imagen ya subida a Tigris" },
+            imagenes: { type: "array", items: { type: "string" } },
+            stock: { type: "number" },
+            destacado: { type: "boolean" },
+            nuevo: { type: "boolean" },
+            favorito: { type: "boolean" },
+            activo: { type: "boolean" },
+          },
+          required: ["nombre", "categoria", "precio", "material", "descripcion", "imagen"],
+        },
+      },
+      {
+        name: "editar_site_config",
+        description:
+          "Actualiza la configuración global del sitio (colores, fuentes, WhatsApp, etc.) en site_config. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: {
+              type: "string",
+              description: "ID del documento de configuración (default: main)",
+            },
+            config_data: { type: "object" },
+          },
+          required: ["config_data"],
+        },
+      },
+      {
+        name: "editar_portada",
+        description:
+          "Actualiza la configuración de portada en portada_config/main. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            datos: { type: "object" },
+          },
+          required: ["datos"],
+        },
+      },
+      {
+        name: "crear_seccion",
+        description:
+          "Crea una nueva sección de la landing (hero, categorías, contacto, etc.) en page_sections. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            component_name: {
+              type: "string",
+              enum: ["Portada", "Colecciones", "Catalogo", "Sacramentos", "Nosotros"],
+            },
+            config_data: { type: "object" },
+            order_index: { type: "number" },
+            is_active: { type: "boolean" },
+          },
+          required: ["component_name", "config_data"],
+        },
+      },
+      {
+        name: "eliminar_seccion",
+        description: "Elimina una sección de la landing por su ID. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            id: { type: "string" },
+          },
+          required: ["id"],
+        },
+      },
     ],
   }));
 
@@ -477,6 +575,86 @@ function crearServidorMCP(): Server {
           }
           await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
           resultado = { ok: true, key };
+          break;
+        }
+        case "subir_producto_con_foto": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const nombre = String(input.nombre);
+          const slug = slugify(nombre);
+          const data: Record<string, unknown> = {
+            nombre,
+            slug,
+            categoria: String(input.categoria),
+            precio: Number(input.precio ?? 0),
+            material: String(input.material),
+            descripcion: String(input.descripcion),
+            imagen: String(input.imagen),
+            imagenes: Array.isArray(input.imagenes)
+              ? input.imagenes.filter((x): x is string => typeof x === "string")
+              : [String(input.imagen)],
+            stock: Number(input.stock ?? 5),
+            destacado: !!input.destacado,
+            nuevo: !!input.nuevo,
+            favorito: !!input.favorito,
+            activo: input.activo !== false,
+            creadoEn: FieldValue.serverTimestamp(),
+            actualizadoEn: FieldValue.serverTimestamp(),
+          };
+          const ref = await db.collection("productos").add(data);
+          resultado = { ok: true, id: ref.id, slug, nombre };
+          break;
+        }
+        case "editar_site_config": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const id = String(input.id ?? "main");
+          await db.collection("site_config").doc(id).set(
+            {
+              config_data: input.config_data,
+              actualizadoEn: FieldValue.serverTimestamp(),
+            },
+            { merge: true },
+          );
+          resultado = { ok: true, id };
+          break;
+        }
+        case "editar_portada": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          await db
+            .collection("portada_config")
+            .doc("main")
+            .set(
+              {
+                ...(input.datos as Record<string, unknown>),
+                actualizadoEn: FieldValue.serverTimestamp(),
+              },
+              { merge: true },
+            );
+          resultado = { ok: true };
+          break;
+        }
+        case "crear_seccion": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const component_name = String(input.component_name);
+          const id = `sec-${slugify(component_name)}-${Date.now().toString(36)}`;
+          await db
+            .collection("page_sections")
+            .doc(id)
+            .set({
+              component_name,
+              config_data: input.config_data ?? {},
+              order_index: Number(input.order_index ?? 0),
+              is_active: input.is_active !== false,
+              creadoEn: FieldValue.serverTimestamp(),
+              actualizadoEn: FieldValue.serverTimestamp(),
+            });
+          resultado = { ok: true, id };
+          break;
+        }
+        case "eliminar_seccion": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const id = String(input.id);
+          await db.collection("page_sections").doc(id).delete();
+          resultado = { ok: true, id };
           break;
         }
         default:

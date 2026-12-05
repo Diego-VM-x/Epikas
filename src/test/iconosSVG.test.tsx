@@ -3,15 +3,19 @@ import { cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("../lib/firebase", () => ({ auth: { currentUser: null }, db: {} }));
 vi.mock("../lib/analytics", () => ({ trackEvent: vi.fn() }));
-vi.mock("../contexts/CurrencyContext", () => ({
-  useCurrency: () => ({
-    moneda: "USD",
-    toggle: vi.fn(),
-    cargando: false,
-    convertir: (n: number) => n,
-  }),
-  formatearPrecioDual: (n: number) => ({ grande: `$${n}`, pequeño: `Bs. ${n}` }),
-}));
+vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CurrencyContext")>();
+  return {
+    ...actual,
+    useCurrency: () => ({
+      moneda: "USD",
+      toggle: vi.fn(),
+      cargando: false,
+      convertir: (n: number) => n,
+    }),
+    formatearPrecioDual: (n: number) => ({ grande: `$${n}`, pequeño: `Bs. ${n}` }),
+  };
+});
 vi.mock("../contexts/CartContext", () => ({
   useCart: () => ({
     addItem: vi.fn(),
