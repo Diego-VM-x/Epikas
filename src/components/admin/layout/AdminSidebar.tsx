@@ -31,31 +31,17 @@ const DOMINIOS: {
     icono: IconoCaja,
     rutas: [
       { label: "Productos", path: "/admin/catalogo/productos", vista: "catalogo-index" },
-      {
-        label: "Editor de producto",
-        path: "/admin/catalogo/producto/nuevo",
-        vista: "producto-editor",
-      },
-      { label: "Textos del catálogo", path: "/admin/catalogo/textos", vista: "textos-catalogo" },
+      { label: "Galería Tigris", path: "/admin/imagenes", vista: "imagenes-tigris" },
     ],
   },
   {
-    id: "imagenes",
-    label: "Imágenes",
-    icono: IconoSubir,
-    rutas: [{ label: "Galería Tigris", path: "/admin/imagenes", vista: "imagenes-tigris" }],
-  },
-  {
-    id: "configuracion",
-    label: "Configuración",
-    icono: IconoCaja,
-    rutas: [{ label: "Datos de marca", path: "/admin/configuracion", vista: "config-global" }],
-  },
-  {
     id: "marketing",
-    label: "Marketing",
+    label: "Negocio",
     icono: IconoGema,
-    rutas: [{ label: "Métricas", path: "/admin/marketing/metricas", vista: "metricas" }],
+    rutas: [
+      { label: "Métricas", path: "/admin/marketing/metricas", vista: "metricas" },
+      { label: "Datos de marca", path: "/admin/configuracion", vista: "config-global" },
+    ],
   },
 ];
 
