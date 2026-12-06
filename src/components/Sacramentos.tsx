@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { usePageSections } from "../hooks/usePageSections";
 import Reveal from "./Reveal";
+import TextoEditable from "./TextoEditable";
 import { IconoCheck, IconoEnviar, IconoWhatsApp } from "./icons";
 import { enlaceWhatsApp } from "../types";
 import { mensajeAsesor, mensajeSacramento } from "../lib/whatsappMensajes";
@@ -47,6 +49,12 @@ interface SacramentosProps {
 }
 
 export default function Sacramentos({ config_data }: SacramentosProps) {
+  const { sections, updateSectionConfig } = usePageSections();
+  const seccion = sections.find((s) => s.component_name === "Sacramentos");
+  const guardarCampo = async (clave: string, valor: string) => {
+    if (!seccion) return;
+    await updateSectionConfig(seccion.id, { ...(seccion.config_data ?? {}), [clave]: valor });
+  };
   const texto = (clave: string, valor: string) =>
     typeof config_data?.[clave] === "string" ? (config_data[clave] as string) : valor;
 
@@ -97,14 +105,23 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <Reveal className="mx-auto max-w-3xl text-center">
           <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-oro-700">
-            {eyebrow}
+            <TextoEditable valor={eyebrow} onGuardar={(v) => guardarCampo("eyebrow", v)} />
           </span>
           <h2 className="mt-3 font-display text-[clamp(1.9rem,4vw,3.25rem)] leading-tight text-stone-900">
-            {title}{" "}
-            <span className="italic-gold font-serif lowercase text-oro-600">{titleHighlight}</span>
+            <TextoEditable valor={title} onGuardar={(v) => guardarCampo("title", v)} />{" "}
+            <span className="italic-gold font-serif lowercase text-oro-600">
+              <TextoEditable
+                valor={titleHighlight}
+                onGuardar={(v) => guardarCampo("title_highlight", v)}
+              />
+            </span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
-            {description}
+            <TextoEditable
+              valor={description}
+              multiline
+              onGuardar={(v) => guardarCampo("description", v)}
+            />
           </p>
         </Reveal>
 

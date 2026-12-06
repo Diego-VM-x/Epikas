@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
+import { usePageSections } from "../hooks/usePageSections";
 import Reveal from "./Reveal";
+import TextoEditable from "./TextoEditable";
 import { IconoBendicion, IconoCaja, IconoGema, IconoRombo, IconoRosario } from "./icons";
 
 interface Valor {
@@ -44,6 +46,12 @@ interface NosotrosProps {
 }
 
 export default function Nosotros({ config_data }: NosotrosProps) {
+  const { sections, updateSectionConfig } = usePageSections();
+  const seccion = sections.find((s) => s.component_name === "Nosotros");
+  const guardarCampo = async (clave: string, valor: string) => {
+    if (!seccion) return;
+    await updateSectionConfig(seccion.id, { ...(seccion.config_data ?? {}), [clave]: valor });
+  };
   const eyebrow =
     typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "Nuestra promesa";
   const titleLine1 =
@@ -79,26 +87,40 @@ export default function Nosotros({ config_data }: NosotrosProps) {
               <IconoRombo className="h-2 w-2 text-oro-400" />
               <span className="h-px w-12 bg-oro-400/60" />
               <p className="text-[11px] font-medium uppercase tracking-[0.38em] text-oro-300">
-                {eyebrow}
+                <TextoEditable valor={eyebrow} onGuardar={(v) => guardarCampo("eyebrow", v)} />
               </p>
             </div>
 
             <h2 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-5xl">
-              {titleLine1}
+              <TextoEditable valor={titleLine1} onGuardar={(v) => guardarCampo("title_line1", v)} />
               <br />
               una{" "}
-              <span className="font-quote font-medium italic text-oro-300">{titleHighlight}</span>
+              <span className="font-quote font-medium italic text-oro-300">
+                <TextoEditable
+                  valor={titleHighlight}
+                  onGuardar={(v) => guardarCampo("title_highlight", v)}
+                />
+              </span>
             </h2>
 
-            <p className="mt-6 max-w-lg leading-loose text-marfil-100/70">{description}</p>
+            <p className="mt-6 max-w-lg leading-loose text-marfil-100/70">
+              <TextoEditable
+                valor={description}
+                multiline
+                onGuardar={(v) => guardarCampo("description", v)}
+              />
+            </p>
 
             <blockquote className="relative mt-10 border-l-2 border-oro-400 pl-6">
               <IconoRombo className="absolute -left-[7px] top-1 h-3 w-3 text-oro-400" />
               <p className="font-quote text-2xl italic leading-relaxed text-oro-200 sm:text-3xl">
-                {quote}
+                <TextoEditable valor={quote} onGuardar={(v) => guardarCampo("quote", v)} />
               </p>
               <footer className="mt-3 text-[11px] font-medium uppercase tracking-[0.3em] text-marfil-100/50">
-                {quoteReference}
+                <TextoEditable
+                  valor={quoteReference}
+                  onGuardar={(v) => guardarCampo("quote_reference", v)}
+                />
               </footer>
             </blockquote>
           </Reveal>
