@@ -51,6 +51,12 @@ const DOMINIOS: {
     icono: IconoCaja,
     rutas: [{ label: "Datos de marca", path: "/admin/configuracion", vista: "config-global" }],
   },
+  {
+    id: "marketing",
+    label: "Marketing",
+    icono: IconoGema,
+    rutas: [{ label: "Métricas", path: "/admin/marketing/metricas", vista: "metricas" }],
+  },
 ];
 
 export function AdminSidebar() {

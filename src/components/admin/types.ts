@@ -4,7 +4,7 @@
  */
 
 /** Dominios principales del admin. */
-export type AdminDominio = "landing" | "catalogo" | "configuracion" | "imagenes";
+export type AdminDominio = "landing" | "catalogo" | "configuracion" | "imagenes" | "marketing";
 
 /** Vistas dentro de cada dominio. */
 export type AdminVista =
@@ -18,7 +18,8 @@ export type AdminVista =
   | "producto-editor"
   | "textos-catalogo"
   | "imagenes-tigris"
-  | "config-global";
+  | "config-global"
+  | "metricas";
 
 /** Resultado estandarizado de una acción del admin (superficie para MCP). */
 export interface AdminResultado<T = unknown> {

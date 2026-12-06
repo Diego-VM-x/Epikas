@@ -233,6 +233,113 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           "Resumen general de la tienda: totales de productos, vistas, clicks, favoritos.",
         inputSchema: { type: "object", properties: {} },
       },
+      {
+        name: "admin_registrar_venta",
+        description:
+          "Registra una venta de un producto con cantidad, fecha, hora y medio de pago. Reduce el stock automáticamente.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            productoId: { type: "string", description: "ID del producto" },
+            productoNombre: { type: "string", description: "Nombre del producto" },
+            productoCategoria: { type: "string", description: "Categoría del producto" },
+            cantidad: { type: "number", description: "Cantidad vendida" },
+            precioUnitario: { type: "number", description: "Precio unitario" },
+            precioTotal: { type: "number", description: "Precio total" },
+            medioPago: {
+              type: "string",
+              enum: ["efectivo", "transferencia", "pago_movil", "zelle", "otro"],
+              description: "Medio de pago",
+            },
+            fecha: { type: "string", description: "Fecha (YYYY-MM-DD)" },
+            hora: { type: "string", description: "Hora (HH:mm)" },
+          },
+          required: [
+            "productoId",
+            "productoNombre",
+            "productoCategoria",
+            "cantidad",
+            "precioTotal",
+            "medioPago",
+            "fecha",
+            "hora",
+          ],
+        },
+      },
+      {
+        name: "admin_agregar_stock",
+        description:
+          "Aumenta o disminuye el stock de un producto (cantidad positiva para sumar, negativa para restar).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            productoId: { type: "string", description: "ID del producto" },
+            cantidad: { type: "number", description: "Cantidad a sumar (puede ser negativa)" },
+          },
+          required: ["productoId", "cantidad"],
+        },
+      },
+      {
+        name: "admin_obtener_metricas_completas",
+        description:
+          "Devuelve métricas completas de un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos totales y stock.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            productoId: { type: "string", description: "ID del producto" },
+          },
+          required: ["productoId"],
+        },
+      },
+      {
+        name: "admin_listar_top_ventas",
+        description: "Lista los productos más vendidos ordenados por cantidad de ventas.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            limite: { type: "number", description: "Máximo de resultados (default 10)" },
+          },
+        },
+      },
+      {
+        name: "admin_metricas_por_categoria",
+        description:
+          "Devuelve métricas agregadas por categoría (ventas, ingresos, clicks, vistas, stock).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
+      {
+        name: "admin_contar_favoritos_producto",
+        description: "Cuenta cuántos usuarios tienen un producto en favoritos (agregado global).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            productoId: { type: "string", description: "ID del producto" },
+          },
+          required: ["productoId"],
+        },
+      },
+      {
+        name: "admin_contar_carrito_producto",
+        description: "Cuenta cuántos usuarios tienen un producto en el carrito (agregado global).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+            productoId: { type: "string", description: "ID del producto" },
+          },
+          required: ["productoId"],
+        },
+      },
     ],
   };
 });
@@ -467,6 +574,34 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const resultado = await eliminarSeccion(a);
     return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
   }
+  if (name === "admin_registrar_venta") {
+    const resultado = await registrarVenta(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_agregar_stock") {
+    const resultado = await agregarStock(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_obtener_metricas_completas") {
+    const resultado = await obtenerMetricasCompletas(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_listar_top_ventas") {
+    const resultado = await listarTopVentas(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_metricas_por_categoria") {
+    const resultado = await metricasPorCategoria(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_contar_favoritos_producto") {
+    const resultado = await contarFavoritosProducto(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_contar_carrito_producto") {
+    const resultado = await contarCarritoProducto(a);
+    return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
 
   return {
     content: [
@@ -596,6 +731,256 @@ async function eliminarSeccion(args: Record<string, unknown>): Promise<unknown> 
   const id = String(args.id);
   await db.collection("page_sections").doc(id).delete();
   return { ok: true, id };
+}
+
+async function registrarVenta(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const cantidad = Number(args.cantidad);
+  const precioTotal = Number(args.precioTotal);
+  const productoId = String(args.productoId);
+  const productoNombre = String(args.productoNombre);
+  const productoCategoria = String(args.productoCategoria);
+  const medioPago = String(args.medioPago);
+  const fecha = String(args.fecha);
+  const hora = String(args.hora);
+
+  const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+  await db
+    .collection("ventas")
+    .doc(ventaId)
+    .set({
+      productoId,
+      productoNombre,
+      productoCategoria,
+      cantidad,
+      precioUnitario: Number(args.precioUnitario ?? 0),
+      precioTotal,
+      medioPago,
+      fecha,
+      hora,
+      creadoEn: FieldValue.serverTimestamp(),
+    });
+
+  // Reducir stock
+  const productoRef = db.collection("productos").doc(productoId);
+  const productoSnap = await productoRef.get();
+  if (productoSnap.exists) {
+    const stockActual = Number((productoSnap.data() as Record<string, unknown>).stock ?? 0);
+    await productoRef.update({
+      stock: Math.max(0, stockActual - cantidad),
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Actualizar métricas
+  const metricaRef = db.collection("metricas").doc(productoId);
+  const metricaSnap = await metricaRef.get();
+  if (!metricaSnap.exists) {
+    await metricaRef.set({
+      vistas: 0,
+      clicks: 0,
+      favoritos: 0,
+      enCarrito: 0,
+      ventas: cantidad,
+      ingresosTotales: precioTotal,
+      stock: Math.max(
+        0,
+        Number((productoSnap.data() as Record<string, unknown>).stock ?? 0) - cantidad,
+      ),
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  } else {
+    await metricaRef.update({
+      ventas: FieldValue.increment(cantidad),
+      ingresosTotales: FieldValue.increment(precioTotal),
+      stock: Math.max(
+        0,
+        Number((productoSnap.data() as Record<string, unknown>).stock ?? 0) - cantidad,
+      ),
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  }
+
+  return { ok: true, id: ventaId };
+}
+
+async function agregarStock(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const productoId = String(args.productoId);
+  const cantidad = Number(args.cantidad);
+
+  const productoRef = db.collection("productos").doc(productoId);
+  const productoSnap = await productoRef.get();
+  if (!productoSnap.exists) {
+    return { ok: false, error: "Producto no encontrado" };
+  }
+
+  const stockActual = Number((productoSnap.data() as Record<string, unknown>).stock ?? 0);
+  const nuevoStock = Math.max(0, stockActual + cantidad);
+
+  await productoRef.update({
+    stock: nuevoStock,
+    actualizadoEn: FieldValue.serverTimestamp(),
+  });
+
+  const metricaRef = db.collection("metricas").doc(productoId);
+  const metricaSnap = await metricaRef.get();
+  if (!metricaSnap.exists) {
+    await metricaRef.set({
+      vistas: 0,
+      clicks: 0,
+      favoritos: 0,
+      enCarrito: 0,
+      ventas: 0,
+      ingresosTotales: 0,
+      stock: nuevoStock,
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  } else {
+    await metricaRef.update({
+      stock: nuevoStock,
+      actualizadoEn: FieldValue.serverTimestamp(),
+    });
+  }
+
+  return { ok: true, stock: nuevoStock };
+}
+
+async function obtenerMetricasCompletas(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const productoId = String(args.productoId);
+  const metricaSnap = await db.collection("metricas").doc(productoId).get();
+  const productoSnap = await db.collection("productos").doc(productoId).get();
+
+  const m = metricaSnap.exists ? (metricaSnap.data() as Record<string, unknown>) : {};
+  const p = productoSnap.exists ? (productoSnap.data() as Record<string, unknown>) : {};
+
+  return {
+    productoId,
+    nombre: String(p.nombre ?? ""),
+    categoria: String(p.categoria ?? ""),
+    stock: Number(p.stock ?? m.stock ?? 0),
+    vistas: Number(m.vistas ?? 0),
+    clicks: Number(m.clicks ?? 0),
+    favoritos: Number(m.favoritos ?? 0),
+    enCarrito: Number(m.enCarrito ?? 0),
+    ventas: Number(m.ventas ?? 0),
+    ingresosTotales: Number(m.ingresosTotales ?? 0),
+    actualizadoEn: m.actualizadoEn,
+  };
+}
+
+async function listarTopVentas(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const limite = Number(args.limite ?? 10);
+  const metricaSnap = await db.collection("metricas").get();
+  const filas = metricaSnap.docs
+    .map((d) => {
+      const data = d.data() as Record<string, unknown>;
+      return {
+        id: d.id,
+        ventas: Number(data.ventas ?? 0),
+        ingresosTotales: Number(data.ingresosTotales ?? 0),
+        clicks: Number(data.clicks ?? 0),
+        vistas: Number(data.vistas ?? 0),
+      };
+    })
+    .sort((x, y) => y.ventas - x.ventas)
+    .slice(0, limite);
+
+  const enriquecido = await Promise.all(
+    filas.map(async (f) => {
+      const pSnap = await db.collection("productos").doc(f.id).get();
+      const p = pSnap.exists ? (pSnap.data() as Record<string, unknown>) : {};
+      return {
+        ...f,
+        nombre: String(p.nombre ?? f.id),
+        categoria: String(p.categoria ?? ""),
+      };
+    }),
+  );
+
+  return { ok: true, productos: enriquecido };
+}
+
+async function metricasPorCategoria(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const productosSnap = await db.collection("productos").get();
+  const metricasSnap = await db.collection("metricas").get();
+
+  const metricasMap: Record<string, Record<string, unknown>> = {};
+  metricasSnap.docs.forEach((d) => {
+    metricasMap[d.id] = d.data() as Record<string, unknown>;
+  });
+
+  const porCategoria: Record<
+    string,
+    {
+      ventas: number;
+      ingresos: number;
+      clicks: number;
+      vistas: number;
+      stock: number;
+    }
+  > = {};
+  productosSnap.docs.forEach((d) => {
+    const data = d.data() as Record<string, unknown>;
+    const cat = String(data.categoria ?? "otro");
+    const m = metricasMap[d.id] ?? {};
+    if (!porCategoria[cat]) {
+      porCategoria[cat] = { ventas: 0, ingresos: 0, clicks: 0, vistas: 0, stock: 0 };
+    }
+    porCategoria[cat].ventas += Number(m.ventas ?? 0);
+    porCategoria[cat].ingresos += Number(m.ingresosTotales ?? 0);
+    porCategoria[cat].clicks += Number(m.clicks ?? 0);
+    porCategoria[cat].vistas += Number(m.vistas ?? 0);
+    porCategoria[cat].stock += Number(data.stock ?? m.stock ?? 0);
+  });
+
+  return { ok: true, categorias: porCategoria };
+}
+
+async function contarFavoritosProducto(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const productoId = String(args.productoId);
+  let total = 0;
+  try {
+    const usuariosSnap = await db.collection("perfiles").get();
+    for (const uDoc of usuariosSnap.docs) {
+      const favSnap = await db
+        .collection("favoritos")
+        .doc(uDoc.id)
+        .collection("items")
+        .doc(productoId)
+        .get();
+      if (favSnap.exists) total += 1;
+    }
+  } catch {
+    // Ignorar errores de lectura de perfiles
+  }
+  return { ok: true, productoId, total };
+}
+
+async function contarCarritoProducto(args: Record<string, unknown>): Promise<unknown> {
+  await requerirAdmin(args.uid as string | undefined);
+  const productoId = String(args.productoId);
+  let total = 0;
+  try {
+    const usuariosSnap = await db.collection("perfiles").get();
+    for (const uDoc of usuariosSnap.docs) {
+      const carritoSnap = await db
+        .collection("carrito")
+        .doc(uDoc.id)
+        .collection("items")
+        .doc(productoId)
+        .get();
+      if (carritoSnap.exists) total += 1;
+    }
+  } catch {
+    // Ignorar errores de lectura de perfiles
+  }
+  return { ok: true, productoId, total };
 }
 
 // ===== Transporte =====

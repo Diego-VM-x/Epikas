@@ -6,12 +6,16 @@ import { db } from "./firebase";
  * Un documento por producto en la colección `metricas`.
  * Los contadores se incrementan de forma atómica con Firestore `increment`.
  */
-export type TipoMetrica = "vistas" | "clicks" | "favoritos";
+export type TipoMetrica = "vistas" | "clicks" | "favoritos" | "ventas";
 
 export interface ContadorMetrica {
   vistas: number;
   clicks: number;
   favoritos: number;
+  enCarrito: number;
+  ventas: number;
+  ingresosTotales: number;
+  stock: number;
   actualizadoEn: unknown;
 }
 
@@ -31,6 +35,10 @@ export async function incrementarMetrica(
         vistas: tipo === "vistas" ? cantidad : 0,
         clicks: tipo === "clicks" ? cantidad : 0,
         favoritos: tipo === "favoritos" ? cantidad : 0,
+        enCarrito: 0,
+        ventas: tipo === "ventas" ? cantidad : 0,
+        ingresosTotales: 0,
+        stock: 0,
         actualizadoEn: new Date().toISOString(),
       });
       return;
@@ -48,13 +56,26 @@ export async function incrementarMetrica(
 export async function obtenerMetrica(productoId: string): Promise<ContadorMetrica> {
   const snap = await getDoc(doc(db, "metricas", productoId));
   if (!snap.exists()) {
-    return { vistas: 0, clicks: 0, favoritos: 0, actualizadoEn: null };
+    return {
+      vistas: 0,
+      clicks: 0,
+      favoritos: 0,
+      enCarrito: 0,
+      ventas: 0,
+      ingresosTotales: 0,
+      stock: 0,
+      actualizadoEn: null,
+    };
   }
   const datos = snap.data() as Partial<ContadorMetrica>;
   return {
     vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
     clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
     favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
+    enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
+    ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
+    ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
+    stock: typeof datos.stock === "number" ? datos.stock : 0,
     actualizadoEn: datos.actualizadoEn ?? null,
   };
 }

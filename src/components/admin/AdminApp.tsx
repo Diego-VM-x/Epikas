@@ -20,6 +20,8 @@ const ImagenesTigris = lazy(() => import("./views/catalogo/ImagenesTigris"));
 
 const ConfigGlobal = lazy(() => import("./views/configuracion/ConfigGlobal"));
 
+const MetricasAdmin = lazy(() => import("./views/marketing/MetricasAdmin"));
+
 /**
  * Raíz del panel de administración.
  * Se renderiza tanto en /admin (página completa) como como modal embebido.
@@ -124,6 +126,7 @@ export default function AdminApp({
             <Route path="catalogo/textos" element={<TextosCatalogo onAviso={notificar} />} />
             <Route path="imagenes" element={<ImagenesTigris onAviso={notificar} />} />
             <Route path="configuracion" element={<ConfigGlobal onAviso={notificar} />} />
+            <Route path="marketing/metricas" element={<MetricasAdmin onAviso={notificar} />} />
             <Route path="*" element={<Navigate to="/admin/landing/portada" replace />} />
           </Routes>
         </Suspense>

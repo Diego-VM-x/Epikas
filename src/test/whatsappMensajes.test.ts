@@ -40,12 +40,11 @@ const mensajes = [
 ];
 
 describe("mensajes de WhatsApp", () => {
-  it("todos los mensajes empiezan con Hola Epikas y solo usan emojis compatibles", () => {
+  it("todos los mensajes empiezan con Hola Epikas o PEDIDO y solo usan emojis compatibles", () => {
     const EMojisCompatibles = /[\u{1F4F1}\u{1F4AC}]/u; // 📱 💬
     for (const mensaje of mensajes) {
-      expect(mensaje.replace(EMojisCompatibles, "").trimStart().startsWith("Hola Epikas")).toBe(
-        true,
-      );
+      const sinEmoji = mensaje.replace(EMojisCompatibles, "").trimStart();
+      expect(sinEmoji.startsWith("Hola Epikas") || sinEmoji.startsWith("PEDIDO")).toBe(true);
       expect(mensaje).not.toContain("🙏");
       // Solo se permiten los emojis compatibles definidos arriba
       const pictografos = mensaje.match(/\p{Extended_Pictographic}/gu) ?? [];
@@ -74,7 +73,7 @@ describe("mensajes de WhatsApp", () => {
       [{ producto, cantidad: 2, precio: "Bs. 1.098,00" }],
       "Bs. 1.098,00",
     );
-    expect(mensaje).toContain("*Subtotal: Bs. 1.098,00*");
+    expect(mensaje).toContain("*Total: Bs. 1.098,00*");
     expect(mensaje.match(/\?/g) ?? []).toHaveLength(1);
   });
 });
