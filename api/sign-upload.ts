@@ -2,7 +2,7 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;

@@ -2,7 +2,7 @@ import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { createPrivateKey } from "node:crypto";
 import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;

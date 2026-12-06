@@ -7,7 +7,7 @@ import {
 import sharp from "sharp";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;

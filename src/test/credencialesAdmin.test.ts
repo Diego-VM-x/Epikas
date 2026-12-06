@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPrivateKey } from "node:crypto";
-import { cuentaDesde, normalizarPem } from "../../api/_firebaseAdmin";
+import { cuentaDesde, normalizarPem } from "../lib/_firebaseAdmin";
 
 const buena = [
   "-----BEGIN PRIVATE KEY-----",
