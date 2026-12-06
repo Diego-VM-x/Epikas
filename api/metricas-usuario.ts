@@ -1,5 +1,5 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, increment } from "firebase-admin/firestore";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
 interface SolicitudAPI {
   method?: string;
@@ -47,11 +47,11 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     }
 
-    const ref = doc(db, "usuarios", uid, "metricas", productoId);
-    const snap = await getDoc(ref);
+    const ref = db.collection("usuarios").doc(uid).collection("metricas").doc(productoId);
+    const snap = await ref.get();
 
     if (!snap.exists()) {
-      await setDoc(ref, {
+      await ref.set({
         productoId,
         vistas: tipo === "vistas" ? cantidad : 0,
         clicks: tipo === "clicks" ? cantidad : 0,
@@ -68,18 +68,18 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       };
 
       if (tipo === "vistas") {
-        updateData.vistas = increment(cantidad);
+        updateData.vistas = FieldValue.increment(cantidad);
       } else if (tipo === "clicks") {
-        updateData.clicks = increment(cantidad);
+        updateData.clicks = FieldValue.increment(cantidad);
       } else if (tipo === "favoritos") {
-        updateData.favoritos = increment(cantidad);
+        updateData.favoritos = FieldValue.increment(cantidad);
       } else if (tipo === "enCarrito") {
-        updateData.enCarrito = increment(cantidad);
+        updateData.enCarrito = FieldValue.increment(cantidad);
       } else if (tipo === "ventas") {
-        updateData.ventas = increment(cantidad);
+        updateData.ventas = FieldValue.increment(cantidad);
       }
 
-      await updateDoc(ref, updateData);
+      await ref.update(updateData);
     }
 
     res.status(200).json({ ok: true });
