@@ -20,9 +20,10 @@ import { trackEvent } from "../lib/analytics";
 import { mensajeObsequio, mensajePedido } from "../lib/whatsappMensajes";
 import { cantidadValida, coincideFiltros, estaDisponible } from "../lib/filtros";
 import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
-import { incrementarMetrica } from "../lib/metricas";
+import { incrementarMetrica, incrementarMetricaUsuario } from "../lib/metricas";
 import { listarTodasValoraciones } from "../lib/valoraciones";
 import { useCart } from "../contexts/CartContext";
+import { useAuth } from "../contexts/AuthContext";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
@@ -172,6 +173,8 @@ export default function Catalogo({
   const [masFiltros, setMasFiltros] = useState(false);
   const [calificaciones, setCalificaciones] = useState<Calificaciones>({});
   const [minCalificacion, setMinCalificacion] = useState("0");
+  const { user } = useAuth();
+  const uid = user?.uid ?? undefined;
 
   useEffect(() => {
     setPagina(1);
@@ -505,8 +508,10 @@ export default function Catalogo({
                       <Tarjeta
                         producto={p}
                         calificacion={calificaciones[p.id]}
+                        uid={uid}
                         onVer={() => {
                           void incrementarMetrica(p.id, "clicks");
+                          if (uid) void incrementarMetricaUsuario(uid, p.id, "clicks");
                           void onVer(p);
                         }}
                         esAdmin={esAdmin}
@@ -647,6 +652,7 @@ export default function Catalogo({
 function Tarjeta({
   producto,
   calificacion,
+  uid,
   onVer,
   esAdmin,
   onEditar,
@@ -656,6 +662,7 @@ function Tarjeta({
 }: {
   producto: Producto;
   calificacion?: { promedio: number; cantidad: number };
+  uid?: string;
   onVer: () => void;
   esAdmin: boolean;
   onEditar: () => void;
@@ -919,6 +926,10 @@ function Tarjeta({
               onClick={() => {
                 void incrementarMetrica(producto.id, "clicks");
                 void incrementarMetrica(producto.id, "enCarrito");
+                if (uid) {
+                  void incrementarMetricaUsuario(uid, producto.id, "clicks");
+                  void incrementarMetricaUsuario(uid, producto.id, "enCarrito");
+                }
                 for (let i = 0; i < cantidad; i++) addItem(producto);
               }}
               aria-label="Agregar al carrito"

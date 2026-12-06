@@ -340,34 +340,95 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["productoId"],
         },
       },
-    ],
-  };
-});
-
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-  const a = args ?? {};
-
-  // ---- Lectura ----
-  if (name === "admin_listar_productos") {
-    let q = db.collection("productos") as unknown as Query;
-    if (a.activo !== undefined) q = q.where("activo", "==", a.activo);
-    if (a.destacado !== undefined) q = q.where("destacado", "==", a.destacado);
-    const snap = await q.get();
-    let productos = snap.docs.map(productoDeDoc);
-    if (a.categoria) productos = productos.filter((p) => p.categoria === a.categoria);
-    const limite = a.limite ? Number(a.limite) : 50;
-    return {
-      content: [
-        {
-          type: "text",
-          text: JSON.stringify(
-            { ok: true, total: productos.length, productos: productos.slice(0, limite) },
-            null,
-            2,
-          ),
+      {
+        name: "admin_leer_metricas_usuario",
+        description: "Lee las métricas de un usuario específico para un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
+            productoId: { type: "string", description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)" },
+          },
+          required: ["uid"],
         },
-      ],
+      },
+      {
+        name: "admin_leer_todas_las_metricas_usuarios",
+        description: "Lee todas las métricas de todos los usuarios: vistas, clicks, favoritos, en carrito, ventas, ingresos por usuario y producto. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
+      {
+        name: "admin_leer_metricas_usuario",
+        description: "Lee las métricas de un usuario específico para un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
+            productoId: { type: "string", description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)" },
+          },
+          required: ["uid"],
+        },
+      },
+      {
+        name: "admin_leer_todas_las_metricas_usuarios",
+        description: "Lee todas las métricas de todos los usuarios: vistas, clicks, favoritos, en carrito, ventas, ingresos por usuario y producto. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
+      {
+        name: "admin_leer_metricas_usuario",
+        description: "Lee las métricas de un usuario específico para un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
+            productoId: { type: "string", description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)" },
+          },
+          required: ["uid"],
+        },
+      },
+      {
+        name: "admin_leer_todas_las_metricas_usuarios",
+        description: "Lee todas las métricas de todos los usuarios: vistas, clicks, favoritos, en carrito, ventas, ingresos por usuario y producto. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
+    ],
+      {
+        name: "admin_leer_metricas_usuario",
+        description: "Lee las métricas de un usuario específico para un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
+            productoId: { type: "string", description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)" },
+          },
+          required: ["uid"],
+        },
+      },
+      {
+        name: "admin_leer_todas_las_metricas_usuarios",
+        description: "Lee todas las métricas de todos los usuarios: vistas, clicks, favoritos, en carrito, ventas, ingresos por usuario y producto. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
     };
   }
 
@@ -601,6 +662,50 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (name === "admin_contar_carrito_producto") {
     const resultado = await contarCarritoProducto(a);
     return { content: [{ type: "text", text: JSON.stringify(resultado, null, 2) }] };
+  }
+  if (name === "admin_leer_metricas_usuario") {
+    await requerirAdmin(a.uid as string | undefined);
+    const uid = String(a.uid);
+    const productoId = a.productoId ? String(a.productoId) : undefined;
+    const snap = await db.collection("usuarios").doc(uid).collection("metricas").get();
+    const metricas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const filtrado = productoId
+      ? metricas.filter((m) => m.productoId === productoId)
+      : metricas;
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ ok: true, uid, productoId, metricas: filtrado, total: filtrado.length }, null, 2),
+      }],
+    };
+  }
+  if (name === "admin_leer_todas_las_metricas_usuarios") {
+    await requerirAdmin(a.uid as string | undefined);
+    const usuariosSnap = await db.collection("usuarios").get();
+    const usuariosConMetricas = [];
+    for (const uDoc of usuariosSnap.docs) {
+      const uId = uDoc.id;
+      const perfilSnap = await db.collection("perfiles").doc(uId).get();
+      const perfilData = perfilSnap.exists ? perfilSnap.data() : {};
+      const mSnap = await db.collection("usuarios").doc(uId).collection("metricas").get();
+      const metricas = mSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (metricas.length > 0) {
+        usuariosConMetricas.push({
+          uid: uId,
+          email: String(perfilData.email ?? ""),
+          nombre: String(perfilData.nombre ?? ""),
+          metricas,
+          totalMetricas: metricas.length,
+        });
+      }
+    }
+    usuariosConMetricas.sort((a, b) => b.totalMetricas - a.totalMetricas);
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ ok: true, usuarios: usuariosConMetricas, totalUsuarios: usuariosConMetricas.length }, null, 2),
+      }],
+    };
   }
 
   return {

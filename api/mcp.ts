@@ -486,6 +486,33 @@ function crearServidorMCP(): Server {
           },
         },
       },
+      {
+        name: "leer_metricas_usuario",
+        description:
+          "Lee las métricas de un usuario específico para un producto: vistas, clicks, favoritos, en carrito, ventas e ingresos. Úsalo para ver el comportamiento de un cliente en particular. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
+            productoId: {
+              type: "string",
+              description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)",
+            },
+          },
+          required: ["uid"],
+        },
+      },
+      {
+        name: "leer_todas_las_metricas_usuarios",
+        description:
+          "Lee todas las métricas de todos los usuarios: vistas, clicks, favoritos, en carrito, ventas e ingresos por usuario y producto. Úsala para obtener un panorama completo del comportamiento de compra de todos los clientes. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
     ],
   }));
 
@@ -970,6 +997,42 @@ function crearServidorMCP(): Server {
           const snap = await db.collection("metricas").get();
           const metricas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           resultado = { ok: true, metricas, total: metricas.length };
+          break;
+        }
+        case "leer_metricas_usuario": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const uid = String(input.uid);
+          const productoId = input.productoId ? String(input.productoId) : undefined;
+          const snap = await db.collection("usuarios").doc(uid).collection("metricas").get();
+          const metricas = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>);
+          const filtrado = productoId
+            ? metricas.filter((m) => String(m.productoId ?? "") === productoId)
+            : metricas;
+          resultado = { ok: true, uid, productoId, metricas: filtrado, total: filtrado.length };
+          break;
+        }
+        case "leer_todas_las_metricas_usuarios": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const usuariosSnap = await db.collection("usuarios").get();
+          const usuariosConMetricas = [];
+          for (const uDoc of usuariosSnap.docs) {
+            const uid = uDoc.id;
+            const perfilesSnap = await db.collection("perfiles").doc(uid).get();
+            const perfilData = perfilesSnap.exists ? (perfilesSnap.data() as Record<string, unknown>) : {};
+            const metricasSnap = await db.collection("usuarios").doc(uid).collection("metricas").get();
+            const metricas = metricasSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>);
+            if (metricas.length > 0) {
+              usuariosConMetricas.push({
+                uid,
+                email: String(perfilData.email ?? ""),
+                nombre: String(perfilData.nombre ?? ""),
+                metricas,
+                totalMetricas: metricas.length,
+              });
+            }
+          }
+          usuariosConMetricas.sort((a, b) => b.totalMetricas - a.totalMetricas);
+          resultado = { ok: true, usuarios: usuariosConMetricas, totalUsuarios: usuariosConMetricas.length };
           break;
         }
         default:

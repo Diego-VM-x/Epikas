@@ -1,6 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useReducer } from "react";
+import { createContext, useCallback, useContext, useEffect, useReducer, useState } from "react";
 import type { ReactNode } from "react";
 import type { Producto } from "../types";
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+} from "firebase/firestore";
+import { db } from "../lib/firebase";
+import { auth } from "../lib/firebase";
+import { incrementarMetricaUsuario } from "../lib/metricas";
 
 export interface CartItem {
   producto: Producto;
@@ -26,7 +34,8 @@ export type CartAction =
   | { type: "MOVE_TO_CART"; productoId: string }
   | { type: "DELETE_SAVED"; productoId: string }
   | { type: "CLEAR_CART" }
-  | { type: "LOAD_CART"; items: CartItem[]; saved: SavedItem[] };
+  | { type: "LOAD_CART"; items: CartItem[]; saved: SavedItem[] }
+  | { type: "SET_USER"; uid: string | null };
 
 const STORAGE_KEY = "epikas-cart";
 const STORAGE_SAVED = "epikas-saved";
@@ -101,6 +110,8 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return { ...state, items: [] };
     case "LOAD_CART":
       return { ...state, items: action.items, saved: action.saved };
+    case "SET_USER":
+      return { ...state };
     default:
       return state;
   }
@@ -119,25 +130,80 @@ interface CartContextValue {
   totalItems: number;
   totalPrice: number;
   savedCount: number;
+  uid: string | null;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [], saved: [] });
+  const [uid] = useState<string | null>(auth.currentUser?.uid ?? null);
 
+  // Cargar carrito desde Firestore cuando cambie el usuario
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const storedSaved = localStorage.getItem(STORAGE_SAVED);
-      const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
-      const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
-      dispatch({ type: "LOAD_CART", items, saved });
-    } catch {
-      // ignore
+    if (!uid) {
+      // Sin usuario, cargar desde localStorage
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const storedSaved = localStorage.getItem(STORAGE_SAVED);
+        const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
+        const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
+        dispatch({ type: "LOAD_CART", items, saved });
+      } catch {
+        // ignore
+      }
+      return;
     }
-  }, []);
 
+    // Con usuario, sincronizar desde Firestore
+    const unsubscribe = onSnapshot(doc(db, "usuarios", uid), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        const items = data?.carritoItems ?? [];
+        const saved = data?.savedItems ?? [];
+        dispatch({ type: "LOAD_CART", items, saved });
+      } else {
+        // Usuario nuevo, cargar desde localStorage si hay
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          const storedSaved = localStorage.getItem(STORAGE_SAVED);
+          const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
+          const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
+          dispatch({ type: "LOAD_CART", items, saved });
+        } catch {
+          // ignore
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [uid]);
+
+  // Guardar carrito en Firestore cuando cambie
+  useEffect(() => {
+    if (!uid) return;
+
+    const itemsData = state.items.map((item) => ({
+      id: item.producto.id,
+      nombre: item.producto.nombre,
+      cantidad: item.cantidad,
+      agregadoEn: item.agregadoEn,
+    }));
+
+    const savedData = state.saved.map((item) => ({
+      id: item.producto.id,
+      nombre: item.producto.nombre,
+      guardadoEn: item.guardadoEn,
+    }));
+
+    setDoc(doc(db, "usuarios", uid), {
+      carritoItems: itemsData,
+      savedItems: savedData,
+      actualizadoEn: new Date().toISOString(),
+    }, { merge: true });
+  }, [uid, state.items, state.saved]);
+
+  // Sincronizar localStorage con Firestore cuando cambia el estado
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
@@ -149,7 +215,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((producto: Producto) => {
     dispatch({ type: "ADD_ITEM", producto });
-  }, []);
+    // Incrementar métrica de enCarrito por usuario
+    if (uid) {
+      incrementarMetricaUsuario(uid, producto.id, "enCarrito", 1).catch(() => {});
+    }
+  }, [uid]);
 
   const removeItem = useCallback((productoId: string) => {
     dispatch({ type: "REMOVE_ITEM", productoId });
@@ -194,6 +264,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         totalItems,
         totalPrice,
         savedCount,
+        uid,
       }}
     >
       {children}

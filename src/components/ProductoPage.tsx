@@ -5,9 +5,10 @@ import PrecioDual from "./PrecioDual";
 import ValoracionesProducto from "./ValoracionesProducto";
 import { useProductos } from "../hooks/useProductos";
 import { useCart } from "../contexts/CartContext";
+import { useAuth } from "../contexts/AuthContext";
 import { slugDe } from "../lib/catalogo";
 import { urlImagen, urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
-import { incrementarMetrica } from "../lib/metricas";
+import { incrementarMetrica, incrementarMetricaUsuario } from "../lib/metricas";
 import { enlaceWhatsApp, nombreCategoria } from "../types";
 import { mensajeDetalle } from "../lib/whatsappMensajes";
 import { SITE_URL } from "../lib/config";
@@ -57,6 +58,8 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
   const { addItem } = useCart();
+  const { user } = useAuth();
+  const uid = user?.uid ?? null;
   const { moneda, tasa } = useCurrency();
   const [indice, setIndice] = useState(0);
   const [cantidad, setCantidad] = useState(1);
@@ -77,8 +80,9 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
     setVarianteId(null);
     if (producto?.id) {
       void incrementarMetrica(producto.id, "vistas");
+      if (uid) void incrementarMetricaUsuario(uid, producto.id, "vistas");
     }
-  }, [slug, producto?.id]);
+  }, [slug, producto?.id, uid]);
 
   if (!producto) {
     return (
@@ -142,6 +146,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
 
   const anadirAlCarrito = () => {
     void incrementarMetrica(producto.id, "enCarrito");
+    if (uid) void incrementarMetricaUsuario(uid, producto.id, "enCarrito");
     for (let i = 0; i < cantidad; i++) addItem(producto);
     setAgregado(true);
     window.setTimeout(() => setAgregado(false), 2000);
