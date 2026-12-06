@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconoOrdenar } from "../../../../components/icons";
 import { usePageSections } from "../../../../hooks/usePageSections";
 import type { PageSection } from "../../../../types";
@@ -30,18 +30,26 @@ const LABEL_POR_SECCION: Record<PageSection["component_name"], string> = {
  * Permite activar/ocultar y reordenar las secciones de la página principal.
  */
 export default function OrdenSecciones({ onAviso }: { onAviso: (texto: string) => void }) {
-  const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
+  const { sections, toggleSection, reorderSections } = usePageSections();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orden, setOrden] = useState<PageSection[]>(
     [...sections].sort((a, b) => a.order_index - b.order_index),
   );
 
-  const handleToggle = (id: string) => {
+  useEffect(() => {
+    setOrden([...sections].sort((a, b) => a.order_index - b.order_index));
+  }, [sections]);
+
+  const handleToggle = async (id: string) => {
     setError(null);
     setOrden((prev) => prev.map((s) => (s.id === id ? { ...s, is_active: !s.is_active } : s)));
-    toggleSection(id);
-    onAviso("Sección actualizada");
+    try {
+      await toggleSection(id);
+      onAviso("Sección actualizada");
+    } catch {
+      setError("No se pudo actualizar la visibilidad de la sección");
+    }
   };
 
   const moverArriba = (idx: number) => {
