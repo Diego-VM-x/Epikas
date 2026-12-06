@@ -4,7 +4,6 @@ import {
   S3Client,
   type GetObjectCommandOutput,
 } from "@aws-sdk/client-s3";
-import sharp from "sharp";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { cuentaDesde, credencialesCrudas } from "./_credenciales";
@@ -132,21 +131,27 @@ async function optimizarImagen(
   bytes: Buffer,
   ancho?: number,
   calidad = 80,
+  tipoOriginal = "image/jpeg",
 ): Promise<{ bytes: Buffer; tipo: string }> {
-  let pipeline = sharp(bytes);
+  try {
+    const { default: sharp } = await import("sharp");
+    let pipeline = sharp(bytes);
 
-  if (ancho && ancho > 0) {
-    pipeline = pipeline.resize(ancho, undefined, {
-      withoutEnlargement: true,
-      fit: "inside",
-    });
+    if (ancho && ancho > 0) {
+      pipeline = pipeline.resize(ancho, undefined, {
+        withoutEnlargement: true,
+        fit: "inside",
+      });
+    }
+
+    const resultado = await pipeline
+      .webp({ quality: Math.min(100, Math.max(1, calidad)), effort: 6 })
+      .toBuffer();
+
+    return { bytes: resultado, tipo: "image/webp" };
+  } catch {
+    return { bytes, tipo: tipoOriginal };
   }
-
-  const resultado = await pipeline
-    .webp({ quality: Math.min(100, Math.max(1, calidad)), effort: 6 })
-    .toBuffer();
-
-  return { bytes: resultado, tipo: "image/webp" };
 }
 
 function claveCacheImagen(key: string, ancho?: string, calidad?: string): string {
@@ -238,6 +243,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       Buffer.from(bytesOriginales),
       anchoNumerico,
       calidadNumerica,
+      objeto.ContentType ?? "image/jpeg",
     );
 
     guardarEnCacheImagen(cacheKey, bytes, tipo);
@@ -262,6 +268,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
             Buffer.from(bytesAlternativa),
             anchoNumerico,
             calidadNumerica,
+            alternativa.ContentType ?? "image/jpeg",
           );
           res.setHeader?.("Content-Type", tipo);
           res.setHeader?.("Cache-Control", "public, max-age=86400, immutable");

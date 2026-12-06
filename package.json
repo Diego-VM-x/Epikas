@@ -44,7 +44,8 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.18.6",
-    "recharts": "^2.10.0"
+    "recharts": "^2.10.0",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -63,7 +64,6 @@
     "jsdom": "^30.0.1",
     "lint-staged": "^17.6.1",
     "prettier": "^3.10.1",
-    "sharp": "^0.35.5",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.73.0",
