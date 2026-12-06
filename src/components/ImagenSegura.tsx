@@ -31,6 +31,8 @@ export default function ImagenSegura({
   src,
   fallback = FALLBACK_IMAGEN_DATA_URI,
   onError,
+  loading = "lazy",
+  decoding = "async",
   ...props
 }: ImagenSeguraProps) {
   const [estado, setEstado] = useState<EstadoImagen>({ src, fallo: false });
@@ -47,5 +49,13 @@ export default function ImagenSegura({
   // Mientras no se procesa el efecto de reinicio, la nueva URL ya se muestra.
   const srcMostrado = estado.fallo && estado.src === src ? fallback : src;
 
-  return <img {...props} src={srcMostrado} onError={manejarError} />;
+  return (
+    <img
+      {...props}
+      src={srcMostrado}
+      loading={loading}
+      decoding={decoding}
+      onError={manejarError}
+    />
+  );
 }
