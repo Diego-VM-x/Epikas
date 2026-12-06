@@ -1,7 +1,7 @@
 import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales";
 
 interface SolicitudAPI {
   method?: string;

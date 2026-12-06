@@ -1,8 +1,7 @@
 import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
-import { createPrivateKey } from "node:crypto";
 import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales";
 
 interface SolicitudAPI {
   method?: string;
@@ -63,21 +62,6 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     empiezaBien: clave.startsWith("-----BEGIN PRIVATE KEY-----"),
     terminaBien: clave.trimEnd().endsWith("-----END PRIVATE KEY-----"),
   };
-
-  try {
-    createPrivateKey({ key: clave, format: "pem" });
-  } catch (error) {
-    res.status(503).json({
-      ok: false,
-      paso: "private_key",
-      error:
-        "La private_key del service account no se puede leer: el valor de Vercel está incompleto o alterado. Vuelve a pegar el JSON completo.",
-      detalle: error instanceof Error ? error.message : "Error desconocido",
-      ...forma,
-      esperado: "longitudValor = 2349 y empiezaBien/terminaBien en true",
-    });
-    return;
-  }
 
   /** Comprueba que las credenciales de Tigris pueden leer el bucket. */
   const tigris = async () => {

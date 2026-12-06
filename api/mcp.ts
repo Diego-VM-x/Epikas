@@ -6,7 +6,7 @@ import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/cl
 import { getApps, initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "../src/lib/_firebaseAdmin";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales";
 
 function getDb(): FirebaseFirestore.Firestore {
   const apps = getApps();
