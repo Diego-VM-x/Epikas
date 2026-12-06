@@ -47,7 +47,10 @@ export async function incrementarMetrica(
       body: JSON.stringify({ productoId, tipo, cantidad }),
     });
     if (!respuesta.ok) {
-      console.warn(`No se pudo incrementar métrica ${tipo} para producto ${productoId}:`, respuesta.status);
+      console.warn(
+        `No se pudo incrementar métrica ${tipo} para producto ${productoId}:`,
+        respuesta.status,
+      );
     }
   } catch (e) {
     console.warn("Error enviando métrica al servidor:", e);
@@ -96,4 +99,28 @@ export function suscribirMetricaProducto(
   // Para simplicidad, devolvemos un no-op. Las secciones que necesitan
   // reactividad en tiempo real pueden usar el endpoint /api/metricas vía fetch.
   return () => {};
+}
+
+/** Incrementa un contador de métrica de un usuario para un producto (atómico en Firestore vía endpoint HTTP). */
+export async function incrementarMetricaUsuario(
+  uid: string,
+  productoId: string,
+  tipo: TipoMetrica,
+  cantidad = 1,
+): Promise<void> {
+  try {
+    const respuesta = await fetch("/api/metricas-usuario", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid, productoId, tipo, cantidad }),
+    });
+    if (!respuesta.ok) {
+      console.warn(
+        `No se pudo incrementar métrica ${tipo} para usuario ${uid} producto ${productoId}:`,
+        respuesta.status,
+      );
+    }
+  } catch (e) {
+    console.warn("Error enviando métrica de usuario al servidor:", e);
+  }
 }
