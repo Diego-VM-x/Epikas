@@ -67,26 +67,42 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
     return null;
   }
 
-  const { createRemoteJWKSet, jwtVerify } = await import("jose");
-  const jwks = createRemoteJWKSet(
-    new URL(
-      "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
-    ),
-  );
-  const { payload } = await jwtVerify(authorization.slice("Bearer ".length), jwks, {
-    issuer: `https://securetoken.google.com/${projectId}`,
-    audience: projectId,
-  });
-  const uid = payload.sub;
+  let uid: string | undefined;
+  try {
+    const { createRemoteJWKSet, jwtVerify } = await import("jose");
+    const jwks = createRemoteJWKSet(
+      new URL(
+        "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+      ),
+    );
+    const { payload } = await jwtVerify(authorization.slice("Bearer ".length), jwks, {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    });
+    uid = payload.sub;
+  } catch (error) {
+    console.error("[sign-upload] token inválido:", error);
+    res.status(401).json({ error: "Token inválido o expirado" });
+    return null;
+  }
   if (!uid) {
     res.status(401).json({ error: "Token inválido" });
     return null;
   }
 
-  const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
-  const perfil = await getFirestore(app).collection("perfiles").doc(uid).get();
-  if (perfil.data()?.role !== "admin") {
-    res.status(403).json({ error: "Solo administradores" });
+  // Fallo de credenciales del servidor: es un 500, no un 401 (antes se confundían).
+  try {
+    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+    const perfil = await getFirestore(app).collection("perfiles").doc(uid).get();
+    if (perfil.data()?.role !== "admin") {
+      res.status(403).json({ error: "Solo administradores" });
+      return null;
+    }
+  } catch (error) {
+    console.error("[sign-upload] credenciales del servidor:", error);
+    res.status(500).json({
+      error: "Credenciales del servidor no válidas (revisa FIREBASE_SERVICE_ACCOUNT_JSON)",
+    });
     return null;
   }
   return uid;
@@ -145,7 +161,9 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       key,
       publicUrl: `/api/image?key=${encodeURIComponent(key)}`,
     });
-  } catch {
-    res.status(401).json({ error: "No autorizado" });
+  } catch (error) {
+    // Antes cualquier fallo (incluidas credenciales rotas) se reportaba como 401.
+    console.error("[sign-upload] error firmando la subida:", error);
+    res.status(500).json({ error: "No se pudo firmar la subida" });
   }
 }

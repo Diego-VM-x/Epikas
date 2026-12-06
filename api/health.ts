@@ -1,3 +1,4 @@
+import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { createPrivateKey } from "node:crypto";
 import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
@@ -68,13 +69,43 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     return;
   }
 
+  /** Comprueba que las credenciales de Tigris pueden leer el bucket. */
+  const tigris = async () => {
+    const bucket = process.env.TIGRIS_BUCKET;
+    if (!bucket) return { ok: false, error: "Falta TIGRIS_BUCKET" };
+    if (!process.env.TIGRIS_ACCESS_KEY_ID || !process.env.TIGRIS_SECRET_ACCESS_KEY) {
+      return { ok: false, error: "Faltan TIGRIS_ACCESS_KEY_ID / TIGRIS_SECRET_ACCESS_KEY" };
+    }
+    const cliente = new S3Client({
+      endpoint: process.env.TIGRIS_ENDPOINT,
+      region: "auto",
+      credentials: {
+        accessKeyId: process.env.TIGRIS_ACCESS_KEY_ID,
+        secretAccessKey: process.env.TIGRIS_SECRET_ACCESS_KEY,
+      },
+    });
+    try {
+      await cliente.send(new ListObjectsV2Command({ Bucket: bucket, MaxKeys: 1 }));
+      return { ok: true, bucket };
+    } catch (error) {
+      return {
+        ok: false,
+        bucket,
+        error: error instanceof Error ? error.message : "Error desconocido",
+      };
+    }
+  };
+
+  const estadoTigris = await tigris();
+
   try {
     const app = getApps()[0] ?? initializeApp({ credential: cert(cuenta) });
     const snap = await getFirestore(app).collection("productos").limit(1).get();
     res.status(200).json({
-      ok: true,
+      ok: estadoTigris.ok,
       proyecto: (cuenta as { project_id?: string }).project_id ?? null,
       productosVisibles: snap.size,
+      tigris: estadoTigris,
     });
   } catch (error) {
     res.status(503).json({
@@ -83,6 +114,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       error: "Firestore no respondió con esas credenciales",
       detalle: error instanceof Error ? error.message : "Error desconocido",
       ...forma,
+      tigris: estadoTigris,
     });
   }
 }
