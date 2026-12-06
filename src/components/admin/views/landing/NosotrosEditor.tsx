@@ -41,8 +41,7 @@ export default function NosotrosEditor({ onAviso }: { onAviso: (texto: string) =
           config_data: next,
         };
         const updated = [...sections, nuevaSeccion];
-        setGuardando(true);
-        void guardarSecciones(updated).then(() => setGuardando(false));
+        void guardarSecciones(updated);
       }
 
       onAviso("Nosotros guardado");
