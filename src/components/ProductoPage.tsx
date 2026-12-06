@@ -141,6 +141,7 @@ export default function ProductoPage({ conChrome = true }: { conChrome?: boolean
   ];
 
   const anadirAlCarrito = () => {
+    void incrementarMetrica(producto.id, "enCarrito");
     for (let i = 0; i < cantidad; i++) addItem(producto);
     setAgregado(true);
     window.setTimeout(() => setAgregado(false), 2000);

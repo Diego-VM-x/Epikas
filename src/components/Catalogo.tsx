@@ -918,6 +918,7 @@ function Tarjeta({
               disabled={agotado}
               onClick={() => {
                 void incrementarMetrica(producto.id, "clicks");
+                void incrementarMetrica(producto.id, "enCarrito");
                 for (let i = 0; i < cantidad; i++) addItem(producto);
               }}
               aria-label="Agregar al carrito"

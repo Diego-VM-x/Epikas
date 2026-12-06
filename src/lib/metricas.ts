@@ -5,8 +5,11 @@ import { db } from "./firebase";
  * Métricas de la tienda para el panel de administración y el MCP.
  * Un documento por producto en la colección `metricas`.
  * Los contadores se incrementan de forma atómica con Firestore `increment`.
+ * También se persisten en localStorage como respaldo para que las métricas
+ * siempre estén disponibles aunque Firestore no esté configurado o no responda.
  */
-export type TipoMetrica = "vistas" | "clicks" | "favoritos" | "ventas";
+
+export type TipoMetrica = "vistas" | "clicks" | "favoritos" | "enCarrito" | "ventas";
 
 export interface ContadorMetrica {
   vistas: number;
@@ -19,14 +22,49 @@ export interface ContadorMetrica {
   actualizadoEn: unknown;
 }
 
-/** Incrementa un contador de métrica de un producto (atómico).
- * Falla silenciosamente si Firestore no está disponible (tests, modo demo).
- */
+const LOCALSTORAGE_KEY = "epikas_metricas";
+
+function leerMetricasLocales(): Record<string, ContadorMetrica> {
+  try {
+    const raw = localStorage.getItem(LOCALSTORAGE_KEY);
+    if (!raw) return {};
+    const datos = JSON.parse(raw) as Record<string, ContadorMetrica>;
+    return datos;
+  } catch {
+    return {};
+  }
+}
+
+function guardarMetricasLocales(metricas: Record<string, ContadorMetrica>): void {
+  try {
+    localStorage.setItem(LOCALSTORAGE_KEY, JSON.stringify(metricas));
+  } catch {
+    // Ignorar errores de cuota de localStorage
+  }
+}
+
+function metricaVacia(): ContadorMetrica {
+  return {
+    vistas: 0,
+    clicks: 0,
+    favoritos: 0,
+    enCarrito: 0,
+    ventas: 0,
+    ingresosTotales: 0,
+    stock: 0,
+    actualizadoEn: null,
+  };
+}
+
+/** Incrementa un contador de métrica de un producto (atómico en Firestore y localStorage). */
 export async function incrementarMetrica(
   productoId: string,
   tipo: TipoMetrica,
   cantidad = 1,
 ): Promise<void> {
+  let firestoreOk = false;
+
+  // 1. Intentar escribir en Firestore
   try {
     const ref = doc(db, "metricas", productoId);
     const snap = await getDoc(ref);
@@ -35,49 +73,67 @@ export async function incrementarMetrica(
         vistas: tipo === "vistas" ? cantidad : 0,
         clicks: tipo === "clicks" ? cantidad : 0,
         favoritos: tipo === "favoritos" ? cantidad : 0,
-        enCarrito: 0,
+        enCarrito: tipo === "enCarrito" ? cantidad : 0,
         ventas: tipo === "ventas" ? cantidad : 0,
         ingresosTotales: 0,
         stock: 0,
         actualizadoEn: new Date().toISOString(),
       });
-      return;
+      firestoreOk = true;
+    } else {
+      await updateDoc(ref, {
+        [tipo]: increment(cantidad),
+        actualizadoEn: new Date().toISOString(),
+      });
+      firestoreOk = true;
     }
-    await updateDoc(ref, {
-      [tipo]: increment(cantidad),
-      actualizadoEn: new Date().toISOString(),
-    });
   } catch {
-    // No romper la UI ni lanzar unhandled rejections si Firestore no está listo.
+    // Firestore no disponible, seguimos con localStorage
+  }
+
+  // 2. Siempre guardar en localStorage como respaldo (o única fuente si Firestore falló)
+  try {
+    const locales = leerMetricasLocales();
+    const actual: ContadorMetrica = locales[productoId] ?? metricaVacia();
+    actual[tipo] = (actual[tipo] ?? 0) + cantidad;
+    actual.actualizadoEn = new Date().toISOString();
+    locales[productoId] = actual;
+    guardarMetricasLocales(locales);
+  } catch {
+    // No romper la UI si localStorage falla
+  }
+
+  // Si Firestore falló, no lanzamos error: la UI sigue funcionando con localStorage.
+  if (!firestoreOk) {
+    // Silencioso: ya guardamos en localStorage
   }
 }
 
-/** Lee las métricas de un producto. Devuelve ceros si no existe. */
+/** Lee las métricas de un producto. Prioriza Firestore, respalda en localStorage. */
 export async function obtenerMetrica(productoId: string): Promise<ContadorMetrica> {
-  const snap = await getDoc(doc(db, "metricas", productoId));
-  if (!snap.exists()) {
-    return {
-      vistas: 0,
-      clicks: 0,
-      favoritos: 0,
-      enCarrito: 0,
-      ventas: 0,
-      ingresosTotales: 0,
-      stock: 0,
-      actualizadoEn: null,
-    };
+  // 1. Intentar Firestore
+  try {
+    const snap = await getDoc(doc(db, "metricas", productoId));
+    if (snap.exists()) {
+      const datos = snap.data() as Partial<ContadorMetrica>;
+      return {
+        vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
+        clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
+        favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
+        enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
+        ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
+        ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
+        stock: typeof datos.stock === "number" ? datos.stock : 0,
+        actualizadoEn: datos.actualizadoEn ?? null,
+      };
+    }
+  } catch {
+    // Firestore no disponible, caemos a localStorage
   }
-  const datos = snap.data() as Partial<ContadorMetrica>;
-  return {
-    vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
-    clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
-    favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
-    enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
-    ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
-    ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
-    stock: typeof datos.stock === "number" ? datos.stock : 0,
-    actualizadoEn: datos.actualizadoEn ?? null,
-  };
+
+  // 2. Respaldo en localStorage
+  const locales = leerMetricasLocales();
+  return locales[productoId] ?? metricaVacia();
 }
 
 /** Lee las métricas de varios productos a la vez. */
@@ -96,31 +152,52 @@ export function suscribirMetricaProducto(
   productoId: string,
   cb: (metrica: ContadorMetrica) => void,
 ): () => void {
-  const ref = doc(db, "metricas", productoId);
-  return onSnapshot(ref, (snap) => {
-    if (!snap.exists()) {
-      cb({
-        vistas: 0,
-        clicks: 0,
-        favoritos: 0,
-        enCarrito: 0,
-        ventas: 0,
-        ingresosTotales: 0,
-        stock: 0,
-        actualizadoEn: null,
-      });
-      return;
-    }
-    const datos = snap.data() as Partial<ContadorMetrica>;
-    cb({
-      vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
-      clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
-      favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
-      enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
-      ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
-      ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
-      stock: typeof datos.stock === "number" ? datos.stock : 0,
-      actualizadoEn: datos.actualizadoEn ?? null,
+  // 1. Suscripción a Firestore (si está disponible)
+  let firestoreUnsubscribe: (() => void) | null = null;
+  try {
+    const ref = doc(db, "metricas", productoId);
+    firestoreUnsubscribe = onSnapshot(ref, (snap) => {
+      if (snap.exists()) {
+        const datos = snap.data() as Partial<ContadorMetrica>;
+        cb({
+          vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
+          clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
+          favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
+          enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
+          ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
+          ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
+          stock: typeof datos.stock === "number" ? datos.stock : 0,
+          actualizadoEn: datos.actualizadoEn ?? null,
+        });
+      } else {
+        // Documento no existe en Firestore: leer de localStorage
+        const locales = leerMetricasLocales();
+        cb(locales[productoId] ?? metricaVacia());
+      }
     });
-  });
+  } catch {
+    // Firestore no disponible: usaremos solo localStorage
+  }
+
+  // 2. Enviar valor inicial desde localStorage inmediatamente
+  const locales = leerMetricasLocales();
+  cb(locales[productoId] ?? metricaVacia());
+
+  // 3. Escuchar cambios en localStorage (pestañas/ventanas abiertas)
+  const manejarStorage = (evento: StorageEvent) => {
+    if (evento.key === LOCALSTORAGE_KEY) {
+      try {
+        const datos = JSON.parse(evento.newValue ?? "{}") as Record<string, ContadorMetrica>;
+        cb(datos[productoId] ?? metricaVacia());
+      } catch {
+        // Ignorar parseo inválido
+      }
+    }
+  };
+  window.addEventListener("storage", manejarStorage);
+
+  return () => {
+    if (firestoreUnsubscribe) firestoreUnsubscribe();
+    window.removeEventListener("storage", manejarStorage);
+  };
 }
