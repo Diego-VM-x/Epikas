@@ -967,20 +967,9 @@ function crearServidorMCP(): Server {
         }
         case "leer_todas_las_metricas": {
           await requerirAdmin(db, input.uid as string | undefined);
-          try {
-            const respuesta = await fetch("https://epikas.vercel.app/api/metricas", {
-              method: "GET",
-              headers: { "Content-Type": "application/json" },
-            });
-            if (respuesta.ok) {
-              const datos = await respuesta.json();
-              resultado = datos;
-            } else {
-              resultado = { ok: false, error: `Error ${respuesta.status} al leer métricas` };
-            }
-          } catch {
-            resultado = { ok: false, error: "No se pudo conectar al endpoint de métricas" };
-          }
+          const snap = await db.collection("metricas").get();
+          const metricas = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          resultado = { ok: true, metricas, total: metricas.length };
           break;
         }
         default:

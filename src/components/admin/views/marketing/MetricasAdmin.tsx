@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Categoria } from "../../../../types";
 import { nombreCategoria, formatearPrecio } from "../../../../types";
-import { leerMetricaLocal, suscribirMetricaProducto } from "../../../../lib/metricas";
+import { suscribirMetricaProducto } from "../../../../lib/metricas";
 import { useProductos } from "../../../../hooks/useProductos";
 import {
   AdminCard,
@@ -73,18 +73,17 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     const cargarInicial = () => {
       const mapa = new Map<string, ProductoMetrica>();
       for (const p of productosRaw) {
-        const local = leerMetricaLocal(p.id);
         mapa.set(p.id, {
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
           stock: p.stock,
-          vistas: local.vistas,
-          clicks: local.clicks,
-          favoritos: local.favoritos,
-          enCarrito: local.enCarrito,
-          ventas: local.ventas,
-          ingresosTotales: local.ingresosTotales,
+          vistas: 0,
+          clicks: 0,
+          favoritos: 0,
+          enCarrito: 0,
+          ventas: 0,
+          ingresosTotales: 0,
         });
       }
       setMetricas(mapa);
@@ -122,13 +121,6 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
       for (const unsub of suscripciones) unsub();
     };
   }, [productosRaw]);
-
-  // Limpiar suscripciones cuando los productos cambien
-  useEffect(() => {
-    return () => {
-      suscritoRef.current.clear();
-    };
-  }, []);
 
   const filas = Array.from(metricas.values());
 
