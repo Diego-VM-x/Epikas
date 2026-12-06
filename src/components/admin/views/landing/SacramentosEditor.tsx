@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { IconoBendicion } from "../../../../components/icons";
 import { usePageSections } from "../../../../hooks/usePageSections";
 import { guardarSecciones } from "../../../../lib/firestore/config";
@@ -23,30 +23,36 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
   const [error, setError] = useState<string | null>(null);
 
   const seccion = sections.find((s) => s.component_name === "Sacramentos");
-  const config = (seccion?.config_data ?? {}) as Record<string, unknown>;
+  const [draft, setDraft] = useState<Record<string, unknown>>({});
+
+  useEffect(() => {
+    if (seccion?.config_data) {
+      setDraft(seccion.config_data as Record<string, unknown>);
+    }
+  }, [seccion]);
 
   const actualizarCampo = useCallback(
     (key: string, valor: string) => {
       setError(null);
-      const next = { ...config, [key]: valor };
-
-      if (seccion) {
-        void updateSectionConfig(seccion.id, next);
-      } else {
-        const nuevaSeccion: PageSection = {
-          id: DEFAULT_ID,
-          component_name: "Sacramentos",
-          is_active: true,
-          order_index: 3,
-          config_data: next,
-        };
-        const updated = [...sections, nuevaSeccion];
-        void guardarSecciones(updated);
-      }
-
+      setDraft((prev) => {
+        const next = { ...prev, [key]: valor };
+        if (seccion) {
+          void updateSectionConfig(seccion.id, next);
+        } else {
+          const nuevaSeccion: PageSection = {
+            id: DEFAULT_ID,
+            component_name: "Sacramentos",
+            is_active: true,
+            order_index: 3,
+            config_data: next,
+          };
+          void guardarSecciones([...sections, nuevaSeccion]);
+        }
+        return next;
+      });
       onAviso("Sacramentos guardado");
     },
-    [config, seccion, sections, updateSectionConfig, onAviso],
+    [seccion, sections, updateSectionConfig, onAviso],
   );
 
   return (
@@ -73,7 +79,7 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
           <AdminCardBody>
             <AdminInput
               label="Eyebrow"
-              value={(config.eyebrow ?? "") as string}
+              value={(draft.eyebrow ?? "") as string}
               onChange={(e) => void actualizarCampo("eyebrow", e.target.value)}
             />
           </AdminCardBody>
@@ -87,7 +93,7 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
           <AdminCardBody>
             <AdminInput
               label="Título"
-              value={(config.title ?? "") as string}
+              value={(draft.title ?? "") as string}
               onChange={(e) => void actualizarCampo("title", e.target.value)}
             />
           </AdminCardBody>
@@ -98,7 +104,7 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
           <AdminCardBody>
             <AdminInput
               label="Palabra destacada"
-              value={(config.title_highlight ?? "") as string}
+              value={(draft.title_highlight ?? "") as string}
               onChange={(e) => void actualizarCampo("title_highlight", e.target.value)}
             />
           </AdminCardBody>
@@ -112,7 +118,7 @@ export default function SacramentosEditor({ onAviso }: { onAviso: (texto: string
           <AdminCardBody>
             <AdminTextarea
               label="Descripción"
-              value={(config.description ?? "") as string}
+              value={(draft.description ?? "") as string}
               onChange={(e) => void actualizarCampo("description", e.target.value)}
             />
           </AdminCardBody>
