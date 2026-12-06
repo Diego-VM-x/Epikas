@@ -65,9 +65,10 @@ function FilaMovil({ etiqueta, icono, onClick, badge, disabled = false }: FilaMo
 }
 
 const ENLACES = [
+  { id: "inicio", nombre: "Inicio" },
   { id: "colecciones", nombre: "Colecciones" },
-  { id: "promesa", nombre: "Sobre Epikas" },
   { id: "sacramentos", nombre: "Pedidos personalizados" },
+  { id: "promesa", nombre: "Sobre Epikas" },
 ];
 
 const enlaceContacto = () => enlaceWhatsApp(mensajeAsesor());

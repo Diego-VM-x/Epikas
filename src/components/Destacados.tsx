@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { enlaceWhatsApp, type Producto } from "../types";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
 import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
@@ -65,12 +66,24 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
         </Reveal>
 
         {destacadas.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div
+            className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+            style={{ perspective: "1200px" }}
+          >
             {destacadas.map((p, i) => (
-              <Reveal key={p.id} delay={i * 70}>
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 28, rotateX: 8 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: i * 0.08, ease: "easeOut" }}
+                whileHover={{ y: -8, rotateX: 3, rotateY: -3, scale: 1.02 }}
+                style={{ transformStyle: "preserve-3d" }}
+                className="h-full"
+              >
                 <Link
                   to={`/catalogo/${slug(p)}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-oro-400/60 hover:shadow-lg motion-reduce:transform-none"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm transition-shadow duration-300 hover:border-oro-400/70 hover:shadow-xl motion-reduce:transform-none"
                 >
                   <div className="relative aspect-[3/4] w-full overflow-hidden bg-marfil-100">
                     <ImagenSegura
@@ -85,17 +98,27 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
                       className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105 motion-reduce:transform-none"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col gap-1 px-3 py-3">
+                  <div className="flex flex-1 flex-col gap-1.5 px-3.5 py-3.5">
                     <h3 className="line-clamp-2 font-display text-sm font-semibold leading-snug text-stone-900">
                       {p.nombre}
                     </h3>
-                    <PrecioDual
-                      precioUSD={p.precio}
-                      className="mt-auto pt-1 text-base font-semibold text-vino-900"
-                    />
+                    {p.descripcion && (
+                      <p className="line-clamp-2 text-xs leading-relaxed text-stone-500">
+                        {p.descripcion}
+                      </p>
+                    )}
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                      <PrecioDual
+                        precioUSD={p.precio}
+                        className="text-base font-semibold text-vino-900"
+                      />
+                      <span className="text-[11px] font-semibold text-oro-700 transition-transform duration-200 group-hover:translate-x-0.5">
+                        Ver información completa →
+                      </span>
+                    </div>
                   </div>
                 </Link>
-              </Reveal>
+              </motion.div>
             ))}
           </div>
         )}

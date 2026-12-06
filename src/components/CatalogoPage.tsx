@@ -73,19 +73,6 @@ export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean
         </header>
       )}
 
-      <nav
-        aria-label="Migas de pan"
-        className="mx-auto w-full max-w-[1240px] px-5 py-3 text-xs sm:px-8 lg:px-10"
-      >
-        <Link to="/" className="text-oro-700 underline underline-offset-2 hover:text-oro-600">
-          Inicio
-        </Link>
-        <span aria-hidden="true" className="mx-2 text-stone-400">
-          /
-        </span>
-        <span className="text-stone-600">Catálogo</span>
-      </nav>
-
       {ocasionActiva && (
         <div className="mx-auto flex w-full max-w-[1240px] items-center gap-2 px-5 pt-4 text-xs sm:px-8 lg:px-10">
           <span className="rounded-full bg-vino-900 px-3 py-1 font-semibold text-white">
