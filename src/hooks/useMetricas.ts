@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import {
+  metricaVacia,
   obtenerMetrica,
   obtenerMetricas,
   type ContadorMetrica,
@@ -22,7 +23,7 @@ export function useMetricas() {
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Error al obtener métrica";
       setError(msg);
-      return { vistas: 0, clicks: 0, favoritos: 0, actualizadoEn: null };
+      return metricaVacia();
     } finally {
       setCargando(false);
     }

@@ -1,9 +1,9 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 
 interface SolicitudAPI {
   method?: string;
-  headers: Record<string, string | string[] | undefined>;
+  headers?: Record<string, string | string[] | undefined>;
   body?: unknown;
 }
 
@@ -12,11 +12,76 @@ interface RespuestaAPI {
   json(body: unknown): void;
 }
 
-interface CuerpoMetrica {
-  uid?: string;
-  productoId?: string;
-  tipo?: string;
-  cantidad?: number;
+const TIPOS = ["vistas", "clicks", "favoritos", "enCarrito", "ventas"] as const;
+type TipoMetrica = (typeof TIPOS)[number];
+
+const ID_PRODUCTO = /^[A-Za-z0-9_-]{1,128}$/;
+const CANTIDAD_MAXIMA = 50;
+
+function esTipo(valor: unknown): valor is TipoMetrica {
+  return typeof valor === "string" && (TIPOS as readonly string[]).includes(valor);
+}
+
+/**
+ * Normaliza la cantidad a un entero dentro de un rango seguro.
+ * Solo "favoritos" admite -1 (quitar un favorito); el resto suma.
+ */
+function normalizarCantidad(valor: unknown, tipo: TipoMetrica): number {
+  const numero = Number(valor ?? 1);
+  if (!Number.isFinite(numero)) return 1;
+  const minimo = tipo === "favoritos" ? -1 : 1;
+  return Math.min(CANTIDAD_MAXIMA, Math.max(minimo, Math.trunc(numero)));
+}
+
+function obtenerFirestore() {
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON as string;
+  const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+  return getFirestore(app);
+}
+
+/**
+ * Verifica el token de Firebase y devuelve el uid real.
+ * El uid nunca se toma del cuerpo: el cliente podría falsearlo.
+ */
+async function verificarUsuario(req: SolicitudAPI, res: RespuestaAPI): Promise<string | null> {
+  const authorization = req.headers?.authorization;
+  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Inicia sesión para registrar métricas" });
+    return null;
+  }
+
+  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!serviceAccount) {
+    res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
+    return null;
+  }
+
+  const projectId = process.env.VITE_FIREBASE_PROJECT_ID;
+  if (!projectId) {
+    res.status(500).json({ error: "Falta VITE_FIREBASE_PROJECT_ID" });
+    return null;
+  }
+
+  try {
+    const { createRemoteJWKSet, jwtVerify } = await import("jose");
+    const jwks = createRemoteJWKSet(
+      new URL(
+        "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+      ),
+    );
+    const { payload } = await jwtVerify(authorization.slice("Bearer ".length), jwks, {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    });
+    if (!payload.sub) {
+      res.status(401).json({ error: "Token inválido" });
+      return null;
+    }
+    return payload.sub;
+  } catch {
+    res.status(401).json({ error: "Token inválido" });
+    return null;
+  }
 }
 
 export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Promise<void> {
@@ -25,69 +90,45 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     return;
   }
 
+  const uid = await verificarUsuario(req, res);
+  if (!uid) return;
+
   try {
-    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if (!serviceAccount) {
-      res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
-      return;
-    }
+    const { productoId, tipo, cantidad } = (req.body ?? {}) as {
+      productoId?: unknown;
+      tipo?: unknown;
+      cantidad?: unknown;
+    };
 
-    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
-    const db = getFirestore(app);
-
-    const { uid, productoId, tipo, cantidad = 1 } = (req.body ?? {}) as CuerpoMetrica;
-
-    if (!uid || typeof uid !== "string") {
-      res.status(400).json({ error: "uid es obligatorio" });
-      return;
-    }
-
-    if (!productoId || typeof productoId !== "string") {
+    if (typeof productoId !== "string" || !ID_PRODUCTO.test(productoId)) {
       res.status(400).json({ error: "productoId es obligatorio" });
       return;
     }
-
-    const ref = db.collection("usuarios").doc(uid).collection("metricas").doc(productoId);
-    const snap = await ref.get();
-
-    if (!snap.exists()) {
-      await ref.set({
-        productoId,
-        vistas: tipo === "vistas" ? cantidad : 0,
-        clicks: tipo === "clicks" ? cantidad : 0,
-        favoritos: tipo === "favoritos" ? cantidad : 0,
-        enCarrito: tipo === "enCarrito" ? cantidad : 0,
-        ventas: tipo === "ventas" ? cantidad : 0,
-        ingresosTotales: 0,
-        stock: 0,
-        actualizadoEn: new Date().toISOString(),
-      });
-    } else {
-      const updateData: Record<string, unknown> = {
-        actualizadoEn: new Date().toISOString(),
-      };
-
-      if (tipo === "vistas") {
-        updateData.vistas = FieldValue.increment(cantidad);
-      } else if (tipo === "clicks") {
-        updateData.clicks = FieldValue.increment(cantidad);
-      } else if (tipo === "favoritos") {
-        updateData.favoritos = FieldValue.increment(cantidad);
-      } else if (tipo === "enCarrito") {
-        updateData.enCarrito = FieldValue.increment(cantidad);
-      } else if (tipo === "ventas") {
-        updateData.ventas = FieldValue.increment(cantidad);
-      }
-
-      await ref.update(updateData);
+    if (!esTipo(tipo)) {
+      res
+        .status(400)
+        .json({ error: "tipo debe ser vistas, clicks, favoritos, enCarrito o ventas" });
+      return;
     }
 
-    res.status(200).json({ ok: true });
-    return;
-  } catch {
-    res.status(500).json({ error: "No se pudo registrar la métrica de usuario" });
-    return;
-  }
+    const ref = obtenerFirestore()
+      .collection("usuarios")
+      .doc(uid)
+      .collection("metricas")
+      .doc(productoId);
 
-  res.status(405).json({ error: "Método no permitido" });
+    await ref.set(
+      {
+        productoId,
+        [tipo]: FieldValue.increment(normalizarCantidad(cantidad, tipo)),
+        actualizadoEn: new Date().toISOString(),
+      },
+      { merge: true },
+    );
+
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error("No se pudo registrar la métrica de usuario:", error);
+    res.status(500).json({ error: "No se pudo registrar la métrica de usuario" });
+  }
 }

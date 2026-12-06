@@ -33,6 +33,13 @@ service cloud.firestore {
       allow write: if esAdmin();
     }
 
+    // Métricas agregadas por producto: lectura pública (panel en tiempo real),
+    // escritura solo desde el Admin SDK (endpoints /api/metricas y /api/metricas-usuario).
+    match /metricas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Perfiles: el usuario ve el suyo; el rol solo se cambia desde la consola.
     match /perfiles/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Categoria } from "../../../../types";
 import { nombreCategoria, formatearPrecio } from "../../../../types";
 import { suscribirMetricaProducto } from "../../../../lib/metricas";
+import { cabecerasAuth } from "../../../../lib/apiAuth";
 import { useProductos } from "../../../../hooks/useProductos";
 import {
   AdminCard,
@@ -68,42 +69,45 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
 
   useEffect(() => {
     const suscripciones: (() => void)[] = [];
+    const suscritos = suscritoRef.current;
 
-    // Leer métricas iniciales desde localStorage (inmediato, sin esperar a Firestore)
-    const cargarInicial = () => {
+    // Fusionar los productos actuales con las métricas ya cargadas (sin borrarlas).
+    setMetricas((prev) => {
       const mapa = new Map<string, ProductoMetrica>();
       for (const p of productosRaw) {
+        const anterior = prev.get(p.id);
         mapa.set(p.id, {
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
           stock: p.stock,
-          vistas: 0,
-          clicks: 0,
-          favoritos: 0,
-          enCarrito: 0,
-          ventas: 0,
-          ingresosTotales: 0,
+          vistas: anterior?.vistas ?? 0,
+          clicks: anterior?.clicks ?? 0,
+          favoritos: anterior?.favoritos ?? 0,
+          enCarrito: anterior?.enCarrito ?? 0,
+          ventas: anterior?.ventas ?? 0,
+          ingresosTotales: anterior?.ingresosTotales ?? 0,
         });
       }
-      setMetricas(mapa);
-    };
-    cargarInicial();
+      return mapa;
+    });
 
-    // Suscribirse a las métricas de cada producto en tiempo real (Firestore + localStorage)
+    // Suscribirse a las métricas de cada producto en tiempo real (Firestore).
     for (const p of productosRaw) {
-      if (suscritoRef.current.has(p.id)) continue;
-      suscritoRef.current.add(p.id);
+      if (suscritos.has(p.id)) continue;
+      suscritos.add(p.id);
 
       suscripciones.push(
         suscribirMetricaProducto(p.id, (metrica) => {
           setMetricas((m) => {
             const n = new Map(m);
+            const anterior = n.get(p.id);
             n.set(p.id, {
               id: p.id,
               nombre: p.nombre,
               categoria: p.categoria,
-              stock: p.stock,
+              // El stock se sincroniza con la colección productos (tiempo real).
+              stock: anterior?.stock ?? p.stock,
               vistas: metrica.vistas,
               clicks: metrica.clicks,
               favoritos: metrica.favoritos,
@@ -119,6 +123,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
 
     return () => {
       for (const unsub of suscripciones) unsub();
+      suscritos.clear();
     };
   }, [productosRaw]);
 
@@ -211,6 +216,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(await cabecerasAuth()),
         },
         body: JSON.stringify({
           productoId: id,
@@ -264,7 +270,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     try {
       const res = await fetch("/api/stock", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await cabecerasAuth()) },
         body: JSON.stringify({ productoId: id, cantidad }),
       });
 
@@ -293,7 +299,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     try {
       const res = await fetch("/api/stock", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await cabecerasAuth()) },
         body: JSON.stringify({ productoId: id, cantidad: delta }),
       });
       if (!res.ok) throw new Error("Error al ajustar stock");

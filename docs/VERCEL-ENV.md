@@ -40,6 +40,23 @@ npx vercel env add VITE_FIREBASE_API_KEY production < .env
 
 Repetir para cada nombre. Para development/preview cambia `production` por `development`/`preview`.
 
+## Verificar credenciales del servidor
+
+El endpoint `GET /api/health` comprueba en producción que el service account se puede leer y que Firestore responde:
+
+```bash
+curl https://epikas.vercel.app/api/health
+```
+
+- `{"ok":true,...}` → credenciales correctas.
+- `paso: "private_key"` → el `private_key` del JSON se pegó incompleto (suele pasar al copiar el archivo). Genera una clave nueva en **Firebase Console → Project settings → Service accounts → Generate new private key** y pega el JSON completo.
+- `paso: "json"` → el valor no es JSON válido.
+- `paso: "env"` → falta la variable.
+
+Para comprobar la configuración web (la que se inyecta en el bundle) abre la consola del navegador: si el login devuelve `auth/api-key-not-valid`, la `VITE_FIREBASE_API_KEY` es falsa o de plantilla. Cópiala de **Firebase Console → Project settings → Your apps → Web app**.
+
+Recuerda que las `VITE_*` se inyectan en **build**: después de cambiarlas hay que hacer un redeploy nuevo (no basta «Promote»).
+
 ## Permisos de la clave de Tigris
 
 Los permisos de la clave y la política CORS del bucket ya fueron aplicados con el service account de Firebase. Si vuelves a crear la clave, repite esta política y el CORS:

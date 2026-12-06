@@ -1,5 +1,5 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 
 interface SolicitudAPI {
   method?: string;
@@ -152,34 +152,24 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       });
     }
 
-    // Actualizar métricas
-    const metricaRef = db.collection("metricas").doc(productoId);
-    const metricaSnap = await metricaRef.get();
-    if (!metricaSnap.exists) {
-      await metricaRef.set({
-        vistas: 0,
-        clicks: 0,
-        favoritos: 0,
-        enCarrito: 0,
-        ventas: cantidad,
-        ingresosTotales: precioTotal,
-        stock: Math.max(
-          0,
-          Number((productoSnap.data() as Record<string, unknown>).stock ?? 0) - cantidad,
-        ),
-        actualizadoEn: new Date().toISOString(),
-      });
-    } else {
-      await metricaRef.update({
-        ventas: cantidad,
-        ingresosTotales: precioTotal,
-        stock: Math.max(
-          0,
-          Number((productoSnap.data() as Record<string, unknown>).stock ?? 0) - cantidad,
-        ),
-        actualizadoEn: new Date().toISOString(),
-      });
-    }
+    // Actualizar métricas. `increment` acumula: antes se sobrescribían y las
+    // ventas anteriores desaparecían del panel.
+    const stockAnterior = productoSnap.exists
+      ? Number((productoSnap.data() as Record<string, unknown>).stock ?? 0)
+      : 0;
+    await db
+      .collection("metricas")
+      .doc(productoId)
+      .set(
+        {
+          productoId,
+          ventas: FieldValue.increment(cantidad),
+          ingresosTotales: FieldValue.increment(precioTotal),
+          stock: Math.max(0, stockAnterior - cantidad),
+          actualizadoEn: new Date().toISOString(),
+        },
+        { merge: true },
+      );
 
     res.status(200).json({ ok: true, id: ventaId });
   } catch {
