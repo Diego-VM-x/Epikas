@@ -5,16 +5,18 @@ import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
 
 /**
- * Layout principal del panel admin.
- * Fondo blanco, sidebar a la izquierda, cabecera superior, área de contenido.
- * Renderiza las vistas hijas mediante children.
+ * Layout principal del panel de administración.
+ * Diseño amplio que cubre toda la pantalla, con sidebar izquierda fija,
+ * cabecera superior y área de contenido con máx. ancho para lectura cómoda.
+ * Divisiones con líneas de colores suaves (oro/vino) para separar secciones.
  */
 export function AdminLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   return (
     <div className="flex min-h-screen bg-[#F9F6F0] text-slate-900">
-      <aside className="hidden lg:flex lg:w-64 flex-col border-r border-[#E8DFD1] bg-white">
+      {/* Sidebar izquierda */}
+      <aside className="hidden lg:flex lg:w-72 flex-col border-r border-[#E8DFD1] bg-white z-20">
         <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-[#E8DFD1] bg-gradient-to-r from-[#FDFBF7] to-white">
           <div className="flex items-center gap-2.5">
             <img src="/admin-logo.png" alt="Epikas" className="h-9 w-9 object-contain" />
@@ -34,10 +36,18 @@ export function AdminLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-col flex-1">
+      {/* Área principal (cabecera + contenido) */}
+      <div className="flex flex-col flex-1 min-w-0">
         <AdminHeader />
 
-        <main className="flex-1 overflow-y-auto bg-[#F9F6F0] p-6 sm:p-8 lg:p-10">{children}</main>
+        <main className="flex-1 overflow-y-auto bg-[#F9F6F0] p-4 sm:p-6 lg:p-8">
+          {/* Contenedor de contenido con fondo y bordes suaves */}
+          <div className="max-w-7xl mx-auto">
+            <div className="bg-white rounded-xl border border-[#E8DFD1] shadow-sm overflow-hidden">
+              {children}
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );
