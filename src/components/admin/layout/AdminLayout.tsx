@@ -40,7 +40,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex flex-col flex-1 min-w-0">
         <AdminHeader />
 
-        <main className="flex-1 overflow-y-auto bg-[#F9F6F0] p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto bg-[#F9F6F0] p-3 sm:p-4 lg:p-5">
           {/* Contenedor de contenido con fondo y bordes suaves */}
           <div className="w-full">
             <div className="bg-white rounded-xl border border-[#E8DFD1] shadow-sm overflow-hidden">
