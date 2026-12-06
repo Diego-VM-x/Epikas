@@ -40,6 +40,16 @@ npx vercel env add VITE_FIREBASE_API_KEY production < .env
 
 Repetir para cada nombre. Para development/preview cambia `production` por `development`/`preview`.
 
+## Límite de funciones serverless (plan Hobby)
+
+Vercel Hobby permite **12 funciones** por deployment, una por cada archivo de `api/`. Si el build falla con:
+
+> No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan.
+
+hay que fusionar o borrar endpoints antes de añadir otro. Estado actual (11): `health`, `image`, `images`, `mcp`, `metricas`, `metricas-usuario`, `sign-upload`, `sitemap`, `stock`, `valoraciones`, `venta`.
+
+`api/metrica-vista.ts` y `api/metrica-click.ts` se eliminaron porque `POST /api/metricas` con `tipo: "vistas"` o `"clicks"` hace lo mismo desde el commit `fix: métricas en vivo`.
+
 ## Verificar credenciales del servidor
 
 El endpoint `GET /api/health` comprueba en producción que el service account se puede leer y que Firestore responde:
