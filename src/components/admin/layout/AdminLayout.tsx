@@ -14,7 +14,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-screen bg-[#F9F6F0] text-slate-900">
+    <div className="flex min-h-screen w-full bg-[#F9F6F0] text-slate-900">
       {/* Sidebar izquierda */}
       <aside className="hidden lg:flex lg:w-72 flex-col border-r border-[#E8DFD1] bg-white z-20">
         <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-[#E8DFD1] bg-gradient-to-r from-[#FDFBF7] to-white">
