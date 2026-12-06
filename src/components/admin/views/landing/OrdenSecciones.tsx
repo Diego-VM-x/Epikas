@@ -38,7 +38,15 @@ export default function OrdenSecciones({ onAviso }: { onAviso: (texto: string) =
   );
 
   useEffect(() => {
-    setOrden([...sections].sort((a, b) => a.order_index - b.order_index));
+    const vistas = new Set<string>();
+    const unicas = [...sections]
+      .sort((a, b) => a.order_index - b.order_index)
+      .filter((s) => {
+        if (vistas.has(s.component_name)) return false;
+        vistas.add(s.component_name);
+        return true;
+      });
+    setOrden(unicas);
   }, [sections]);
 
   const handleToggle = async (id: string) => {
