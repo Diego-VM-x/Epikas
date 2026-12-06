@@ -9,8 +9,8 @@ export const AdminCard = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElemen
     <div
       ref={ref}
       className={[
-        "rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm",
-        "transition-all duration-200 hover:border-slate-300",
+        "rounded-lg border border-neutral-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+        "transition-colors duration-150 hover:border-neutral-300",
         "motion-reduce:transition-none",
         className,
       ].join(" ")}
@@ -34,11 +34,7 @@ export function AdminCardHeader({
   className?: string;
 }) {
   return (
-    <div
-      className={["flex flex-col gap-1 pb-4 border-b border-slate-100 sm:pb-5", className].join(
-        " ",
-      )}
-    >
+    <div className={["flex flex-col gap-0.5 pb-3 border-b border-slate-100", className].join(" ")}>
       <h3 className="text-sm font-semibold text-slate-900 sm:text-base">{titulo}</h3>
       {descripcion && <p className="text-[12px] leading-relaxed text-slate-500">{descripcion}</p>}
     </div>
@@ -53,7 +49,7 @@ export function AdminCardBody({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={["pt-5 sm:pt-6", className].join(" ")}>{children}</div>;
+  return <div className={["pt-3.5", className].join(" ")}>{children}</div>;
 }
 
 /** Pie de una tarjeta con acciones alineadas a la derecha. */

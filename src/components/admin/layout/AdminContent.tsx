@@ -6,7 +6,7 @@ import { type HTMLAttributes, forwardRef } from "react";
  */
 export const AdminContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = "", children, ...props }, ref) => (
-    <div ref={ref} className={["p-6 sm:p-8 lg:p-10 space-y-8", className].join(" ")} {...props}>
+    <div ref={ref} className={["p-4 sm:p-5 lg:p-6 space-y-5", className].join(" ")} {...props}>
       {children}
     </div>
   ),
@@ -28,7 +28,7 @@ export function AdminVistaEncabezado({
   acciones?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0 pb-6 border-b border-[#E8DFD1]">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-neutral-200">
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">
           {titulo}

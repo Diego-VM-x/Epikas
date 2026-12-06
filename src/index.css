@@ -579,3 +579,61 @@ body {
     scale: var(--tw-scale-x) var(--tw-scale-y) !important;
   }
 }
+
+/* ---------- Panel Admin estilo Notion (Claro / Oscuro) ---------- */
+.admin-notion.admin-dark {
+  background-color: #191919 !important;
+  color: #ededeb !important;
+}
+.admin-notion.admin-dark aside,
+.admin-notion.admin-dark header {
+  background-color: #202020 !important;
+  border-color: #2f2f2f !important;
+  color: #ededeb !important;
+}
+.admin-notion.admin-dark main {
+  background-color: #191919 !important;
+}
+.admin-notion.admin-dark .bg-white,
+.admin-notion.admin-dark .bg-white\/95,
+.admin-notion.admin-dark .bg-\[\#FDFBF7\] {
+  background-color: #202020 !important;
+}
+.admin-notion.admin-dark .bg-slate-50 {
+  background-color: #262626 !important;
+}
+.admin-notion.admin-dark .border-slate-200,
+.admin-notion.admin-dark .border-slate-200\/90,
+.admin-notion.admin-dark .border-slate-100,
+.admin-notion.admin-dark .border-\[\#E8DFD1\],
+.admin-notion.admin-dark .border-e2e8f0 {
+  border-color: #2f2f2f !important;
+}
+.admin-notion.admin-dark .text-slate-900,
+.admin-notion.admin-dark .text-slate-800,
+.admin-notion.admin-dark .text-slate-700 {
+  color: #ededeb !important;
+}
+.admin-notion.admin-dark .text-slate-600,
+.admin-notion.admin-dark .text-slate-500,
+.admin-notion.admin-dark .text-slate-400 {
+  color: #9b9a97 !important;
+}
+.admin-notion.admin-dark input,
+.admin-notion.admin-dark textarea,
+.admin-notion.admin-dark select {
+  background-color: #262626 !important;
+  border-color: #373737 !important;
+  color: #ededeb !important;
+}
+.admin-notion.admin-dark input::placeholder,
+.admin-notion.admin-dark textarea::placeholder {
+  color: #787774 !important;
+}
+.admin-notion.admin-dark table th {
+  color: #9b9a97 !important;
+  border-color: #2f2f2f !important;
+}
+.admin-notion.admin-dark table td {
+  border-color: #2a2a2a !important;
+}
