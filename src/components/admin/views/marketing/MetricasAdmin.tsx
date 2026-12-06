@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Categoria } from "../../../../types";
 import { nombreCategoria, formatearPrecio } from "../../../../types";
-import { suscribirMetricaProducto } from "../../../../lib/metricas";
+import { leerMetricaLocal, suscribirMetricaProducto } from "../../../../lib/metricas";
 import { useProductos } from "../../../../hooks/useProductos";
 import {
   AdminCard,
@@ -63,42 +63,48 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
   );
   const [error, setError] = useState<string | null>(null);
 
+  // Ref para rastrear qué productos ya tienen suscripción activa (evitar duplicados)
+  const suscritoRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     const suscripciones: (() => void)[] = [];
 
-    const cargar = () => {
+    // Leer métricas iniciales desde localStorage (inmediato, sin esperar a Firestore)
+    const cargarInicial = () => {
       const mapa = new Map<string, ProductoMetrica>();
       for (const p of productosRaw) {
-        const m = metricas.get(p.id);
+        const local = leerMetricaLocal(p.id);
         mapa.set(p.id, {
           id: p.id,
           nombre: p.nombre,
           categoria: p.categoria,
           stock: p.stock,
-          vistas: m?.vistas ?? 0,
-          clicks: m?.clicks ?? 0,
-          favoritos: m?.favoritos ?? 0,
-          enCarrito: m?.enCarrito ?? 0,
-          ventas: m?.ventas ?? 0,
-          ingresosTotales: m?.ingresosTotales ?? 0,
+          vistas: local.vistas,
+          clicks: local.clicks,
+          favoritos: local.favoritos,
+          enCarrito: local.enCarrito,
+          ventas: local.ventas,
+          ingresosTotales: local.ingresosTotales,
         });
       }
       setMetricas(mapa);
     };
+    cargarInicial();
 
-    // Suscribirse a las métricas de cada producto en tiempo real
+    // Suscribirse a las métricas de cada producto en tiempo real (Firestore + localStorage)
     for (const p of productosRaw) {
+      if (suscritoRef.current.has(p.id)) continue;
+      suscritoRef.current.add(p.id);
+
       suscripciones.push(
         suscribirMetricaProducto(p.id, (metrica) => {
           setMetricas((m) => {
             const n = new Map(m);
-            const pActual = productosRaw.find((x) => x.id === p.id);
-            if (!pActual) return n;
             n.set(p.id, {
               id: p.id,
-              nombre: pActual.nombre,
-              categoria: pActual.categoria,
-              stock: pActual.stock,
+              nombre: p.nombre,
+              categoria: p.categoria,
+              stock: p.stock,
               vistas: metrica.vistas,
               clicks: metrica.clicks,
               favoritos: metrica.favoritos,
@@ -112,12 +118,17 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
       );
     }
 
-    cargar();
-
     return () => {
       for (const unsub of suscripciones) unsub();
     };
-  }, [productosRaw, metricas]);
+  }, [productosRaw]);
+
+  // Limpiar suscripciones cuando los productos cambien
+  useEffect(() => {
+    return () => {
+      suscritoRef.current.clear();
+    };
+  }, []);
 
   const filas = Array.from(metricas.values());
 

@@ -99,6 +99,7 @@ export async function incrementarMetrica(
     actual.actualizadoEn = new Date().toISOString();
     locales[productoId] = actual;
     guardarMetricasLocales(locales);
+    notificarMetricasActualizadas();
   } catch {
     // No romper la UI si localStorage falla
   }
@@ -106,6 +107,24 @@ export async function incrementarMetrica(
   // Si Firestore falló, no lanzamos error: la UI sigue funcionando con localStorage.
   if (!firestoreOk) {
     // Silencioso: ya guardamos en localStorage
+  }
+}
+
+/** Lee las métricas de un producto desde localStorage (respaldo inmediato). */
+export function leerMetricaLocal(productoId: string): ContadorMetrica {
+  const locales = leerMetricasLocales();
+  return locales[productoId] ?? metricaVacia();
+}
+
+/** Evento personalizado que se dispara cuando se escriben métricas en localStorage
+ *  desde la misma pestaña, para que el admin se entere sin recargar. */
+export const EVENTO_METRICAS_ACTUALIZADAS = "epikas_metricas_actualizadas";
+
+function notificarMetricasActualizadas(): void {
+  try {
+    window.dispatchEvent(new CustomEvent(EVENTO_METRICAS_ACTUALIZADAS));
+  } catch {
+    // Ignorar si no se puede disparar el evento
   }
 }
 
@@ -183,7 +202,12 @@ export function suscribirMetricaProducto(
   const locales = leerMetricasLocales();
   cb(locales[productoId] ?? metricaVacia());
 
-  // 3. Escuchar cambios en localStorage (pestañas/ventanas abiertas)
+  // 3. Escuchar cambios en localStorage (misma pestaña o pestañas/ventanas abiertas)
+  const manejarMetricasActualizadas = () => {
+    const locales = leerMetricasLocales();
+    cb(locales[productoId] ?? metricaVacia());
+  };
+
   const manejarStorage = (evento: StorageEvent) => {
     if (evento.key === LOCALSTORAGE_KEY) {
       try {
@@ -195,9 +219,11 @@ export function suscribirMetricaProducto(
     }
   };
   window.addEventListener("storage", manejarStorage);
+  window.addEventListener(EVENTO_METRICAS_ACTUALIZADAS, manejarMetricasActualizadas);
 
   return () => {
     if (firestoreUnsubscribe) firestoreUnsubscribe();
     window.removeEventListener("storage", manejarStorage);
+    window.removeEventListener(EVENTO_METRICAS_ACTUALIZADAS, manejarMetricasActualizadas);
   };
 }
