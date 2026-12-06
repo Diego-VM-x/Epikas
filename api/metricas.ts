@@ -99,7 +99,12 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     } catch (error) {
       console.error("No se pudieron leer las métricas:", error);
-      res.status(500).json({ error: "No se pudieron leer las métricas" });
+      res
+        .status(500)
+        .json({
+          error: "No se pudieron leer las métricas",
+          detalle: error instanceof Error ? error.message : String(error),
+        });
       return;
     }
   }
@@ -149,7 +154,12 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     } catch (error) {
       console.error("No se pudo registrar la métrica:", error);
-      res.status(500).json({ error: "No se pudo registrar la métrica" });
+      res
+        .status(500)
+        .json({
+          error: "No se pudo registrar la métrica",
+          detalle: error instanceof Error ? error.message : String(error),
+        });
       return;
     }
   }

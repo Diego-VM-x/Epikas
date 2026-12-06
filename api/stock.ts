@@ -130,7 +130,12 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     }
 
     res.status(200).json({ ok: true, stock: nuevoStock });
-  } catch {
-    res.status(500).json({ error: "No se pudo ajustar el stock" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({
+        error: "No se pudo ajustar el stock",
+        detalle: error instanceof Error ? error.message : String(error),
+      });
   }
 }

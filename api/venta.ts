@@ -173,7 +173,12 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       );
 
     res.status(200).json({ ok: true, id: ventaId });
-  } catch {
-    res.status(500).json({ error: "No se pudo registrar la venta" });
+  } catch (error) {
+    res
+      .status(500)
+      .json({
+        error: "No se pudo registrar la venta",
+        detalle: error instanceof Error ? error.message : String(error),
+      });
   }
 }
