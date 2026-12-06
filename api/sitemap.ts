@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -83,9 +84,9 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
   };
 
   try {
-    const cuenta = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const cuenta = credencialesCrudas();
     const app =
-      getApps()[0] ?? initializeApp(cuenta ? { credential: cert(JSON.parse(cuenta)) } : undefined);
+      getApps()[0] ?? initializeApp(cuenta ? { credential: cert(cuentaDesde(cuenta)) } : undefined);
     const db = getFirestore(app);
     const consulta = db.collection("productos").where("activo", "==", true);
     const instantanea = await consulta.limit(LIMITE_PRODUCTOS).get();

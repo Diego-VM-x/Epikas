@@ -22,7 +22,14 @@ El archivo `.env` de la raíz ya está generado con tus valores reales (Firebase
 
 **Solo servidor (nunca con `VITE_*`):**
 
-- `FIREBASE_SERVICE_ACCOUNT_JSON` (JSON en una sola línea)
+- `FIREBASE_SERVICE_ACCOUNT_B64` (**recomendado**: el JSON completo en base64; se pega sin riesgo de que el editor altere los `\n` de la `private_key`) o `FIREBASE_SERVICE_ACCOUNT_JSON` (JSON en una sola línea). Generarlo:
+
+  ```powershell
+  $l = (Select-String -Path .env -Pattern '^FIREBASE_SERVICE_ACCOUNT_JSON=').Line
+  $json = $l -replace '^FIREBASE_SERVICE_ACCOUNT_JSON=',''
+  [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)) | Set-Clipboard
+  ```
+
 - `TIGRIS_ENDPOINT`
 - `TIGRIS_BUCKET`
 - `TIGRIS_ACCESS_KEY_ID`

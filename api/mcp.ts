@@ -6,13 +6,14 @@ import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/cl
 import { getApps, initializeApp, cert } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import type { DocumentSnapshot, Query } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 function getDb(): FirebaseFirestore.Firestore {
   const apps = getApps();
   if (apps.length > 0) return getFirestore(apps[0]);
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const serviceAccount = credencialesCrudas();
   if (!serviceAccount) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
-  const parsed = JSON.parse(serviceAccount) as Parameters<typeof cert>[0];
+  const parsed = cuentaDesde(serviceAccount) as Parameters<typeof cert>[0];
   initializeApp({ credential: cert(parsed) });
   return getFirestore();
 }
@@ -496,7 +497,8 @@ function crearServidorMCP(): Server {
             uid: { type: "string", description: "UID del usuario del cual obtener métricas" },
             productoId: {
               type: "string",
-              description: "ID del producto (opcional, si no se especifica devuelve todas sus métricas)",
+              description:
+                "ID del producto (opcional, si no se especifica devuelve todas sus métricas)",
             },
           },
           required: ["uid"],
@@ -1004,7 +1006,9 @@ function crearServidorMCP(): Server {
           const uid = String(input.uid);
           const productoId = input.productoId ? String(input.productoId) : undefined;
           const snap = await db.collection("usuarios").doc(uid).collection("metricas").get();
-          const metricas = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>);
+          const metricas = snap.docs.map(
+            (d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>,
+          );
           const filtrado = productoId
             ? metricas.filter((m) => String(m.productoId ?? "") === productoId)
             : metricas;
@@ -1018,9 +1022,17 @@ function crearServidorMCP(): Server {
           for (const uDoc of usuariosSnap.docs) {
             const uid = uDoc.id;
             const perfilesSnap = await db.collection("perfiles").doc(uid).get();
-            const perfilData = perfilesSnap.exists ? (perfilesSnap.data() as Record<string, unknown>) : {};
-            const metricasSnap = await db.collection("usuarios").doc(uid).collection("metricas").get();
-            const metricas = metricasSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>);
+            const perfilData = perfilesSnap.exists
+              ? (perfilesSnap.data() as Record<string, unknown>)
+              : {};
+            const metricasSnap = await db
+              .collection("usuarios")
+              .doc(uid)
+              .collection("metricas")
+              .get();
+            const metricas = metricasSnap.docs.map(
+              (d) => ({ id: d.id, ...d.data() }) as Record<string, unknown>,
+            );
             if (metricas.length > 0) {
               usuariosConMetricas.push({
                 uid,
@@ -1032,7 +1044,11 @@ function crearServidorMCP(): Server {
             }
           }
           usuariosConMetricas.sort((a, b) => b.totalMetricas - a.totalMetricas);
-          resultado = { ok: true, usuarios: usuariosConMetricas, totalUsuarios: usuariosConMetricas.length };
+          resultado = {
+            ok: true,
+            usuarios: usuariosConMetricas,
+            totalUsuarios: usuariosConMetricas.length,
+          };
           break;
         }
         default:

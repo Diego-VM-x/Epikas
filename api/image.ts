@@ -7,6 +7,7 @@ import {
 import sharp from "sharp";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -62,9 +63,9 @@ async function productoDeClave(clave: string): Promise<string | null> {
 
   let id: string | null = null;
   try {
-    const cuenta = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const cuenta = credencialesCrudas();
     if (cuenta) {
-      const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(cuenta)) });
+      const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(cuenta)) });
       const consulta = getFirestore(app).collection("productos").where("activo", "==", true);
       const instantanea = await (
         typeof consulta.limit === "function" ? consulta.limit(200) : consulta

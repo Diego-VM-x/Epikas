@@ -2,6 +2,7 @@ import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { createPrivateKey } from "node:crypto";
 import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -24,20 +25,28 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     return;
   }
 
-  const crudo = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const fuente = process.env.FIREBASE_SERVICE_ACCOUNT_B64
+    ? "FIREBASE_SERVICE_ACCOUNT_B64"
+    : "FIREBASE_SERVICE_ACCOUNT_JSON";
+  const crudo = credencialesCrudas();
   if (!crudo) {
-    res.status(503).json({ ok: false, paso: "env", error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
+    res.status(503).json({
+      ok: false,
+      paso: "env",
+      error: "Falta FIREBASE_SERVICE_ACCOUNT_B64 o FIREBASE_SERVICE_ACCOUNT_JSON",
+    });
     return;
   }
 
   let cuenta: ServiceAccount;
   try {
-    cuenta = JSON.parse(crudo) as ServiceAccount;
+    cuenta = cuentaDesde(crudo);
   } catch {
     res.status(503).json({
       ok: false,
       paso: "json",
-      error: "FIREBASE_SERVICE_ACCOUNT_JSON no es un JSON válido",
+      error: "La credencial de Firebase no es un JSON válido",
+      fuente,
       longitudValor: crudo.length,
       empiezaConLlave: crudo.trimStart().startsWith("{"),
     });
@@ -47,6 +56,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
   // Validar la clave antes de pedirle nada a Firebase, para poder dar longitudes.
   const clave = (cuenta as { private_key?: string }).private_key ?? "";
   const forma = {
+    fuente,
     longitudValor: crudo.length,
     longitudPrivateKey: clave.length,
     puedeSerBase64: /^[A-Za-z0-9+/=\s]+$/.test(clave),

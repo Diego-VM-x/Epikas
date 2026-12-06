@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -24,7 +25,7 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
     return null;
   }
 
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const serviceAccount = credencialesCrudas();
   if (!serviceAccount) {
     res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
     return null;
@@ -52,7 +53,7 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
     return null;
   }
 
-  const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+  const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(serviceAccount)) });
   const perfil = await getFirestore(app).collection("perfiles").doc(uid).get();
   if (perfil.data()?.role !== "admin") {
     res.status(403).json({ error: "Solo administradores" });
@@ -83,13 +84,13 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     }
 
-    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    const serviceAccount = credencialesCrudas();
     if (!serviceAccount) {
       res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
       return;
     }
 
-    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+    const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(serviceAccount)) });
     const db = getFirestore(app);
 
     const productoRef = db.collection("productos").doc(productoId);

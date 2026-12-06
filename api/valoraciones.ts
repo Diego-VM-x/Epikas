@@ -1,5 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -74,7 +75,7 @@ async function verificarUsuario(req: SolicitudAPI, res: RespuestaAPI): Promise<s
     return null;
   }
 
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const serviceAccount = credencialesCrudas();
   if (!serviceAccount) {
     res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
     return null;
@@ -109,8 +110,8 @@ async function verificarUsuario(req: SolicitudAPI, res: RespuestaAPI): Promise<s
 }
 
 function obtenerFirestore() {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON as string;
-  const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+  const serviceAccount = credencialesCrudas() as string;
+  const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(serviceAccount)) });
   return getFirestore(app);
 }
 

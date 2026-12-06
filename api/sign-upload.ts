@@ -2,6 +2,7 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { cuentaDesde, credencialesCrudas } from "./_firebaseAdmin";
 
 interface SolicitudAPI {
   method?: string;
@@ -55,7 +56,7 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
     return null;
   }
 
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const serviceAccount = credencialesCrudas();
   if (!serviceAccount) {
     res.status(500).json({ error: "Falta FIREBASE_SERVICE_ACCOUNT_JSON" });
     return null;
@@ -92,7 +93,7 @@ async function verificarAdmin(req: SolicitudAPI, res: RespuestaAPI): Promise<str
 
   // Fallo de credenciales del servidor: es un 500, no un 401 (antes se confundían).
   try {
-    const app = getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(serviceAccount)) });
+    const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(serviceAccount)) });
     const perfil = await getFirestore(app).collection("perfiles").doc(uid).get();
     if (perfil.data()?.role !== "admin") {
       res.status(403).json({ error: "Solo administradores" });
