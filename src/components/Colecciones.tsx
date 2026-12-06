@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageSections } from "../hooks/usePageSections";
 import { enlaceWhatsApp, nombreCategoria, type Categoria, type Producto } from "../types";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
 import { IconoWhatsApp } from "./icons";
@@ -7,6 +8,7 @@ import { urlImagen } from "../lib/galeria";
 import { leerColecciones, type ColeccionConfig } from "../lib/colecciones";
 import ImagenSegura from "./ImagenSegura";
 import Reveal from "./Reveal";
+import TextoEditable from "./TextoEditable";
 import ColeccionesHistorias from "./ColeccionesHistorias";
 
 interface ColeccionesProps {
@@ -23,13 +25,23 @@ export default function Colecciones({
   onVerProducto,
   config_data,
 }: ColeccionesProps) {
+  const { sections, updateSectionConfig } = usePageSections();
+  const seccion = sections.find((s) => s.component_name === "Colecciones");
+  const guardarCampo = async (clave: string, valor: string) => {
+    if (!seccion) return;
+    await updateSectionConfig(seccion.id, { ...(seccion.config_data ?? {}), [clave]: valor });
+  };
+  const texto = (clave: string, defecto: string) =>
+    typeof config_data?.[clave] === "string" ? (config_data[clave] as string) : defecto;
   const [historia, setHistoria] = useState<ColeccionConfig | null>(null);
-  const eyebrow =
-    typeof config_data?.eyebrow === "string" ? config_data.eyebrow : "Explora por Devoción y Tipo";
-  const title =
-    typeof config_data?.title === "string"
-      ? config_data.title
-      : "Colecciones Destacadas del Atelier";
+  const eyebrow = texto("eyebrow", "Explora por Devoción y Tipo");
+  const title = texto("title", "Colecciones Destacadas del Atelier");
+  const bannerEyebrow = texto("banner_eyebrow", "Encargos a medida");
+  const bannerTitle = texto("banner_title", "¿Buscas algo distinto? Lo hacemos contigo.");
+  const bannerSubtitle = texto(
+    "banner_subtitle",
+    "Cuéntanos la idea y te decimos qué se puede hacer.",
+  );
   const colecciones = leerColecciones(config_data);
 
   return (
@@ -41,9 +53,11 @@ export default function Colecciones({
         <Reveal>
           <div className="mb-6 text-center">
             <span className="block text-[10px] font-semibold uppercase tracking-[0.3em] text-oro-400">
-              {eyebrow}
+              <TextoEditable valor={eyebrow} onGuardar={(v) => guardarCampo("eyebrow", v)} />
             </span>
-            <h2 className="mt-1 font-display text-xl tracking-wide text-white">{title}</h2>
+            <h2 className="mt-1 font-display text-xl tracking-wide text-white">
+              <TextoEditable valor={title} onGuardar={(v) => guardarCampo("title", v)} />
+            </h2>
           </div>
         </Reveal>
 
@@ -100,13 +114,22 @@ export default function Colecciones({
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-oro-400/30 bg-vino-950/70 px-6 py-6 text-center sm:flex-row sm:text-left">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-oro-400">
-                Encargos a medida
+                <TextoEditable
+                  valor={bannerEyebrow}
+                  onGuardar={(v) => guardarCampo("banner_eyebrow", v)}
+                />
               </p>
               <p className="mt-1 font-display text-lg text-white sm:text-xl">
-                ¿Buscas algo distinto? Lo hacemos contigo.
+                <TextoEditable
+                  valor={bannerTitle}
+                  onGuardar={(v) => guardarCampo("banner_title", v)}
+                />
               </p>
               <p className="mt-1 text-xs text-stone-300">
-                Cuéntanos la idea y te decimos qué se puede hacer.
+                <TextoEditable
+                  valor={bannerSubtitle}
+                  onGuardar={(v) => guardarCampo("banner_subtitle", v)}
+                />
               </p>
             </div>
             <EnlaceWhatsApp href={enlaceWhatsApp(mensajeEncargo())} className="shrink-0 px-5">

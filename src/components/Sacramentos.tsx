@@ -128,16 +128,30 @@ export default function Sacramentos({ config_data }: SacramentosProps) {
         <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
           <Reveal className="lg:col-span-4">
             <div className="rounded-2xl border border-oro-500/25 bg-white p-6 shadow-sm sm:p-8">
-              <h3 className="font-display text-xl text-vino-900">Cuéntanos tu idea</h3>
+              <h3 className="font-display text-xl text-vino-900">
+                <TextoEditable
+                  valor={texto("card_title", "Cuéntanos tu idea")}
+                  onGuardar={(v) => guardarCampo("card_title", v)}
+                />
+              </h3>
               <p className="mt-2 text-sm leading-relaxed text-stone-600">
-                No necesitas tenerlo todo claro. Elige un motivo y dinos cómo lo imaginas; nosotros
-                te respondemos por WhatsApp con propuestas.
+                <TextoEditable
+                  valor={texto(
+                    "card_description",
+                    "No necesitas tenerlo todo claro. Elige un motivo y dinos cómo lo imaginas; nosotros te respondemos por WhatsApp con propuestas.",
+                  )}
+                  multiline
+                  onGuardar={(v) => guardarCampo("card_description", v)}
+                />
               </p>
               <div className="mt-6 space-y-3 text-sm text-stone-700">
-                {CHECKLIST.map((item) => (
+                {CHECKLIST.map((item, idx) => (
                   <div key={item} className="flex items-start gap-3">
                     <IconoCheck className="mt-0.5 h-4 w-4 shrink-0 text-oro-600" />
-                    <span>{item}</span>
+                    <TextoEditable
+                      valor={texto(`checklist_${idx}`, item)}
+                      onGuardar={(v) => guardarCampo(`checklist_${idx}`, v)}
+                    />
                   </div>
                 ))}
               </div>

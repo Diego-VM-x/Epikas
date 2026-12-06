@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { usePageSections } from "../hooks/usePageSections";
 import { enlaceWhatsApp, type Producto } from "../types";
 import { mensajeEncargo } from "../lib/whatsappMensajes";
 import { urlImagenOptimizada, srcSetImagen } from "../lib/galeria";
 import ImagenSegura from "./ImagenSegura";
 import PrecioDual from "./PrecioDual";
 import Reveal from "./Reveal";
+import TextoEditable from "./TextoEditable";
 import { IconoWhatsApp } from "./icons";
 import { BotonPrincipal, EnlaceWhatsApp } from "./Botones";
 
@@ -26,6 +28,16 @@ function slug(p: Producto): string {
 
 /** Escaparate de la home: valor de marca + 4 piezas destacadas + CTA al catálogo. */
 export default function Destacados({ productos, onVerCatalogo }: DestacadosProps) {
+  const { sections, updateSectionConfig } = usePageSections();
+  const seccion = sections.find((s) => s.component_name === "Catalogo");
+  const config = (seccion?.config_data ?? {}) as Record<string, unknown>;
+  const texto = (clave: string, defecto: string) =>
+    typeof config[clave] === "string" ? (config[clave] as string) : defecto;
+  const guardarCampo = async (clave: string, valor: string) => {
+    if (!seccion) return;
+    await updateSectionConfig(seccion.id, { ...config, [clave]: valor });
+  };
+
   const destacadas = [...productos]
     .sort(
       (a, b) =>
@@ -38,15 +50,23 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
       <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
         <Reveal>
           <ul className="mb-10 grid gap-3 border-b border-stone-200 pb-8 text-center sm:grid-cols-3 sm:text-left">
-            {VALORES.map((v) => (
+            {VALORES.map((v, idx) => (
               <li
                 key={v.titulo}
                 className="rounded-xl border border-stone-200/80 bg-white/70 px-4 py-3"
               >
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-oro-700">
-                  {v.titulo}
+                  <TextoEditable
+                    valor={texto(`valor_${idx}_titulo`, v.titulo)}
+                    onGuardar={(val) => guardarCampo(`valor_${idx}_titulo`, val)}
+                  />
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-stone-600">{v.texto}</p>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">
+                  <TextoEditable
+                    valor={texto(`valor_${idx}_texto`, v.texto)}
+                    onGuardar={(val) => guardarCampo(`valor_${idx}_texto`, val)}
+                  />
+                </p>
               </li>
             ))}
           </ul>
@@ -54,14 +74,32 @@ export default function Destacados({ productos, onVerCatalogo }: DestacadosProps
 
         <Reveal className="mb-8 flex flex-col items-center gap-3 text-center">
           <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-oro-700">
-            — Piezas destacadas
+            <TextoEditable
+              valor={texto("eyebrow", "— Piezas destacadas")}
+              onGuardar={(val) => guardarCampo("eyebrow", val)}
+            />
           </span>
           <h2 className="font-display text-3xl font-medium tracking-tight text-stone-900 sm:text-4xl">
-            Para regalar y <span className="italic-gold font-serif">acompañar</span>
+            <TextoEditable
+              valor={texto("title", "Para regalar y")}
+              onGuardar={(val) => guardarCampo("title", val)}
+            />{" "}
+            <span className="italic-gold font-serif">
+              <TextoEditable
+                valor={texto("title_highlight", "acompañar")}
+                onGuardar={(val) => guardarCampo("title_highlight", val)}
+              />
+            </span>
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-stone-600">
-            Una selección para regalar o acompañar el día a día. Si buscas algo distinto, lo hacemos
-            contigo.
+            <TextoEditable
+              valor={texto(
+                "description",
+                "Una selección para regalar o acompañar el día a día. Si buscas algo distinto, lo hacemos contigo.",
+              )}
+              multiline
+              onGuardar={(val) => guardarCampo("description", val)}
+            />
           </p>
         </Reveal>
 

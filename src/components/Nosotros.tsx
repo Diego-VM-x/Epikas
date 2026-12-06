@@ -137,8 +137,27 @@ export default function Nosotros({ config_data }: NosotrosProps) {
                   <v.Icono className="h-6 w-6" />
                 </span>
                 <span>
-                  <h3 className="font-display text-xl font-semibold text-marfil-50">{v.titulo}</h3>
-                  <p className="mt-2.5 leading-loose text-marfil-100/60">{v.texto}</p>
+                  <h3 className="font-display text-xl font-semibold text-marfil-50">
+                    <TextoEditable
+                      valor={
+                        typeof config_data?.[`valor_${i}_titulo`] === "string"
+                          ? (config_data[`valor_${i}_titulo`] as string)
+                          : v.titulo
+                      }
+                      onGuardar={(val) => guardarCampo(`valor_${i}_titulo`, val)}
+                    />
+                  </h3>
+                  <p className="mt-2.5 leading-loose text-marfil-100/60">
+                    <TextoEditable
+                      valor={
+                        typeof config_data?.[`valor_${i}_texto`] === "string"
+                          ? (config_data[`valor_${i}_texto`] as string)
+                          : v.texto
+                      }
+                      multiline
+                      onGuardar={(val) => guardarCampo(`valor_${i}_texto`, val)}
+                    />
+                  </p>
                 </span>
               </div>
             </Reveal>
