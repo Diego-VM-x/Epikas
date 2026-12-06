@@ -140,7 +140,7 @@ function crearServidorMCP(): Server {
       {
         name: "metricas_catalogo",
         description:
-          "Devuelve resumen de métricas del catálogo: total productos, sin stock, bajo stock, destacados y categorías.",
+          "Devuelve resumen de métricas del catálogo: total productos, sin stock, bajo stock, destacados y categorías. Úsalo para obtener un panorama general de la tienda sin filtrar por producto específico.",
         inputSchema: { type: "object", properties: {} },
       },
       {
@@ -413,12 +413,15 @@ function crearServidorMCP(): Server {
       {
         name: "obtener_metricas_completas",
         description:
-          "Devuelve métricas completas de un producto: vistas, clicks, favoritos, en carrito, ventas, ingresos totales y stock. Requiere autenticación admin.",
+          "Devuelve métricas completas de un producto específico: vistas, clicks, favoritos, en carrito, ventas, ingresos totales y stock. Úsalo cuando el usuario pregunte por el desempeño de un producto en particular o necesite ver sus estadísticas individuales. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
             uid: { type: "string" },
-            productoId: { type: "string", description: "ID del producto" },
+            productoId: {
+              type: "string",
+              description: "ID del producto del cual obtener métricas",
+            },
           },
           required: ["productoId"],
         },
@@ -426,19 +429,19 @@ function crearServidorMCP(): Server {
       {
         name: "listar_top_ventas",
         description:
-          "Lista los productos más vendidos ordenados por cantidad de ventas. Requiere autenticación admin.",
+          "Lista los productos más vendidos ordenados por cantidad de ventas (descendente). Úsalo para saber qué productos son los más populares o para generar reportes de ventas. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
             uid: { type: "string" },
-            limite: { type: "number", description: "Máximo de resultados (default 10)" },
+            limite: { type: "number", description: "Máximo de resultados a devolver (default 10)" },
           },
         },
       },
       {
         name: "metricas_por_categoria",
         description:
-          "Devuelve métricas agregadas por categoría (ventas, ingresos, clicks, vistas, stock). Requiere autenticación admin.",
+          "Devuelve métricas agregadas por categoría de producto: ventas, ingresos totales, clicks, vistas y stock. Úsalo para comparar el desempeño entre categorías (rosarios, collares, pulseras, etc.). Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
@@ -449,12 +452,12 @@ function crearServidorMCP(): Server {
       {
         name: "contar_favoritos_producto",
         description:
-          "Cuenta cuántos usuarios tienen un producto en favoritos (agregado global). Requiere autenticación admin.",
+          "Cuenta cuántos usuarios tienen un producto específico en favoritos (agregado global de todos los usuarios). Úsalo para medir el interés o deseo de compra de un producto. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
             uid: { type: "string" },
-            productoId: { type: "string", description: "ID del producto" },
+            productoId: { type: "string", description: "ID del producto a consultar" },
           },
           required: ["productoId"],
         },
@@ -462,12 +465,12 @@ function crearServidorMCP(): Server {
       {
         name: "contar_carrito_producto",
         description:
-          "Cuenta cuántos usuarios tienen un producto en el carrito (agregado global). Requiere autenticación admin.",
+          "Cuenta cuántos usuarios tienen un producto específico en su carrito de compras (agregado global). Úsalo para medir la intención de compra inmediata de un producto. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
             uid: { type: "string" },
-            productoId: { type: "string", description: "ID del producto" },
+            productoId: { type: "string", description: "ID del producto a consultar" },
           },
           required: ["productoId"],
         },
