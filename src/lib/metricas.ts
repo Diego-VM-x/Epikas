@@ -104,9 +104,24 @@ export async function incrementarMetrica(
     // No romper la UI si localStorage falla
   }
 
+  // 3. Enviar al endpoint /api/metricas para que el servidor MCP pueda leerlo mediante HTTP
+  try {
+    await fetch("/api/metricas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productoId,
+        [tipo]: cantidad,
+        actualizadoEn: new Date().toISOString(),
+      }),
+    });
+  } catch {
+    // Si el endpoint no está disponible, seguimos con localStorage
+  }
+
   // Si Firestore falló, no lanzamos error: la UI sigue funcionando con localStorage.
   if (!firestoreOk) {
-    // Silencioso: ya guardamos en localStorage
+    // Silencioso: ya guardamos en localStorage y enviamos al endpoint
   }
 }
 

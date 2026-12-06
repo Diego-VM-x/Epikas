@@ -475,6 +475,17 @@ function crearServidorMCP(): Server {
           required: ["productoId"],
         },
       },
+      {
+        name: "leer_todas_las_metricas",
+        description:
+          "Lee todas las métricas de productos almacenadas (vistas, clicks, favoritos, en carrito, ventas, ingresos, stock). Úsala para obtener un panorama completo de todos los productos con métricas registradas. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string" },
+          },
+        },
+      },
     ],
   }));
 
@@ -952,6 +963,24 @@ function crearServidorMCP(): Server {
             // Ignorar errores de lectura de perfiles
           }
           resultado = { ok: true, productoId, total };
+          break;
+        }
+        case "leer_todas_las_metricas": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          try {
+            const respuesta = await fetch("https://epikas.vercel.app/api/metricas", {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+            });
+            if (respuesta.ok) {
+              const datos = await respuesta.json();
+              resultado = datos;
+            } else {
+              resultado = { ok: false, error: `Error ${respuesta.status} al leer métricas` };
+            }
+          } catch {
+            resultado = { ok: false, error: "No se pudo conectar al endpoint de métricas" };
+          }
           break;
         }
         default:
