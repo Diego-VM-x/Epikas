@@ -18,16 +18,30 @@ function saveLocal(sections: PageSection[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(sections));
 }
 
+function normalizarSecciones(lista: PageSection[]): PageSection[] {
+  const porNombre = new Map<string, PageSection>();
+  for (const s of [...lista].sort((a, b) => a.order_index - b.order_index)) {
+    if (esSeccionValida(s.component_name) && !porNombre.has(s.component_name)) {
+      porNombre.set(s.component_name, s);
+    }
+  }
+  for (const def of DEFAULT_SECTIONS) {
+    if (!porNombre.has(def.component_name)) {
+      porNombre.set(def.component_name, def);
+    }
+  }
+  return Array.from(porNombre.values()).sort((a, b) => a.order_index - b.order_index);
+}
+
 export function usePageSections() {
   const [sections, setSections] = useState<PageSection[]>(DEFAULT_SECTIONS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     return suscribirSecciones((remotas) => {
-      const limpiar = (lista: PageSection[]) =>
-        lista.filter((s) => esSeccionValida(s.component_name));
-      const validas = limpiar(remotas);
-      const resultado = validas.length ? validas : limpiar(loadLocal() ?? DEFAULT_SECTIONS);
+      const validas = remotas.filter((s) => esSeccionValida(s.component_name));
+      const base = validas.length ? validas : (loadLocal() ?? DEFAULT_SECTIONS);
+      const resultado = normalizarSecciones(base);
       setSections(resultado);
       saveLocal(resultado);
       setLoading(false);

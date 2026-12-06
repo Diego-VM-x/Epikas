@@ -24,7 +24,6 @@ export function suscribirSecciones(cb: (secciones: PageSection[]) => void): () =
   return onSnapshot(collection(db, "page_sections"), (snap) => {
     const secciones = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }) as PageSection)
-      .filter((s) => s.is_active)
       .sort((a, b) => a.order_index - b.order_index);
     cb(secciones);
   });
