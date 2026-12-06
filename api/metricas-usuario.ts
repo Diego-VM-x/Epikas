@@ -1,6 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_credenciales";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales.js";
 
 interface SolicitudAPI {
   method?: string;
@@ -130,11 +130,9 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     res.status(200).json({ ok: true });
   } catch (error) {
     console.error("No se pudo registrar la métrica de usuario:", error);
-    res
-      .status(500)
-      .json({
-        error: "No se pudo registrar la métrica de usuario",
-        detalle: error instanceof Error ? error.message : String(error),
-      });
+    res.status(500).json({
+      error: "No se pudo registrar la métrica de usuario",
+      detalle: error instanceof Error ? error.message : String(error),
+    });
   }
 }

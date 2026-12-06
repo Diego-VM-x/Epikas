@@ -1,6 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_credenciales";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales.js";
 
 interface SolicitudAPI {
   method?: string;

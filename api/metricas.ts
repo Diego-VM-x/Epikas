@@ -1,6 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_credenciales";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales.js";
 
 interface SolicitudAPI {
   method?: string;
@@ -99,12 +99,10 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     } catch (error) {
       console.error("No se pudieron leer las métricas:", error);
-      res
-        .status(500)
-        .json({
-          error: "No se pudieron leer las métricas",
-          detalle: error instanceof Error ? error.message : String(error),
-        });
+      res.status(500).json({
+        error: "No se pudieron leer las métricas",
+        detalle: error instanceof Error ? error.message : String(error),
+      });
       return;
     }
   }
@@ -154,12 +152,10 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       return;
     } catch (error) {
       console.error("No se pudo registrar la métrica:", error);
-      res
-        .status(500)
-        .json({
-          error: "No se pudo registrar la métrica",
-          detalle: error instanceof Error ? error.message : String(error),
-        });
+      res.status(500).json({
+        error: "No se pudo registrar la métrica",
+        detalle: error instanceof Error ? error.message : String(error),
+      });
       return;
     }
   }

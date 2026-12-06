@@ -1,7 +1,7 @@
 import { DeleteObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { cuentaDesde, credencialesCrudas } from "./_credenciales";
+import { cuentaDesde, credencialesCrudas } from "./_credenciales.js";
 
 interface SolicitudAPI {
   method?: string;
@@ -138,11 +138,9 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
 
     res.status(405).json({ error: "Método no permitido" });
   } catch (error) {
-    res
-      .status(500)
-      .json({
-        error: "No se pudo gestionar las imágenes",
-        detalle: error instanceof Error ? error.message : String(error),
-      });
+    res.status(500).json({
+      error: "No se pudo gestionar las imágenes",
+      detalle: error instanceof Error ? error.message : String(error),
+    });
   }
 }
