@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Categoria } from "../../../../types";
 import { nombreCategoria, formatearPrecio } from "../../../../types";
-import { obtenerMetrica } from "../../../../lib/metricas";
+import { suscribirMetricaProducto } from "../../../../lib/metricas";
 import { useProductos } from "../../../../hooks/useProductos";
 import {
   AdminCard,
@@ -64,32 +64,60 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const ids = productosRaw.map((p) => p.id);
-    const cargar = async () => {
+    const suscripciones: (() => void)[] = [];
+
+    const cargar = () => {
       const mapa = new Map<string, ProductoMetrica>();
-      await Promise.all(
-        ids.map(async (id) => {
-          const p = productosRaw.find((x) => x.id === id);
-          if (!p) return;
-          const m = await obtenerMetrica(id);
-          mapa.set(id, {
-            id,
-            nombre: p.nombre,
-            categoria: p.categoria,
-            stock: p.stock,
-            vistas: m.vistas,
-            clicks: m.clicks,
-            favoritos: m.favoritos,
-            enCarrito: m.enCarrito,
-            ventas: m.ventas,
-            ingresosTotales: m.ingresosTotales,
+      for (const p of productosRaw) {
+        const m = metricas.get(p.id);
+        mapa.set(p.id, {
+          id: p.id,
+          nombre: p.nombre,
+          categoria: p.categoria,
+          stock: p.stock,
+          vistas: m?.vistas ?? 0,
+          clicks: m?.clicks ?? 0,
+          favoritos: m?.favoritos ?? 0,
+          enCarrito: m?.enCarrito ?? 0,
+          ventas: m?.ventas ?? 0,
+          ingresosTotales: m?.ingresosTotales ?? 0,
+        });
+      }
+      setMetricas(mapa);
+    };
+
+    // Suscribirse a las métricas de cada producto en tiempo real
+    for (const p of productosRaw) {
+      suscripciones.push(
+        suscribirMetricaProducto(p.id, (metrica) => {
+          setMetricas((m) => {
+            const n = new Map(m);
+            const pActual = productosRaw.find((x) => x.id === p.id);
+            if (!pActual) return n;
+            n.set(p.id, {
+              id: p.id,
+              nombre: pActual.nombre,
+              categoria: pActual.categoria,
+              stock: pActual.stock,
+              vistas: metrica.vistas,
+              clicks: metrica.clicks,
+              favoritos: metrica.favoritos,
+              enCarrito: metrica.enCarrito,
+              ventas: metrica.ventas,
+              ingresosTotales: metrica.ingresosTotales,
+            });
+            return n;
           });
         }),
       );
-      setMetricas(mapa);
-    };
+    }
+
     cargar();
-  }, [productosRaw]);
+
+    return () => {
+      for (const unsub of suscripciones) unsub();
+    };
+  }, [productosRaw, metricas]);
 
   const filas = Array.from(metricas.values());
 
@@ -247,6 +275,32 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
         return n;
       });
       setStockAbierto(null);
+      onAviso("Stock actualizado");
+      void refetchProductos();
+    } catch {
+      setError("No se pudo ajustar el stock");
+    } finally {
+      setCargandoAccion(null);
+    }
+  };
+
+  const manejarAjusteStockRapido = async (id: string, delta: number) => {
+    setCargandoAccion(id);
+    setError(null);
+    try {
+      const res = await fetch("/api/stock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productoId: id, cantidad: delta }),
+      });
+      if (!res.ok) throw new Error("Error al ajustar stock");
+      const data = await res.json();
+      setMetricas((m) => {
+        const n = new Map(m);
+        const f = n.get(id);
+        if (f) n.set(id, { ...f, stock: data.stock });
+        return n;
+      });
       onAviso("Stock actualizado");
       void refetchProductos();
     } catch {
@@ -444,12 +498,21 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setStockAbierto(f.id)}
+                        onClick={() => manejarAjusteStockRapido(f.id, 1)}
                         disabled={cargandoAccion === f.id}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors"
-                        title="Ajustar stock"
+                        title="+1 stock"
                       >
                         +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => manejarAjusteStockRapido(f.id, -1)}
+                        disabled={cargandoAccion === f.id || f.stock === 0}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors"
+                        title="-1 stock"
+                      >
+                        −
                       </button>
                     </div>
                   ) : (

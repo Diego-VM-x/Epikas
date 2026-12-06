@@ -1,4 +1,4 @@
-import { doc, getDoc, increment, setDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, increment, onSnapshot, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "./firebase";
 
 /**
@@ -89,4 +89,38 @@ export async function obtenerMetricas(
     resultado[id] = await obtenerMetrica(id);
   }
   return resultado;
+}
+
+/** Suscribe en tiempo real a las métricas de un producto. */
+export function suscribirMetricaProducto(
+  productoId: string,
+  cb: (metrica: ContadorMetrica) => void,
+): () => void {
+  const ref = doc(db, "metricas", productoId);
+  return onSnapshot(ref, (snap) => {
+    if (!snap.exists()) {
+      cb({
+        vistas: 0,
+        clicks: 0,
+        favoritos: 0,
+        enCarrito: 0,
+        ventas: 0,
+        ingresosTotales: 0,
+        stock: 0,
+        actualizadoEn: null,
+      });
+      return;
+    }
+    const datos = snap.data() as Partial<ContadorMetrica>;
+    cb({
+      vistas: typeof datos.vistas === "number" ? datos.vistas : 0,
+      clicks: typeof datos.clicks === "number" ? datos.clicks : 0,
+      favoritos: typeof datos.favoritos === "number" ? datos.favoritos : 0,
+      enCarrito: typeof datos.enCarrito === "number" ? datos.enCarrito : 0,
+      ventas: typeof datos.ventas === "number" ? datos.ventas : 0,
+      ingresosTotales: typeof datos.ingresosTotales === "number" ? datos.ingresosTotales : 0,
+      stock: typeof datos.stock === "number" ? datos.stock : 0,
+      actualizadoEn: datos.actualizadoEn ?? null,
+    });
+  });
 }
