@@ -67,6 +67,20 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
   );
   const [error, setError] = useState<string | null>(null);
 
+  // Estado local del formulario de venta (se recalcula el total automáticamente).
+  const [ventaCantidad, setVentaCantidad] = useState<number>(1);
+  const [ventaPrecioUnitario, setVentaPrecioUnitario] = useState<number>(0);
+  const [ventaPrecioTotal, setVentaPrecioTotal] = useState<number>(0);
+
+  // Recalcular precio total automáticamente: precio unitario × cantidad (USD fijo).
+  useEffect(() => {
+    if (!ventaAbierta) return;
+    const productoVenta = productosRaw.find((p) => p.id === ventaAbierta);
+    const unitario = productoVenta?.precio ?? 0;
+    setVentaPrecioUnitario(unitario);
+    setVentaPrecioTotal(unitario * ventaCantidad);
+  }, [ventaAbierta, ventaCantidad, productosRaw]);
+
   // Ref para rastrear qué productos ya tienen suscripción activa (evitar duplicados)
   const suscritoRef = useRef<Set<string>>(new Set());
 
@@ -169,12 +183,13 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     ),
   );
 
-  const productoVenta = productosRaw.find((p) => p.id === ventaAbierta);
-  const precioUnitarioDefault = productoVenta?.precio ?? 0;
-
-  const manejarRegistroVenta = async (id: string) => {
+  const manejarRegistroVenta = (id: string) => {
     const fila = filas.find((f) => f.id === id);
     if (!fila) return;
+    const productoVenta = productosRaw.find((p) => p.id === id);
+    setVentaCantidad(1);
+    setVentaPrecioUnitario(productoVenta?.precio ?? 0);
+    setVentaPrecioTotal(productoVenta?.precio ?? 0);
     setVentaAbierta(id);
   };
 
@@ -189,12 +204,14 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     if (!fila) return;
 
     const form = new FormData(e.currentTarget);
-    const cantidad = Number(form.get("cantidad"));
+    const cantidad = ventaCantidad;
+    const precioUnitario = ventaPrecioUnitario;
+    const precioTotal = ventaPrecioTotal;
     const medioPago = form.get("medioPago") as string;
     const fecha = form.get("fecha") as string;
     const hora = form.get("hora") as string;
 
-    if (!cantidad || cantidad <= 0 || !medioPago || !fecha || !hora) {
+    if (!cantidad || cantidad <= 0 || !precioUnitario || precioUnitario <= 0 || !medioPago || !fecha || !hora) {
       setError("Completa todos los campos de la venta");
       return;
     }
@@ -214,6 +231,8 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
           productoNombre: fila.nombre,
           productoCategoria: fila.categoria,
           cantidad,
+          precioUnitario,
+          precioTotal,
           medioPago,
           fecha,
           hora,
@@ -223,9 +242,6 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
       if (!res.ok) throw new Error("Error al registrar la venta");
 
       // Actualizar métricas locales usando el precio del producto (USD)
-      const productoVenta = productosRaw.find((p) => p.id === id);
-      const precioUnitario = productoVenta?.precio ?? 0;
-      const precioTotal = precioUnitario * cantidad;
       const nuevaFila: ProductoMetrica = {
         ...fila,
         stock: Math.max(0, fila.stock - cantidad),
@@ -234,6 +250,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
       };
       setMetricas((m) => new Map(m).set(id, nuevaFila));
       setVentaAbierta(null);
+      setVentaCantidad(1);
       onAviso("Venta registrada");
       void refetchProductos();
     } catch {
@@ -548,7 +565,8 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 label="Cantidad"
                 type="number"
                 min="1"
-                defaultValue="1"
+                value={ventaCantidad}
+                onChange={(e) => setVentaCantidad(Number(e.target.value) || 1)}
                 name="cantidad"
                 ayuda="Unidades vendidas"
               />
@@ -557,23 +575,22 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 type="number"
                 step="0.01"
                 min="0"
-                defaultValue={precioUnitarioDefault}
+                value={ventaPrecioUnitario}
+                onChange={(e) => setVentaPrecioUnitario(Number(e.target.value) || 0)}
                 name="precioUnitario"
-                ayuda="Leído automáticamente del producto"
-                readOnly
+                ayuda="Precio del producto en USD (base de datos)"
               />
               <AdminInput
                 label="Precio total (USD)"
                 type="number"
                 step="0.01"
                 min="0"
-                defaultValue={precioUnitarioDefault}
+                value={ventaPrecioTotal}
                 name="precioTotal"
                 ayuda="Calculado automáticamente: precio × cantidad"
-                readOnly
               />
               <PrecioDual
-                precioUSD={precioUnitarioDefault}
+                precioUSD={ventaPrecioTotal}
                 className="col-span-2 mt-2 text-sm"
                 classNamePequeno="text-xs"
               />

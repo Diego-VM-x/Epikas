@@ -1,10 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Producto } from "../types";
 import {
+  collection,
   doc,
   onSnapshot,
-  setDoc,
+  serverTimestamp,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { auth } from "../lib/firebase";
@@ -19,6 +21,10 @@ export interface SavedItem {
   producto: Producto;
   guardadoEn: number;
 }
+
+// Colección de Firestore usada para persistir el carrito por usuario.
+// Coincide con lo que lee `suscribirCarrito` y el MCP (`carrito/{uid}/items`).
+const CARRITO_COLECCION = "carrito";
 
 interface CartState {
   items: CartItem[];
@@ -137,6 +143,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [], saved: [] });
   const [uid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  const prevIdsRef = useRef<Set<string>>(new Set());
 
   // Cargar carrito desde Firestore cuando cambie el usuario
   useEffect(() => {
@@ -154,53 +161,56 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    // Con usuario, sincronizar desde Firestore
-    const unsubscribe = onSnapshot(doc(db, "usuarios", uid), (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        const items = data?.carritoItems ?? [];
-        const saved = data?.savedItems ?? [];
-        dispatch({ type: "LOAD_CART", items, saved });
-      } else {
-        // Usuario nuevo, cargar desde localStorage si hay
-        try {
-          const stored = localStorage.getItem(STORAGE_KEY);
-          const storedSaved = localStorage.getItem(STORAGE_SAVED);
-          const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
-          const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
-          dispatch({ type: "LOAD_CART", items, saved });
-        } catch {
-          // ignore
-        }
-      }
+    // Con usuario, sincronizar desde Firestore (carrito/{uid}/items).
+    const itemsRef = collection(db, CARRITO_COLECCION, uid, "items");
+    const unsubscribe = onSnapshot(itemsRef, (snap) => {
+      const items: CartItem[] = snap.docs.map((d) => {
+        const data = d.data() as Record<string, unknown>;
+        return {
+          producto: data.producto as Producto,
+          cantidad: Number(data.cantidad ?? 1),
+          agregadoEn: Number(data.agregadoEn ?? Date.now()),
+        };
+      });
+      const saved: SavedItem[] = [];
+      dispatch({ type: "LOAD_CART", items, saved });
     });
 
     return () => unsubscribe();
   }, [uid]);
 
-  // Guardar carrito en Firestore cuando cambie
+  // Guardar carrito en Firestore cuando cambie (carrito/{uid}/items).
+  // Escribe/actualiza cada ítem y borra los que ya no están en el estado.
   useEffect(() => {
     if (!uid) return;
 
-    const itemsData = state.items.map((item) => ({
-      id: item.producto.id,
-      nombre: item.producto.nombre,
-      cantidad: item.cantidad,
-      agregadoEn: item.agregadoEn,
-    }));
+    const currentIds = new Set(state.items.map((i) => i.producto.id));
+    const prevIds = prevIdsRef.current;
 
-    const savedData = state.saved.map((item) => ({
-      id: item.producto.id,
-      nombre: item.producto.nombre,
-      guardadoEn: item.guardadoEn,
-    }));
+    const batch = writeBatch(db);
 
-    setDoc(doc(db, "usuarios", uid), {
-      carritoItems: itemsData,
-      savedItems: savedData,
-      actualizadoEn: new Date().toISOString(),
-    }, { merge: true });
-  }, [uid, state.items, state.saved]);
+    // Escribir/actualizar ítems actuales
+    for (const item of state.items) {
+      const ref = doc(db, CARRITO_COLECCION, uid, "items", item.producto.id);
+      batch.set(ref, {
+        producto: item.producto,
+        cantidad: item.cantidad,
+        agregadoEn: item.agregadoEn,
+        actualizadoEn: serverTimestamp(),
+      }, { merge: true });
+    }
+
+    // Borrar ítems que ya no están en el carrito local
+    for (const id of prevIds) {
+      if (!currentIds.has(id)) {
+        batch.delete(doc(db, CARRITO_COLECCION, uid, "items", id));
+      }
+    }
+
+    prevIdsRef.current = currentIds;
+
+    void batch.commit();
+  }, [uid, state.items]);
 
   // Sincronizar localStorage con Firestore cuando cambia el estado
   useEffect(() => {

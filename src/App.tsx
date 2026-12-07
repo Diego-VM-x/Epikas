@@ -16,7 +16,6 @@ import CatalogoPage from "./components/CatalogoPage";
 import ProductoPage from "./components/ProductoPage";
 import { useProductos } from "./hooks/useProductos";
 import { useFavoritosSupabase } from "./hooks/useFavoritosSupabase";
-import { useCartSupabase } from "./hooks/useCartSupabase";
 import { useEpikasTheme } from "./hooks/useEpikasTheme";
 import { usePageSections } from "./hooks/usePageSections";
 import type { Categoria, Producto } from "./types";
@@ -123,7 +122,6 @@ function AppContent() {
     refetch,
   } = useProductos();
   const { favoritos, toggle: toggleFavorito, esFavorito } = useFavoritosSupabase();
-  useCartSupabase();
   useEpikasTheme();
   const { sections, toggleSection, reorderSections, updateSectionConfig } = usePageSections();
   // La home y /catalogo deben mostrar lo mismo: si Firestore está vacío,

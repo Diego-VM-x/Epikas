@@ -26,12 +26,13 @@ export async function toggleFavorito(uid: string, productoId: string): Promise<v
 
   if (snap.exists()) {
     await deleteDoc(ref);
-    void incrementarMetrica(productoId, "favoritos", -1);
-    void incrementarMetricaUsuario(uid, productoId, "favoritos", -1);
+    // La métrica solo se escribe desde el servidor (Admin SDK); si falla, no bloquea el favorito.
+    try { await incrementarMetrica(productoId, "favoritos", -1); } catch { /* ignore */ }
+    try { await incrementarMetricaUsuario(uid, productoId, "favoritos", -1); } catch { /* ignore */ }
     return;
   }
 
   await setDoc(ref, { creadoEn: serverTimestamp() });
-  void incrementarMetrica(productoId, "favoritos");
-  void incrementarMetricaUsuario(uid, productoId, "favoritos");
+  try { await incrementarMetrica(productoId, "favoritos"); } catch { /* ignore */ }
+  try { await incrementarMetricaUsuario(uid, productoId, "favoritos"); } catch { /* ignore */ }
 }
