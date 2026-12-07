@@ -81,14 +81,12 @@ vi.mock("../hooks/usePageSections", () => ({
   }),
 }));
 
-vi.mock("../components/FavoritosModal", () => ({ default: () => null }));
 vi.mock("../components/Footer", () => ({ default: () => null }));
 vi.mock("../components/Header", () => ({ default: () => null }));
 vi.mock("../components/AuthModal", () => ({ default: () => null }));
 vi.mock("../components/ScrollProgress", () => ({ default: () => null }));
 vi.mock("../components/Toast", () => ({ default: () => null }));
 vi.mock("../components/EpikasDynamicPage", () => ({ default: () => null }));
-vi.mock("../components/CarritoModal", () => ({ default: () => null }));
 
 import handler from "../../api/sitemap";
 import SchemaMarkup from "../components/SchemaMarkup";

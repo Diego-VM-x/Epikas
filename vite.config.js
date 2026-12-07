@@ -27,7 +27,11 @@ export default defineConfig({
           chart: ["recharts", "d3-shape", "d3-scale", "d3-timer"],
           motion: ["framer-motion", "motion", "@dnd-kit/core", "@dnd-kit/sortable"],
           admin: ["src/components/admin/AdminApp.tsx"],
-          cart: ["src/components/CarritoModal.tsx", "src/contexts/CartContext.tsx"],
+          cart: [
+            "src/components/seleccion/CarritoPanel.tsx",
+            "src/components/seleccion/FavoritosPanel.tsx",
+            "src/contexts/CartContext.tsx",
+          ],
           pages: ["src/pages/PoliticaPrivacidad.tsx", "src/pages/TerminosCondiciones.tsx"],
         },
       },

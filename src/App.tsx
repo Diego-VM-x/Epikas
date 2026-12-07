@@ -3,7 +3,6 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
-import FavoritosModal from "./components/FavoritosModal";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
 import AuthModal from "./components/AuthModal";
@@ -30,7 +29,7 @@ const AdminApp = lazy(() => import("./components/admin/AdminApp"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const PoliticaPrivacidad = lazy(() => import("./pages/PoliticaPrivacidad"));
 const TerminosCondiciones = lazy(() => import("./pages/TerminosCondiciones"));
-import CarritoModal from "./components/CarritoModal";
+import MiSeleccionPage from "./pages/MiSeleccionPage";
 
 const META_POR_DEFECTO = {
   titulo: SITE_NAME,
@@ -133,8 +132,6 @@ function AppContent() {
   const [detalle, setDetalle] = useState<Producto | null>(null);
   const [aviso, setAviso] = useState<AvisoToast | null>(null);
   const [authModalAbierto, setAuthModalAbierto] = useState(false);
-  const [favoritosModalAbierto, setFavoritosModalAbierto] = useState(false);
-  const [carritoModalAbierto, setCarritoModalAbierto] = useState(false);
   const [paginaLegal, setPaginaLegal] = useState<"privacidad" | "terminos" | null>(null);
 
   // Rutas reales para producto y páginas legales (mejora de indexación).
@@ -152,6 +149,9 @@ function AppContent() {
       : location.pathname === "/terminos"
         ? "terminos"
         : null;
+  const enMiSeleccion = location.pathname === "/mi-seleccion";
+  const pestanaSeleccion =
+    new URLSearchParams(location.search).get("tab") === "favoritos" ? "favoritos" : "carrito";
 
   useEffect(() => {
     const slugActivo = slugRuta || slugCatalogo;
@@ -261,10 +261,7 @@ function AppContent() {
   }
 
   async function handleToggleFavorito(productoId: string) {
-    if (!user) {
-      setAuthModalAbierto(true);
-      return;
-    }
+    // Local-first: se puede marcar sin cuenta; si hay sesión se sincroniza.
     try {
       await toggleFavorito(productoId);
     } catch (error) {
@@ -286,15 +283,11 @@ function AppContent() {
   }
 
   function handleFavoritosClick() {
-    if (!user) {
-      setAuthModalAbierto(true);
-      return;
-    }
-    setFavoritosModalAbierto(true);
+    navigate("/mi-seleccion?tab=favoritos");
   }
 
   function handleCarritoClick() {
-    navigate("/carrito");
+    navigate("/mi-seleccion?tab=carrito");
   }
 
   return (
@@ -324,7 +317,18 @@ function AppContent() {
             No pudimos cargar el catálogo en este momento. Intenta recargar la página.
           </p>
         )}
-        {slugCatalogo || slugRuta ? (
+        {enMiSeleccion ? (
+          <MiSeleccionPage
+            pestana={pestanaSeleccion}
+            productos={productosVisibles}
+            favoritos={favoritos}
+            esFavorito={esFavorito}
+            onToggleFavorito={handleToggleFavorito}
+            onVerProducto={abrirProducto}
+            onNavegar={(tab) => navigate(`/mi-seleccion?tab=${tab}`)}
+            onExplorar={() => navigate("/catalogo")}
+          />
+        ) : slugCatalogo || slugRuta ? (
           <ProductoPage conChrome={false} />
         ) : esRutaCatalogo ? (
           <CatalogoPage conChrome={false} />
@@ -360,26 +364,6 @@ function AppContent() {
       />
 
       <AuthModal abierto={authModalAbierto} onClose={() => setAuthModalAbierto(false)} />
-
-      <FavoritosModal
-        abierto={favoritosModalAbierto}
-        productos={productosVisibles}
-        favoritos={favoritos}
-        esFavorito={esFavorito}
-        onToggle={handleToggleFavorito}
-        onVerDetalle={abrirProducto}
-        onClose={() => setFavoritosModalAbierto(false)}
-      />
-
-      <CarritoModal
-        abierto={carritoModalAbierto || location.pathname === "/carrito"}
-        onClose={() => {
-          setCarritoModalAbierto(false);
-          if (location.pathname === "/carrito") {
-            navigate(-1);
-          }
-        }}
-      />
 
       <Suspense fallback={null}>
         {paginaLegal === "privacidad" && (
@@ -420,7 +404,12 @@ export default function App() {
             <Route path="/terminos" element={<AppContent />} />
             <Route path="/catalogo" element={<AppContent />} />
             <Route path="/catalogo/:slug" element={<AppContent />} />
-            <Route path="/carrito" element={<AppContent />} />
+            <Route path="/mi-seleccion" element={<AppContent />} />
+            <Route path="/carrito" element={<Navigate to="/mi-seleccion?tab=carrito" replace />} />
+            <Route
+              path="/favoritos"
+              element={<Navigate to="/mi-seleccion?tab=favoritos" replace />}
+            />
             <Route
               path="/admin/*"
               element={

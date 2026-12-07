@@ -42,8 +42,6 @@ vi.mock("../components/Reveal", async () => {
 import Catalogo from "../components/Catalogo";
 import Sacramentos from "../components/Sacramentos";
 import Footer from "../components/Footer";
-import CarritoModal from "../components/CarritoModal";
-import FavoritosModal from "../components/FavoritosModal";
 import {
   IconoCorazonOutline,
   IconoEncargo,
@@ -162,27 +160,4 @@ describe("piezas sin emojis como iconos", () => {
     sinEmojis(container);
   });
 
-  it("carrito usa WhatsApp verde con icono compartido", () => {
-    const { container } = render(<CarritoModal abierto onClose={vi.fn()} />);
-    const explorar = screen.getByRole("button", { name: /explorar catálogo/i });
-    expect(explorar.querySelector("svg")).not.toBeNull();
-    sinEmojis(container);
-  });
-
-  it("favoritos muestra 'Explorar catálogo' con icono", () => {
-    const { container } = render(
-      <FavoritosModal
-        abierto
-        productos={[]}
-        favoritos={[]}
-        esFavorito={vi.fn(() => false)}
-        onToggle={vi.fn()}
-        onVerDetalle={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    );
-    const explorar = screen.getByRole("button", { name: /explorar catálogo/i });
-    expect(explorar.querySelector("svg")).not.toBeNull();
-    sinEmojis(container);
-  });
 });
