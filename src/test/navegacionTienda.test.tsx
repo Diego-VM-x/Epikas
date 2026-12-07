@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("../contexts/CartContext", () => ({
@@ -66,7 +66,12 @@ describe("navegación de la tienda", () => {
     render(
       <MemoryRouter initialEntries={["/catalogo"]}>
         <Routes>
-          <Route path="/catalogo" element={<CatalogoPage />} />
+          <Route
+            path="/catalogo"
+            element={
+              <CatalogoPage favoritos={[]} esFavorito={() => false} onToggleFavorito={vi.fn()} />
+            }
+          />
         </Routes>
       </MemoryRouter>,
     );
@@ -112,5 +117,60 @@ describe("navegación de la tienda", () => {
     const jsonLd = document.querySelector('script[type="application/ld+json"]');
     expect(jsonLd?.textContent).toContain('"@type":"Product"');
     expect(screen.getByRole("button", { name: /añadir al carrito/i })).toBeTruthy();
+  });
+
+  it("el corazón del catálogo guarda el producto en favoritos", async () => {
+    vi.mocked(useProductos).mockReturnValue({
+      productos: [producto],
+      loading: false,
+    } as unknown as ReturnType<typeof useProductos>);
+
+    const onToggleFavorito = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/catalogo"]}>
+        <Routes>
+          <Route
+            path="/catalogo"
+            element={
+              <CatalogoPage
+                favoritos={[]}
+                esFavorito={() => false}
+                onToggleFavorito={onToggleFavorito}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const corazon = await screen.findByRole("button", { name: /agregar a favoritos/i });
+    fireEvent.click(corazon);
+    expect(onToggleFavorito).toHaveBeenCalledWith("p-1");
+  });
+
+  it("el corazón del catálogo refleja el favorito guardado", async () => {
+    vi.mocked(useProductos).mockReturnValue({
+      productos: [producto],
+      loading: false,
+    } as unknown as ReturnType<typeof useProductos>);
+
+    render(
+      <MemoryRouter initialEntries={["/catalogo"]}>
+        <Routes>
+          <Route
+            path="/catalogo"
+            element={
+              <CatalogoPage
+                favoritos={["p-1"]}
+                esFavorito={(id) => id === "p-1"}
+                onToggleFavorito={vi.fn()}
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole("button", { name: /quitar de favoritos/i })).toBeTruthy();
   });
 });

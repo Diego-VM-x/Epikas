@@ -102,7 +102,8 @@ export default function MiSeleccionPage({
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-4 pb-40 pt-6 sm:px-6 md:pb-14 lg:px-8">
+      {/* El header es fijo: reservar su altura (4rem/5rem/5.5rem) + aire. */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-40 pt-24 sm:px-6 sm:pt-28 md:pb-14 lg:px-8 lg:pt-32">
         <header className="mb-6 max-w-2xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-oro-600">
             Mi selección

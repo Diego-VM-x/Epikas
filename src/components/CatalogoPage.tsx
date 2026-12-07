@@ -11,7 +11,20 @@ import { OPCIONES_ORDEN, type TipoOrden } from "../lib/utils";
  * Página de catálogo navegable: /catalogo?categoria=...&q=...
  * `conChrome=false` la incrusta bajo la cabecera y el pie compartidos de la app.
  */
-export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean }) {
+interface CatalogoPageProps {
+  conChrome?: boolean;
+  /** Favoritos reales: la página no debe inventar un estado propio. */
+  favoritos: string[];
+  esFavorito: (id: string) => boolean;
+  onToggleFavorito: (id: string) => void;
+}
+
+export default function CatalogoPage({
+  conChrome = true,
+  favoritos,
+  esFavorito,
+  onToggleFavorito,
+}: CatalogoPageProps) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { productos: remotos } = useProductos();
@@ -101,9 +114,9 @@ export default function CatalogoPage({ conChrome = true }: { conChrome?: boolean
           esAdmin={false}
           onEditar={() => undefined}
           onEliminar={() => undefined}
-          favoritos={[]}
-          onToggleFavorito={() => undefined}
-          esFavorito={() => false}
+          favoritos={favoritos}
+          onToggleFavorito={onToggleFavorito}
+          esFavorito={esFavorito}
         />
       </main>
 

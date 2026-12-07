@@ -150,6 +150,7 @@ function AppContent() {
         ? "terminos"
         : null;
   const enMiSeleccion = location.pathname === "/mi-seleccion";
+  const esLanding = location.pathname === "/";
   const pestanaSeleccion =
     new URLSearchParams(location.search).get("tab") === "favoritos" ? "favoritos" : "carrito";
 
@@ -331,7 +332,12 @@ function AppContent() {
         ) : slugCatalogo || slugRuta ? (
           <ProductoPage conChrome={false} />
         ) : esRutaCatalogo ? (
-          <CatalogoPage conChrome={false} />
+          <CatalogoPage
+            conChrome={false}
+            favoritos={favoritos}
+            esFavorito={esFavorito}
+            onToggleFavorito={handleToggleFavorito}
+          />
         ) : (
           <EpikasDynamicPage
             sections={sections}
@@ -356,12 +362,15 @@ function AppContent() {
         )}
       </main>
 
-      <Footer
-        esAdmin={isAdmin}
-        onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
-        onAdmin={handleAdminClick}
-        onVerLegal={(pagina) => navigate(`/${pagina}`)}
-      />
+      {/* El pie solo acompaña la landing; catálogo, ficha y selección cierran con su propio contenido. */}
+      {esLanding && (
+        <Footer
+          esAdmin={isAdmin}
+          onCategoria={(c) => navigate(`/catalogo?categoria=${c}`)}
+          onAdmin={handleAdminClick}
+          onVerLegal={(pagina) => navigate(`/${pagina}`)}
+        />
+      )}
 
       <AuthModal abierto={authModalAbierto} onClose={() => setAuthModalAbierto(false)} />
 
