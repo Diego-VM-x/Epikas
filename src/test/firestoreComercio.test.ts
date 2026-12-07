@@ -21,11 +21,16 @@ vi.mock("firebase/firestore", () => ({
 }));
 
 vi.mock("../lib/firebase", () => ({ db: {} }));
+vi.mock("../lib/metricas", () => ({
+  incrementarMetrica: vi.fn(),
+  incrementarMetricaUsuario: vi.fn(),
+}));
 
 import { deleteDoc, getDoc, setDoc } from "firebase/firestore";
+import { incrementarMetrica, incrementarMetricaUsuario } from "../lib/metricas";
 import { mapearProducto, suscribirProductos } from "../lib/firestore/productos";
 import { ajusteImagen } from "../types";
-import { toggleFavorito } from "../lib/firestore/favoritos";
+import { escribirFavorito, toggleFavorito } from "../lib/firestore/favoritos";
 import { upsertCarrito } from "../lib/firestore/carrito";
 
 beforeEach(() => {
@@ -80,6 +85,27 @@ describe("repositorios Firestore de comercio", () => {
     vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => true } as never);
     await toggleFavorito("u1", "p1");
     expect(deleteDoc).toHaveBeenCalled();
+  });
+
+  it("escribirFavorito no vuelve a contar un favorito que ya existía", async () => {
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => true } as never);
+    await escribirFavorito("u1", "p1", true);
+
+    expect(setDoc).not.toHaveBeenCalled();
+    expect(incrementarMetrica).not.toHaveBeenCalled();
+    expect(incrementarMetricaUsuario).not.toHaveBeenCalled();
+  });
+
+  it("escribirFavorito cuenta solo cuando crea o borra de verdad", async () => {
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false } as never);
+    await escribirFavorito("u1", "p1", true);
+    expect(setDoc).toHaveBeenCalled();
+    expect(incrementarMetrica).toHaveBeenCalledWith("p1", "favoritos", 1);
+
+    vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false } as never);
+    await escribirFavorito("u1", "p1", false);
+    expect(deleteDoc).not.toHaveBeenCalled();
+    expect(incrementarMetrica).not.toHaveBeenCalledWith("p1", "favoritos", -1);
   });
 
   it("upsertCarrito con cantidad 0 elimina la línea", async () => {

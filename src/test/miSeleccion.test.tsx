@@ -86,8 +86,6 @@ describe("panel de carrito", () => {
     render(
       <CarritoPanel
         items={[itemStock2]}
-        totalItems={2}
-        totalPrice={1098}
         onUpdateQuantity={vi.fn()}
         onRemove={vi.fn()}
         onMoveToSaved={vi.fn()}
@@ -101,12 +99,59 @@ describe("panel de carrito", () => {
     expect(link.className).toContain("text-white");
   });
 
+  it("excluye del pedido de WhatsApp las piezas agotadas", () => {
+    const agotado: CartItem = { producto: { ...producto2, stock: 0 }, cantidad: 1, agregadoEn: 1 };
+    render(
+      <CarritoPanel
+        items={[itemStock2, agotado]}
+        onUpdateQuantity={vi.fn()}
+        onRemove={vi.fn()}
+        onMoveToSaved={vi.fn()}
+        onVerProducto={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    const link = screen.getByRole("link", { name: /pedir por whatsapp/i });
+    const href = decodeURIComponent(link.getAttribute("href") ?? "");
+    expect(href).toContain("Rosario Luz de María");
+    expect(href).not.toContain("Anillo Fe y Promesa");
+  });
+
+  it("sin piezas disponibles no ofrece checkout", () => {
+    render(
+      <CarritoPanel
+        items={[{ producto: { ...producto, stock: 0 }, cantidad: 1, agregadoEn: 1 }]}
+        onUpdateQuantity={vi.fn()}
+        onRemove={vi.fn()}
+        onMoveToSaved={vi.fn()}
+        onVerProducto={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: /pedir por whatsapp/i })).toBeNull();
+    expect(screen.getByText(/no hay piezas disponibles/i)).not.toBeNull();
+  });
+
+  it("el resumen no se pega bajo la barra móvil", () => {
+    render(
+      <CarritoPanel
+        items={[itemStock2]}
+        onUpdateQuantity={vi.fn()}
+        onRemove={vi.fn()}
+        onMoveToSaved={vi.fn()}
+        onVerProducto={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    const resumen = screen.getByTestId("carrito-resumen");
+    expect(resumen.className).toContain("md:sticky");
+    expect(resumen.className).not.toMatch(/(^|\s)sticky(\s|$)/);
+  });
+
   it("muestra Agotado cuando el stock es cero", () => {
     render(
       <CarritoPanel
         items={[{ producto: { ...producto, stock: 0 }, cantidad: 1, agregadoEn: 1 }]}
-        totalItems={1}
-        totalPrice={549}
         onUpdateQuantity={vi.fn()}
         onRemove={vi.fn()}
         onMoveToSaved={vi.fn()}
@@ -199,6 +244,26 @@ describe("vista mi selección", () => {
       .getAllByRole("tab", { name: /carrito/i })
       .filter((t) => t.getAttribute("aria-selected") === "true");
     expect(activas.length).toBe(2);
+  });
+
+  it("usa el stock vivo del catálogo, no la foto guardada", () => {
+    carrito.items = [itemStock2];
+    carrito.totalItems = 2;
+    carrito.totalPrice = 1098;
+    render(
+      <MiSeleccionPage
+        pestana="carrito"
+        productos={[{ ...producto, stock: 0 }]}
+        favoritos={[]}
+        esFavorito={() => false}
+        onToggleFavorito={vi.fn()}
+        onVerProducto={vi.fn()}
+        onNavegar={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/agotado/i)).not.toBeNull();
+    expect(screen.queryByRole("link", { name: /pedir por whatsapp/i })).toBeNull();
   });
 
   it("en favoritos muestra las piezas marcadas", () => {

@@ -57,8 +57,16 @@ export default function MiSeleccionPage({
     moveToCart,
     deleteSaved,
     totalItems,
-    totalPrice,
   } = useCart();
+
+  // Reconciliar la foto guardada en el carrito con el catálogo vivo: el stock
+  // y el precio pueden haber cambiado desde que se agregó la pieza.
+  const itemsActualizados = items.map((item) => {
+    const vivo = productos.find((p) => p.id === item.producto.id);
+    return vivo
+      ? { ...item, producto: { ...item.producto, stock: vivo.stock, precio: vivo.precio } }
+      : item;
+  });
 
   const favoritosProductos = productos.filter((p) => esFavorito(p.id));
   const totalFavoritos = favoritos.length;
@@ -94,7 +102,7 @@ export default function MiSeleccionPage({
 
   return (
     <>
-      <section className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pb-14 lg:px-8">
+      <section className="mx-auto w-full max-w-6xl px-4 pb-40 pt-6 sm:px-6 md:pb-14 lg:px-8">
         <header className="mb-6 max-w-2xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-oro-600">
             Mi selección
@@ -125,9 +133,7 @@ export default function MiSeleccionPage({
         >
           {pestana === "carrito" ? (
             <CarritoPanel
-              items={items}
-              totalItems={totalItems}
-              totalPrice={totalPrice}
+              items={itemsActualizados}
               onUpdateQuantity={updateQuantity}
               onRemove={removeItem}
               onMoveToSaved={moveToSaved}

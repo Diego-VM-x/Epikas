@@ -38,6 +38,11 @@ export async function escribirFavorito(
   activo: boolean,
 ): Promise<void> {
   const ref = doc(db, "favoritos", uid, "items", productoId);
+  const snap = await getDoc(ref);
+  const yaExiste = snap.exists();
+
+  // Repetir la misma orden (reintentos, dos pestañas) no debe volver a contar.
+  if (activo === yaExiste) return;
 
   if (activo) {
     await setDoc(ref, { creadoEn: serverTimestamp() }, { merge: true });

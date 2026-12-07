@@ -10,8 +10,6 @@ import PrecioDual from "../PrecioDual";
 
 interface CarritoPanelProps {
   items: CartItem[];
-  totalItems: number;
-  totalPrice: number;
   onUpdateQuantity: (productoId: string, cantidad: number) => void;
   onRemove: (productoId: string) => void;
   onMoveToSaved: (productoId: string) => void;
@@ -22,8 +20,6 @@ interface CarritoPanelProps {
 /** Carrito de la vista /mi-seleccion. Componente puro: el estado vive en CartContext. */
 export default function CarritoPanel({
   items,
-  totalItems,
-  totalPrice,
   onUpdateQuantity,
   onRemove,
   onMoveToSaved,
@@ -31,6 +27,15 @@ export default function CarritoPanel({
   onExplorar,
 }: CarritoPanelProps) {
   const { moneda, tasa } = useCurrency();
+  const stockDe = (producto: Producto) => Math.max(0, Number(producto.stock) || 0);
+  // Las piezas agotadas se muestran para poder quitarlas, pero no entran al
+  // pedido ni al total: el stock puede haber cambiado después de agregarlas.
+  const disponibles = items.filter((item) => stockDe(item.producto) > 0);
+  const totalUnidades = disponibles.reduce((suma, item) => suma + item.cantidad, 0);
+  const totalDisponible = disponibles.reduce(
+    (suma, item) => suma + item.producto.precio * item.cantidad,
+    0,
+  );
 
   if (items.length === 0) {
     return (
@@ -55,19 +60,19 @@ export default function CarritoPanel({
   }
 
   const mensajeWhatsApp = mensajeCarrito(
-    items.map((i) => ({
+    disponibles.map((i) => ({
       producto: i.producto,
       cantidad: i.cantidad,
       precio: formatearPrecioMoneda(i.producto.precio * i.cantidad, moneda, tasa),
     })),
-    formatearPrecioMoneda(totalPrice, moneda, tasa),
+    formatearPrecioMoneda(totalDisponible, moneda, tasa),
   );
 
   return (
     <div>
       <ul className="divide-y divide-stone-200">
         {items.map((item, i) => {
-          const stock = Math.max(0, Number(item.producto.stock) || 0);
+          const stock = stockDe(item.producto);
           return (
             <li
               key={item.producto.id}
@@ -190,23 +195,32 @@ export default function CarritoPanel({
         })}
       </ul>
 
-      <div className="sticky bottom-0 mt-5 rounded-xl border border-stone-200 bg-marfil-50 px-4 py-4 sm:px-5">
+      <div
+        data-testid="carrito-resumen"
+        className="mt-5 rounded-xl border border-stone-200 bg-marfil-50 px-4 py-4 sm:px-5 md:sticky md:bottom-6"
+      >
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm font-semibold text-stone-700">
-            Subtotal ({totalItems} {totalItems === 1 ? "artículo" : "artículos"})
+            Subtotal ({totalUnidades} {totalUnidades === 1 ? "artículo" : "artículos"})
           </span>
-          <PrecioDual precioUSD={totalPrice} className="text-lg text-stone-900" />
+          <PrecioDual precioUSD={totalDisponible} className="text-lg text-stone-900" />
         </div>
         <p className="mt-1 text-[11px] text-stone-500">Coordinamos entrega y pago por WhatsApp</p>
-        <a
-          href={enlaceWhatsApp(mensajeWhatsApp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="control-suave foco-oro mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-700/25 hover:-translate-y-0.5 hover:bg-emerald-800 motion-reduce:hover:translate-y-0"
-        >
-          <IconoWhatsApp className="h-5 w-5 shrink-0" />
-          Pedir por WhatsApp
-        </a>
+        {disponibles.length === 0 ? (
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-center text-sm font-medium text-amber-800">
+            No hay piezas disponibles para pedir. Revisa el stock o elimínalas del carrito.
+          </p>
+        ) : (
+          <a
+            href={enlaceWhatsApp(mensajeWhatsApp)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="control-suave foco-oro mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 py-4 text-sm font-bold uppercase tracking-[0.14em] text-white shadow-lg shadow-emerald-700/25 hover:-translate-y-0.5 hover:bg-emerald-800 motion-reduce:hover:translate-y-0"
+          >
+            <IconoWhatsApp className="h-5 w-5 shrink-0" />
+            Pedir por WhatsApp
+          </a>
+        )}
       </div>
     </div>
   );

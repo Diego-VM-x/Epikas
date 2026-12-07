@@ -28,6 +28,10 @@ function guardarFavoritos(clave: string, ids: string[]) {
  * Favoritos local-first: el dispositivo es la fuente inmediata y Firestore el
  * respaldo cuando hay sesión. Un fallo de red o de reglas nunca revierte el
  * corazón ni rompe la interfaz.
+ *
+ * Los pendientes son solo los cambios aun no confirmados por el servidor
+ * (favoritos de invitado y toggles optimistas). La caché local de la cuenta
+ * NO se sube: si se borró en otro dispositivo, manda el servidor.
  */
 export function useFavoritosSupabase() {
   const { user } = useAuth();
@@ -36,19 +40,24 @@ export function useFavoritosSupabase() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const favoritosRef = useRef<string[]>([]);
+  const pendientesRef = useRef<Map<string, boolean>>(new Map());
 
   useEffect(() => {
     favoritosRef.current = favoritos;
   }, [favoritos]);
 
   // Cargar lo guardado en el dispositivo. Al iniciar sesión se une la lista de
-  // invitado con la de la cuenta para no perder lo marcado antes de entrar.
+  // invitado con la de la cuenta y se marca como pendiente de subir.
   useEffect(() => {
     const clave = uid ? claveUsuario(uid) : CLAVE_INVITADO;
     const locales = leerFavoritos(clave);
 
     if (uid) {
       const invitado = leerFavoritos(CLAVE_INVITADO);
+      const pendientes = new Map<string, boolean>();
+      for (const id of invitado) {
+        if (!locales.includes(id)) pendientes.set(id, true);
+      }
       const unidos = [...new Set([...locales, ...invitado])];
       guardarFavoritos(clave, unidos);
       if (invitado.length > 0) {
@@ -58,9 +67,11 @@ export function useFavoritosSupabase() {
           // ignore
         }
       }
+      pendientesRef.current = pendientes;
       setFavoritos(unidos);
       favoritosRef.current = unidos;
     } else {
+      pendientesRef.current = new Map();
       setFavoritos(locales);
       favoritosRef.current = locales;
     }
@@ -68,39 +79,44 @@ export function useFavoritosSupabase() {
     setError(null);
   }, [uid]);
 
-  // Con sesión, Firestore manda después del primer snapshot. En el primero se
-  // suben los favoritos locales que falten y se muestra la unión.
+  // Firestore manda, salvo por los cambios pendientes. Cada snapshot reintenta
+  // esos cambios; cuando el servidor ya los refleja, dejan de ser pendientes.
   useEffect(() => {
     if (!uid) return;
 
     setLoading(true);
-    let primero = true;
 
     return suscribirFavoritos(
       uid,
       (remotos) => {
         const clave = claveUsuario(uid);
+        const remotosSet = new Set(remotos);
 
-        if (primero) {
-          primero = false;
-          const locales = favoritosRef.current;
-          const unidos = [...new Set([...remotos, ...locales])];
-          for (const id of locales) {
-            if (!remotos.includes(id)) {
-              void escribirFavorito(uid, id, true).catch(() => {
-                // El favorito local ya está visible; la sincronización es opcional.
-              });
-            }
+        for (const [id, activo] of [...pendientesRef.current]) {
+          const confirmado = activo ? remotosSet.has(id) : !remotosSet.has(id);
+          if (confirmado) {
+            pendientesRef.current.delete(id);
+            continue;
           }
-          setFavoritos(unidos);
-          favoritosRef.current = unidos;
-          guardarFavoritos(clave, unidos);
-        } else {
-          setFavoritos(remotos);
-          favoritosRef.current = remotos;
-          guardarFavoritos(clave, remotos);
+          void escribirFavorito(uid, id, activo)
+            .then(() => setError(null))
+            .catch((e) => {
+              setError(e instanceof Error ? e : new Error("No se pudo sincronizar el favorito"));
+            });
         }
 
+        const resultado = [...remotosSet];
+        for (const [id, activo] of pendientesRef.current) {
+          if (activo && !remotosSet.has(id)) resultado.push(id);
+          if (!activo) {
+            const indice = resultado.indexOf(id);
+            if (indice >= 0) resultado.splice(indice, 1);
+          }
+        }
+
+        setFavoritos(resultado);
+        favoritosRef.current = resultado;
+        guardarFavoritos(clave, resultado);
         setLoading(false);
       },
       (e) => {
@@ -121,6 +137,7 @@ export function useFavoritosSupabase() {
       favoritosRef.current = siguiente;
       setFavoritos(siguiente);
       guardarFavoritos(uid ? claveUsuario(uid) : CLAVE_INVITADO, siguiente);
+      pendientesRef.current.set(productoId, activo);
 
       if (!uid) return;
 
