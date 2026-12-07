@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import type { Producto } from "../types";
 import {
   collection,
+  deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
-import { auth } from "../lib/firebase";
+import { useAuth } from "./AuthContext";
 
 export interface CartItem {
   producto: Producto;
@@ -40,7 +41,8 @@ export type CartAction =
   | { type: "DELETE_SAVED"; productoId: string }
   | { type: "CLEAR_CART" }
   | { type: "LOAD_CART"; items: CartItem[]; saved: SavedItem[] }
-  | { type: "SET_USER"; uid: string | null };
+  | { type: "SET_USER"; uid: string | null }
+  | { type: "MIGRATE_LOCALSTORAGE" };
 
 const STORAGE_KEY = "epikas-cart";
 const STORAGE_SAVED = "epikas-saved";
@@ -117,6 +119,17 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
       return { ...state, items: action.items, saved: action.saved };
     case "SET_USER":
       return { ...state };
+    case "MIGRATE_LOCALSTORAGE": {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const storedSaved = localStorage.getItem(STORAGE_SAVED);
+        const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
+        const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
+        return { ...state, items, saved };
+      } catch {
+        return state;
+      }
+    }
     default:
       return state;
   }
@@ -142,22 +155,31 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [], saved: [] });
-  const [uid] = useState<string | null>(auth.currentUser?.uid ?? null);
+  const { user } = useAuth();
+  const uid = user?.uid ?? null;
   const prevIdsRef = useRef<Set<string>>(new Set());
+  const [mounted, setMounted] = useState(false);
 
-  // Cargar carrito desde Firestore cuando cambie el usuario
+  // Cargar carrito desde localStorage al montar (sin usuario).
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const storedSaved = localStorage.getItem(STORAGE_SAVED);
+      const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
+      const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
+      dispatch({ type: "LOAD_CART", items, saved });
+    } catch {
+      // ignore
+    }
+    setMounted(true);
+  }, []);
+
+  // Cuando cambie el usuario (login/logout), sincronizar con Firestore.
+  useEffect(() => {
+    if (!mounted) return;
+
+    // Si no hay usuario, mantener localStorage y no escuchar Firestore.
     if (!uid) {
-      // Sin usuario, cargar desde localStorage
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const storedSaved = localStorage.getItem(STORAGE_SAVED);
-        const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
-        const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
-        dispatch({ type: "LOAD_CART", items, saved });
-      } catch {
-        // ignore
-      }
       return;
     }
 
@@ -177,12 +199,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
 
     return () => unsubscribe();
-  }, [uid]);
+  }, [uid, mounted]);
+
+  // Cuando hay usuario y montamos por primera vez, migrar localStorage -> Firestore.
+  useEffect(() => {
+    if (!uid || !mounted) return;
+    dispatch({ type: "MIGRATE_LOCALSTORAGE" });
+  }, [uid, mounted]);
 
   // Guardar carrito en Firestore cuando cambie (carrito/{uid}/items).
-  // Escribe/actualiza cada ítem y borra los que ya no están en el estado.
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !mounted) return;
 
     const currentIds = new Set(state.items.map((i) => i.producto.id));
     const prevIds = prevIdsRef.current;
@@ -210,17 +237,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     prevIdsRef.current = currentIds;
 
     void batch.commit();
-  }, [uid, state.items]);
+  }, [uid, state.items, mounted]);
 
-  // Sincronizar localStorage con Firestore cuando cambia el estado
+  // Sincronizar localStorage cuando cambie el estado (para usuarios sin sesión).
   useEffect(() => {
+    if (!mounted || uid) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
       localStorage.setItem(STORAGE_SAVED, JSON.stringify(state.saved));
     } catch {
       // ignore
     }
-  }, [state.items, state.saved]);
+  }, [state.items, state.saved, uid, mounted]);
 
   const addItem = useCallback((producto: Producto) => {
     dispatch({ type: "ADD_ITEM", producto });
