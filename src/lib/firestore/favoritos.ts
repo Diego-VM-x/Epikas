@@ -27,6 +27,39 @@ export function suscribirFavoritos(
 }
 
 /**
+ * Escribe el estado deseado de un favorito sin leerlo antes. La UI es optimista:
+ * si Firestore falla (por ejemplo, reglas no desplegadas), el favorito local se
+ * conserva y el error solo se registra. El contador vive en `metricas/{productoId}`
+ * y solo el servidor lo escribe (Admin SDK), por eso se usan /api/metricas*.
+ */
+export async function escribirFavorito(
+  uid: string,
+  productoId: string,
+  activo: boolean,
+): Promise<void> {
+  const ref = doc(db, "favoritos", uid, "items", productoId);
+
+  if (activo) {
+    await setDoc(ref, { creadoEn: serverTimestamp() }, { merge: true });
+  } else {
+    await deleteDoc(ref);
+  }
+
+  const delta = activo ? 1 : -1;
+  // La métrica nunca bloquea el favorito.
+  try {
+    await incrementarMetrica(productoId, "favoritos", delta);
+  } catch {
+    /* ignore */
+  }
+  try {
+    await incrementarMetricaUsuario(uid, productoId, "favoritos", delta);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
  * Añade o quita un favorito. El contador vive en `metricas/{productoId}` y solo
  * el servidor lo escribe (Admin SDK), por eso se usan los endpoints /api/metricas*.
  */
