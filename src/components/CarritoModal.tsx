@@ -163,121 +163,124 @@ export default function CarritoModal({ abierto, onClose }: CarritoModalProps) {
               {/* Cart Items */}
               <div className="px-5 pt-4">
                 <ul className="divide-y divide-stone-200">
-                  {items.map((item, i) => (
-                    <li
-                      key={item.producto.id}
-                      className="animar-entrada transicion-suave rounded-lg py-4 first:pt-0 last:pb-0 hover:bg-marfil-50/70"
-                      style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
-                    >
-                      <div className="flex gap-4">
-                        {/* Product Image */}
-                        <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
-                          {item.producto.imagen ? (
-                            <ImagenSegura
-                              src={urlImagenOptimizada(
-                                item.producto.imagenes?.[0] ?? item.producto.imagen,
-                                200,
-                              )}
-                              srcSet={srcSetImagen(
-                                item.producto.imagenes?.[0] ?? item.producto.imagen,
-                              )}
-                              sizes="(max-width: 640px) 100vw, 20vw"
-                              alt={item.producto.nombre}
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-stone-300">
-                              <IconoBolsa className="h-7 w-7" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Details */}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="font-display text-sm font-semibold text-stone-900">
-                                {item.producto.nombre}
-                              </p>
-                              <p className="mt-0.5 text-xs text-stone-500">
-                                {item.producto.material}
-                              </p>
-                            </div>
-                            <PrecioDual
-                              precioUSD={item.producto.precio * item.cantidad}
-                              className="flex-shrink-0 text-sm text-stone-900"
-                            />
+                  {items.map((item, i) => {
+                    const stock = Math.max(0, Number(item.producto.stock) || 0);
+                    return (
+                      <li
+                        key={item.producto.id}
+                        className="animar-entrada transicion-suave rounded-lg py-4 first:pt-0 last:pb-0 hover:bg-marfil-50/70"
+                        style={{ animationDelay: `${Math.min(i, 6) * 45}ms` }}
+                      >
+                        <div className="flex gap-4">
+                          {/* Product Image */}
+                          <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                            {item.producto.imagen ? (
+                              <ImagenSegura
+                                src={urlImagenOptimizada(
+                                  item.producto.imagenes?.[0] ?? item.producto.imagen,
+                                  200,
+                                )}
+                                srcSet={srcSetImagen(
+                                  item.producto.imagenes?.[0] ?? item.producto.imagen,
+                                )}
+                                sizes="(max-width: 640px) 100vw, 20vw"
+                                alt={item.producto.nombre}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-stone-300">
+                                <IconoBolsa className="h-7 w-7" />
+                              </div>
+                            )}
                           </div>
 
-                          {/* Stock badge */}
-                          <span className="mt-1.5 inline-block rounded-full border border-vino-900/20 bg-marfil-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vino-800">
-                            {item.producto.stock > 0
-                              ? `Disponible (${item.producto.stock})`
-                              : "Agotado"}
-                          </span>
+                          {/* Details */}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="font-display text-sm font-semibold text-stone-900">
+                                  {item.producto.nombre}
+                                </p>
+                                <p className="mt-0.5 text-xs text-stone-500">
+                                  {item.producto.material}
+                                </p>
+                              </div>
+                              <PrecioDual
+                                precioUSD={item.producto.precio * item.cantidad}
+                                className="flex-shrink-0 text-sm text-stone-900"
+                              />
+                            </div>
 
-                          {/* Unit price */}
-                          <p className="mt-1.5 text-xs text-stone-500">
-                            {formatearPrecioMoneda(item.producto.precio, moneda, tasa)} / pieza
-                          </p>
+                            {/* Stock badge */}
+                            <span className="mt-1.5 inline-block rounded-full border border-vino-900/20 bg-marfil-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vino-800">
+                              {stock > 0 ? `Stock disponible: ${stock}` : "Agotado"}
+                            </span>
 
-                          {/* Quantity + Actions */}
-                          <div className="mt-2.5 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <label className="text-xs font-medium text-stone-500">
-                                Cantidad:
-                              </label>
-                              <select
-                                value={item.cantidad}
-                                onChange={(e) =>
-                                  updateQuantity(item.producto.id, Number(e.target.value))
-                                }
-                                className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm text-stone-900 transition focus:border-oro-400 focus:outline-none focus:ring-1 focus:ring-oro-400"
-                              >
-                                {Array.from({ length: item.producto.stock }, (_, i) => i + 1).map(
-                                  (n) => (
+                            {/* Unit price */}
+                            <p className="mt-1.5 text-xs text-stone-500">
+                              {formatearPrecioMoneda(item.producto.precio, moneda, tasa)} / pieza
+                            </p>
+
+                            {/* Quantity + Actions */}
+                            <div className="mt-2.5 flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <label className="text-xs font-medium text-stone-500">
+                                  Cantidad:
+                                </label>
+                                <select
+                                  value={item.cantidad}
+                                  onChange={(e) =>
+                                    updateQuantity(item.producto.id, Number(e.target.value))
+                                  }
+                                  className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm text-stone-900 transition focus:border-oro-400 focus:outline-none focus:ring-1 focus:ring-oro-400"
+                                >
+                                  {Array.from(
+                                    { length: Math.max(stock, item.cantidad, 1) },
+                                    (_, i) => i + 1,
+                                  ).map((n) => (
                                     <option key={n} value={n}>
                                       {n}
                                     </option>
-                                  ),
-                                )}
-                              </select>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div className="flex items-center gap-3 text-xs">
+                                <button
+                                  onClick={() =>
+                                    handleMoveToSaved(item.producto.nombre, item.producto.id)
+                                  }
+                                  className="control-suave foco-oro rounded-full border border-vino-900/20 px-3 py-1.5 text-[11px] font-semibold text-vino-800 hover:border-oro-500 hover:bg-oro-500/10"
+                                >
+                                  Guardar para después
+                                </button>
+                              </div>
                             </div>
 
-                            <div className="flex items-center gap-3 text-xs">
-                              <button
-                                onClick={() =>
-                                  handleMoveToSaved(item.producto.nombre, item.producto.id)
-                                }
-                                className="control-suave foco-oro rounded-full border border-vino-900/20 px-3 py-1.5 text-[11px] font-semibold text-vino-800 hover:border-oro-500 hover:bg-oro-500/10"
-                              >
-                                Guardar para después
-                              </button>
+                            {/* Subtotal line */}
+                            <div className="mt-2 flex items-center justify-between border-t border-dashed border-stone-200 pt-2">
+                              <span className="text-[11px] text-stone-500">
+                                Subtotal ({item.cantidad} {item.cantidad === 1 ? "pieza" : "piezas"}
+                                )
+                              </span>
+                              <PrecioDual
+                                precioUSD={item.producto.precio * item.cantidad}
+                                className="text-xs text-stone-900"
+                              />
                             </div>
-                          </div>
 
-                          {/* Subtotal line */}
-                          <div className="mt-2 flex items-center justify-between border-t border-dashed border-stone-200 pt-2">
-                            <span className="text-[11px] text-stone-500">
-                              Subtotal ({item.cantidad} {item.cantidad === 1 ? "pieza" : "piezas"})
-                            </span>
-                            <PrecioDual
-                              precioUSD={item.producto.precio * item.cantidad}
-                              className="text-xs text-stone-900"
-                            />
+                            {/* Remove */}
+                            <button
+                              onClick={() => handleRemove(item.producto.nombre, item.producto.id)}
+                              className="control-suave foco-oro mt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vino-700 hover:text-red-600"
+                            >
+                              Eliminar
+                            </button>
                           </div>
-
-                          {/* Remove */}
-                          <button
-                            onClick={() => handleRemove(item.producto.nombre, item.producto.id)}
-                            className="control-suave foco-oro mt-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-vino-700 hover:text-red-600"
-                          >
-                            Eliminar
-                          </button>
                         </div>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 

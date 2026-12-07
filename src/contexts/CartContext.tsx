@@ -1,14 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import type { Producto } from "../types";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  serverTimestamp,
-  writeBatch,
-} from "firebase/firestore";
+import { collection, doc, onSnapshot, serverTimestamp, writeBatch } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { useAuth } from "./AuthContext";
 
@@ -40,12 +41,54 @@ export type CartAction =
   | { type: "MOVE_TO_CART"; productoId: string }
   | { type: "DELETE_SAVED"; productoId: string }
   | { type: "CLEAR_CART" }
-  | { type: "LOAD_CART"; items: CartItem[]; saved: SavedItem[] }
-  | { type: "SET_USER"; uid: string | null }
+  | { type: "LOAD_CART"; items: CartItem[]; saved?: SavedItem[] }
   | { type: "MIGRATE_LOCALSTORAGE" };
 
 const STORAGE_KEY = "epikas-cart";
 const STORAGE_SAVED = "epikas-saved";
+
+/**
+ * Firestore rechaza los campos con valor `undefined` y lanza el error de forma
+ * síncrona al construir el batch. Los productos se mapean con claves opcionales
+ * en `undefined` (slug, imagenes, valoraciones...), así que hay que limpiarlos
+ * antes de escribir o el error rompe el render que disparó el guardado.
+ */
+export function limpiarParaFirestore<T>(valor: T): T {
+  if (Array.isArray(valor)) {
+    return valor.filter((v) => v !== undefined).map((v) => limpiarParaFirestore(v)) as unknown as T;
+  }
+  if (valor && typeof valor === "object") {
+    // Timestamps y otros valores especiales de Firestore se dejan intactos.
+    if (typeof (valor as { toDate?: unknown }).toDate === "function") return valor;
+    if (valor instanceof Date) return valor;
+    const limpio: Record<string, unknown> = {};
+    for (const [clave, v] of Object.entries(valor as Record<string, unknown>)) {
+      if (v !== undefined) limpio[clave] = limpiarParaFirestore(v);
+    }
+    return limpio as T;
+  }
+  return valor;
+}
+
+/** Firma mínima para distinguir cambios locales de un eco de Firestore. */
+function firmaItems(items: CartItem[]): string {
+  return JSON.stringify(
+    items.map((i) => [i.producto.id, i.cantidad, i.producto.stock, i.producto.precio]),
+  );
+}
+
+function leerCarritoLocal(): { items: CartItem[]; saved: SavedItem[] } {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const storedSaved = localStorage.getItem(STORAGE_SAVED);
+    return {
+      items: stored ? (JSON.parse(stored) as CartItem[]) : [],
+      saved: storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [],
+    };
+  } catch {
+    return { items: [], saved: [] };
+  }
+}
 
 export function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -116,20 +159,9 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
     case "CLEAR_CART":
       return { ...state, items: [] };
     case "LOAD_CART":
-      return { ...state, items: action.items, saved: action.saved };
-    case "SET_USER":
-      return { ...state };
-    case "MIGRATE_LOCALSTORAGE": {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const storedSaved = localStorage.getItem(STORAGE_SAVED);
-        const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
-        const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
-        return { ...state, items, saved };
-      } catch {
-        return state;
-      }
-    }
+      return { ...state, items: action.items, saved: action.saved ?? state.saved };
+    case "MIGRATE_LOCALSTORAGE":
+      return { ...state, ...leerCarritoLocal() };
     default:
       return state;
   }
@@ -157,108 +189,190 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, { items: [], saved: [] });
   const { user } = useAuth();
   const uid = user?.uid ?? null;
+
   const prevIdsRef = useRef<Set<string>>(new Set());
+  const ultimaCargaRemotaRef = useRef<string>("");
+  const prevUidRef = useRef<string | null | undefined>(undefined);
+  const stateRef = useRef(state);
+  const primerSnapshotRef = useRef(true);
+  const mutacionesLocalesRef = useRef(false);
   const [mounted, setMounted] = useState(false);
 
-  // Cargar carrito desde localStorage al montar (sin usuario).
+  // Mantener disponible el estado más reciente dentro de callbacks async
+  // (evita que el primer snapshot pise ítems añadidos antes de que llegue).
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const storedSaved = localStorage.getItem(STORAGE_SAVED);
-      const items = stored ? (JSON.parse(stored) as CartItem[]) : [];
-      const saved = storedSaved ? (JSON.parse(storedSaved) as SavedItem[]) : [];
-      dispatch({ type: "LOAD_CART", items, saved });
-    } catch {
-      // ignore
-    }
+    stateRef.current = state;
+  }, [state]);
+
+  // Cargar el carrito guardado localmente al montar (invitados o sesión previa).
+  useEffect(() => {
+    dispatch({ type: "MIGRATE_LOCALSTORAGE" });
     setMounted(true);
   }, []);
 
-  // Cuando cambie el usuario (login/logout), sincronizar con Firestore.
+  // Al cerrar sesión, evitar que el carrito de una cuenta se mezcle con otra.
   useEffect(() => {
-    if (!mounted) return;
-
-    // Si no hay usuario, mantener localStorage y no escuchar Firestore.
-    if (!uid) {
-      return;
+    const anterior = prevUidRef.current;
+    prevUidRef.current = uid;
+    if (anterior && !uid) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_SAVED);
+      } catch {
+        // ignore
+      }
+      // No conservar el carrito de la cuenta anterior en memoria.
+      dispatch({ type: "CLEAR_CART" });
     }
+  }, [uid]);
 
-    // Con usuario, sincronizar desde Firestore (carrito/{uid}/items).
+  // Sincronizar con Firestore cuando hay sesión. El snapshot nunca debe
+  // reescribirse a sí mismo: guardamos la firma de lo recibido para que el
+  // efecto de escritura ignore ese eco (evita el bucle escritura→snapshot→escritura).
+  useEffect(() => {
+    if (!mounted || !uid) return;
+
+    prevIdsRef.current = new Set();
+    primerSnapshotRef.current = true;
+    mutacionesLocalesRef.current = false;
+    const claveMigracion = `epikas-carrito-migrado:${uid}`;
+    let migracionPendiente = localStorage.getItem(claveMigracion) !== "1";
+
     const itemsRef = collection(db, CARRITO_COLECCION, uid, "items");
-    const unsubscribe = onSnapshot(itemsRef, (snap) => {
-      const items: CartItem[] = snap.docs.map((d) => {
-        const data = d.data() as Record<string, unknown>;
-        return {
-          producto: data.producto as Producto,
-          cantidad: Number(data.cantidad ?? 1),
-          agregadoEn: Number(data.agregadoEn ?? Date.now()),
-        };
-      });
-      const saved: SavedItem[] = [];
-      dispatch({ type: "LOAD_CART", items, saved });
-    });
+    const unsubscribe = onSnapshot(
+      itemsRef,
+      (snap) => {
+        const remotos: CartItem[] = snap.docs
+          .map((d) => {
+            const data = d.data() as Record<string, unknown>;
+            const producto = data.producto as Producto | undefined;
+            // Documentos heredados sin snapshot del producto no se pueden
+            // renderizar; se ignoran en vez de romper el carrito.
+            if (!producto || typeof producto !== "object" || !producto.id) return null;
+            return {
+              producto,
+              cantidad: Number(data.cantidad ?? 1),
+              agregadoEn: Number(data.agregadoEn ?? Date.now()),
+            };
+          })
+          .filter((item): item is CartItem => item !== null);
+
+        const esPrimerSnapshot = primerSnapshotRef.current;
+        primerSnapshotRef.current = false;
+
+        if (esPrimerSnapshot && (migracionPendiente || mutacionesLocalesRef.current)) {
+          // Unir lo que el usuario ya tenía en memoria/local con lo remoto.
+          // Si hay ítems locales nuevos, no actualizamos la firma para que el
+          // efecto de escritura los persista.
+          const mapa = new Map(remotos.map((i) => [i.producto.id, i]));
+          for (const local of stateRef.current.items) {
+            if (!mapa.has(local.producto.id)) mapa.set(local.producto.id, local);
+          }
+          const fusionados = [...mapa.values()];
+          migracionPendiente = false;
+          if (fusionados.length === remotos.length) {
+            ultimaCargaRemotaRef.current = firmaItems(remotos);
+            dispatch({ type: "LOAD_CART", items: remotos });
+          } else {
+            dispatch({ type: "LOAD_CART", items: fusionados });
+          }
+          return;
+        }
+
+        ultimaCargaRemotaRef.current = firmaItems(remotos);
+        dispatch({ type: "LOAD_CART", items: remotos });
+      },
+      (error) => {
+        console.warn("No se pudo escuchar el carrito en Firestore:", error.code);
+      },
+    );
 
     return () => unsubscribe();
   }, [uid, mounted]);
 
-  // Cuando hay usuario y montamos por primera vez, migrar localStorage -> Firestore.
+  // Persistir cambios locales en carrito/{uid}/items.
   useEffect(() => {
     if (!uid || !mounted) return;
-    dispatch({ type: "MIGRATE_LOCALSTORAGE" });
-  }, [uid, mounted]);
 
-  // Guardar carrito en Firestore cuando cambie (carrito/{uid}/items).
-  useEffect(() => {
-    if (!uid || !mounted) return;
+    // Eco del propio snapshot: no reescribir.
+    if (firmaItems(state.items) === ultimaCargaRemotaRef.current) return;
 
     const currentIds = new Set(state.items.map((i) => i.producto.id));
-    const prevIds = prevIdsRef.current;
 
-    const batch = writeBatch(db);
-
-    // Escribir/actualizar ítems actuales
-    for (const item of state.items) {
-      const ref = doc(db, CARRITO_COLECCION, uid, "items", item.producto.id);
-      batch.set(ref, {
-        producto: item.producto,
-        cantidad: item.cantidad,
-        agregadoEn: item.agregadoEn,
-        actualizadoEn: serverTimestamp(),
-      }, { merge: true });
-    }
-
-    // Borrar ítems que ya no están en el carrito local
-    for (const id of prevIds) {
-      if (!currentIds.has(id)) {
-        batch.delete(doc(db, CARRITO_COLECCION, uid, "items", id));
+    try {
+      const batch = writeBatch(db);
+      for (const item of state.items) {
+        batch.set(
+          doc(db, CARRITO_COLECCION, uid, "items", item.producto.id),
+          {
+            producto: limpiarParaFirestore(item.producto),
+            cantidad: item.cantidad,
+            agregadoEn: item.agregadoEn,
+            actualizadoEn: serverTimestamp(),
+          },
+          { merge: true },
+        );
       }
+      for (const id of prevIdsRef.current) {
+        if (!currentIds.has(id)) {
+          batch.delete(doc(db, CARRITO_COLECCION, uid, "items", id));
+        }
+      }
+      prevIdsRef.current = currentIds;
+
+      void batch
+        .commit()
+        .then(() => {
+          try {
+            localStorage.setItem(`epikas-carrito-migrado:${uid}`, "1");
+            // El carrito ya vive en Firestore: no dejar una copia de invitado
+            // que pudiera volver a mezclarse al recargar.
+            localStorage.removeItem(STORAGE_KEY);
+          } catch {
+            // ignore
+          }
+        })
+        .catch((error) => {
+          console.warn("No se pudo guardar el carrito en Firestore:", error);
+        });
+    } catch (error) {
+      // Nunca dejar que un fallo de Firestore rompa la interfaz.
+      console.warn("No se pudo preparar el guardado del carrito:", error);
     }
-
-    prevIdsRef.current = currentIds;
-
-    void batch.commit();
   }, [uid, state.items, mounted]);
 
-  // Sincronizar localStorage cuando cambie el estado (para usuarios sin sesión).
+  // Invitados: el carrito vive en localStorage.
   useEffect(() => {
     if (!mounted || uid) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    } catch {
+      // ignore
+    }
+  }, [state.items, uid, mounted]);
+
+  // "Guardados para después" es local y se conserva con o sin sesión.
+  useEffect(() => {
+    if (!mounted) return;
+    try {
       localStorage.setItem(STORAGE_SAVED, JSON.stringify(state.saved));
     } catch {
       // ignore
     }
-  }, [state.items, state.saved, uid, mounted]);
+  }, [state.saved, mounted]);
 
   const addItem = useCallback((producto: Producto) => {
+    mutacionesLocalesRef.current = true;
     dispatch({ type: "ADD_ITEM", producto });
   }, []);
 
   const removeItem = useCallback((productoId: string) => {
+    mutacionesLocalesRef.current = true;
     dispatch({ type: "REMOVE_ITEM", productoId });
   }, []);
 
   const updateQuantity = useCallback((productoId: string, cantidad: number) => {
+    mutacionesLocalesRef.current = true;
     dispatch({ type: "UPDATE_QUANTITY", productoId, cantidad });
   }, []);
 
@@ -267,6 +381,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const moveToCart = useCallback((productoId: string) => {
+    mutacionesLocalesRef.current = true;
     dispatch({ type: "MOVE_TO_CART", productoId });
   }, []);
 
@@ -275,6 +390,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearCart = useCallback(() => {
+    mutacionesLocalesRef.current = true;
     dispatch({ type: "CLEAR_CART" });
   }, []);
 

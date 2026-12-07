@@ -9,6 +9,7 @@ export function useFavoritosSupabase() {
   const { user } = useAuth();
   const [favoritos, setFavoritos] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -16,10 +17,18 @@ export function useFavoritosSupabase() {
       return;
     }
     setLoading(true);
-    return suscribirFavoritos(user.id, (ids) => {
-      setFavoritos(ids);
-      setLoading(false);
-    });
+    setError(null);
+    return suscribirFavoritos(
+      user.id,
+      (ids) => {
+        setFavoritos(ids);
+        setLoading(false);
+      },
+      (e) => {
+        setError(e);
+        setLoading(false);
+      },
+    );
   }, [user?.id]);
 
   const toggle = useCallback(
@@ -35,5 +44,5 @@ export function useFavoritosSupabase() {
     [favoritos],
   );
 
-  return { favoritos, toggle, esFavorito, loading };
+  return { favoritos, toggle, esFavorito, loading, error };
 }

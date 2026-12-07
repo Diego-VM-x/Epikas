@@ -260,12 +260,17 @@ function AppContent() {
     navigate(`/admin/catalogo/producto/${p.id}`);
   }
 
-  function handleToggleFavorito(productoId: string) {
+  async function handleToggleFavorito(productoId: string) {
     if (!user) {
       setAuthModalAbierto(true);
       return;
     }
-    toggleFavorito(productoId);
+    try {
+      await toggleFavorito(productoId);
+    } catch (error) {
+      console.warn("No se pudo actualizar el favorito:", error);
+      notificar("No se pudo actualizar favoritos. Intenta de nuevo.");
+    }
   }
 
   function handleAdminClick() {
