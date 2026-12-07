@@ -406,8 +406,8 @@ function AppContent() {
 export default function App() {
   return (
     <CurrencyProvider>
-      <CartProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <CartProvider>
           <Routes>
             <Route path="/" element={<AppContent />} />
             <Route path="/producto/:slug" element={<AppContent />} />
@@ -426,8 +426,8 @@ export default function App() {
             />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </AuthProvider>
-      </CartProvider>
+        </CartProvider>
+      </AuthProvider>
     </CurrencyProvider>
   );
 }
