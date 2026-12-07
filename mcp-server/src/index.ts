@@ -841,13 +841,22 @@ async function eliminarSeccion(args: Record<string, unknown>): Promise<unknown> 
 async function registrarVenta(args: Record<string, unknown>): Promise<unknown> {
   await requerirAdmin(args.uid as string | undefined);
   const cantidad = Number(args.cantidad);
-  const precioTotal = Number(args.precioTotal);
   const productoId = String(args.productoId);
   const productoNombre = String(args.productoNombre);
   const productoCategoria = String(args.productoCategoria);
   const medioPago = String(args.medioPago);
   const fecha = String(args.fecha);
   const hora = String(args.hora);
+
+  // Leer el precio del producto desde la base de datos (USD fijo).
+  const productoSnap = await db.collection("productos").doc(productoId).get();
+  if (!productoSnap.exists) {
+    return { ok: false, error: "Producto no encontrado" };
+  }
+  const precioUnitario = Number(
+    (productoSnap.data() as Record<string, unknown>).precio ?? 0,
+  );
+  const precioTotal = precioUnitario * cantidad;
 
   const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -859,7 +868,7 @@ async function registrarVenta(args: Record<string, unknown>): Promise<unknown> {
       productoNombre,
       productoCategoria,
       cantidad,
-      precioUnitario: Number(args.precioUnitario ?? 0),
+      precioUnitario,
       precioTotal,
       medioPago,
       fecha,
@@ -1080,7 +1089,10 @@ async function contarCarritoProducto(args: Record<string, unknown>): Promise<unk
         .collection("items")
         .doc(productoId)
         .get();
-      if (carritoSnap.exists) total += 1;
+      if (carritoSnap.exists) {
+        const datos = carritoSnap.data() as Record<string, unknown> | undefined;
+        total += Number(datos?.cantidad ?? 1);
+      }
     }
   } catch {
     // Ignorar errores de lectura de perfiles

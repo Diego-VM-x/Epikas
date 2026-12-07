@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { Categoria } from "../../../../types";
-import { nombreCategoria, formatearPrecio } from "../../../../types";
+import { nombreCategoria } from "../../../../types";
 import { suscribirMetricaProducto } from "../../../../lib/metricas";
 import { cabecerasAuth } from "../../../../lib/apiAuth";
 import { useProductos } from "../../../../hooks/useProductos";
+import { useCurrency, formatearPrecioMoneda } from "../../../../contexts/CurrencyContext";
+import PrecioDual from "../../../../components/PrecioDual";
 import {
   AdminCard,
   AdminCardHeader,
@@ -55,6 +57,7 @@ interface CategoriaMetrica {
 
 export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) => void }) {
   const { productos: productosRaw, loading, refetch: refetchProductos } = useProductos();
+  const { moneda, tasa } = useCurrency();
   const [metricas, setMetricas] = useState<Map<string, ProductoMetrica>>(new Map());
   const [ventaAbierta, setVentaAbierta] = useState<string | null>(null);
   const [stockAbierto, setStockAbierto] = useState<string | null>(null);
@@ -166,10 +169,8 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
     ),
   );
 
-  const filaVenta = filas.find((f) => f.id === ventaAbierta);
-  const precioUnitarioDefault = filaVenta?.ventas
-    ? filaVenta.ingresosTotales / filaVenta.ventas
-    : 0;
+  const productoVenta = productosRaw.find((p) => p.id === ventaAbierta);
+  const precioUnitarioDefault = productoVenta?.precio ?? 0;
 
   const manejarRegistroVenta = async (id: string) => {
     const fila = filas.find((f) => f.id === id);
@@ -189,21 +190,11 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
 
     const form = new FormData(e.currentTarget);
     const cantidad = Number(form.get("cantidad"));
-    const precioUnitario = Number(form.get("precioUnitario"));
-    const precioTotal = Number(form.get("precioTotal"));
     const medioPago = form.get("medioPago") as string;
     const fecha = form.get("fecha") as string;
     const hora = form.get("hora") as string;
 
-    if (
-      !cantidad ||
-      cantidad <= 0 ||
-      !precioTotal ||
-      precioTotal <= 0 ||
-      !medioPago ||
-      !fecha ||
-      !hora
-    ) {
+    if (!cantidad || cantidad <= 0 || !medioPago || !fecha || !hora) {
       setError("Completa todos los campos de la venta");
       return;
     }
@@ -223,8 +214,6 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
           productoNombre: fila.nombre,
           productoCategoria: fila.categoria,
           cantidad,
-          precioUnitario,
-          precioTotal,
           medioPago,
           fecha,
           hora,
@@ -233,7 +222,10 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
 
       if (!res.ok) throw new Error("Error al registrar la venta");
 
-      // Actualizar métricas locales
+      // Actualizar métricas locales usando el precio del producto (USD)
+      const productoVenta = productosRaw.find((p) => p.id === id);
+      const precioUnitario = productoVenta?.precio ?? 0;
+      const precioTotal = precioUnitario * cantidad;
       const nuevaFila: ProductoMetrica = {
         ...fila,
         stock: Math.max(0, fila.stock - cantidad),
@@ -375,7 +367,9 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 Ingresos totales
               </p>
-              <p className="text-2xl font-bold text-slate-900">{formatearPrecio(totalIngresos)}</p>
+              <p className="text-2xl font-bold text-slate-900">
+                {formatearPrecioMoneda(totalIngresos, moneda, tasa)}
+              </p>
             </div>
           </div>
         </AdminCard>
@@ -491,7 +485,7 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 <td className="text-right py-3 text-slate-600">{f.enCarrito}</td>
                 <td className="text-right py-3 font-semibold text-slate-900">{f.ventas}</td>
                 <td className="text-right py-3 text-slate-600">
-                  {formatearPrecio(f.ingresosTotales)}
+                  {formatearPrecioMoneda(f.ingresosTotales, moneda, tasa)}
                 </td>
                 <td className="text-right py-3">
                   {!ventaAbierta && !stockAbierto ? (
@@ -559,21 +553,29 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 ayuda="Unidades vendidas"
               />
               <AdminInput
-                label="Precio unitario (Bs.)"
+                label="Precio unitario (USD)"
                 type="number"
                 step="0.01"
                 min="0"
                 defaultValue={precioUnitarioDefault}
                 name="precioUnitario"
-                ayuda="Precio por unidad"
+                ayuda="Leído automáticamente del producto"
+                readOnly
               />
               <AdminInput
-                label="Precio total (Bs.)"
+                label="Precio total (USD)"
                 type="number"
                 step="0.01"
                 min="0"
+                defaultValue={precioUnitarioDefault}
                 name="precioTotal"
-                ayuda="Total de la venta"
+                ayuda="Calculado automáticamente: precio × cantidad"
+                readOnly
+              />
+              <PrecioDual
+                precioUSD={precioUnitarioDefault}
+                className="col-span-2 mt-2 text-sm"
+                classNamePequeno="text-xs"
               />
               <AdminSelect label="Medio de pago" name="medioPago">
                 <option value="">Seleccionar</option>
@@ -690,7 +692,9 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 <div className="flex justify-between items-start">
                   <span className="text-sm font-semibold text-slate-900">{cat.nombre}</span>
                   <span className="text-[11px] font-bold text-slate-900">
-                    {metricaGrafico === "ingresos" ? formatearPrecio(valor) : valor}
+                    {metricaGrafico === "ingresos"
+                      ? formatearPrecioMoneda(valor, moneda, tasa)
+                      : valor}
                   </span>
                 </div>
                 <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -702,7 +706,9 @@ export default function MetricasAdmin({ onAviso }: { onAviso: (texto: string) =>
                 <div className="flex justify-between mt-1">
                   <span className="text-[10px] text-slate-400">0</span>
                   <span className="text-[10px] font-semibold text-slate-600">
-                    {metricaGrafico === "ingresos" ? formatearPrecio(maxValor) : maxValor}
+                    {metricaGrafico === "ingresos"
+                      ? formatearPrecioMoneda(maxValor, moneda, tasa)
+                      : maxValor}
                   </span>
                 </div>
               </div>

@@ -18,8 +18,6 @@ interface CuerpoVenta {
   productoNombre?: string;
   productoCategoria?: string;
   cantidad?: number;
-  precioUnitario?: number;
-  precioTotal?: number;
   medioPago?: string;
   fecha?: string;
   hora?: string;
@@ -86,8 +84,6 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       productoNombre,
       productoCategoria,
       cantidad,
-      precioUnitario,
-      precioTotal,
       medioPago,
       fecha,
       hora,
@@ -103,10 +99,6 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       typeof cantidad !== "number" ||
       !Number.isInteger(cantidad) ||
       cantidad <= 0 ||
-      typeof precioUnitario !== "number" ||
-      precioUnitario < 0 ||
-      typeof precioTotal !== "number" ||
-      precioTotal < 0 ||
       typeof medioPago !== "string" ||
       !MEDIOS_PAGO.has(medioPago) ||
       typeof fecha !== "string" ||
@@ -127,6 +119,16 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
     const app = getApps()[0] ?? initializeApp({ credential: cert(cuentaDesde(serviceAccount)) });
     const db = getFirestore(app);
 
+    // Leer el precio del producto desde la base de datos (USD fijo).
+    const productoRef = db.collection("productos").doc(productoId);
+    const productoSnap = await productoRef.get();
+    if (!productoSnap.exists) {
+      res.status(404).json({ error: "Producto no encontrado" });
+      return;
+    }
+    const precioUnitario = Number((productoSnap.data() as Record<string, unknown>).precio ?? 0);
+    const precioTotal = precioUnitario * cantidad;
+
     const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
     await db.collection("ventas").doc(ventaId).set({
@@ -142,9 +144,7 @@ export default async function handler(req: SolicitudAPI, res: RespuestaAPI): Pro
       creadoEn: new Date().toISOString(),
     });
 
-    // Reducir stock del producto
-    const productoRef = db.collection("productos").doc(productoId);
-    const productoSnap = await productoRef.get();
+    // Reducir stock del producto (reusamos productoRef y productoSnap ya leídos arriba)
     if (productoSnap.exists) {
       const stockActual = Number((productoSnap.data() as Record<string, unknown>).stock ?? 0);
       await productoRef.update({

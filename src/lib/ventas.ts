@@ -30,19 +30,29 @@ export interface Venta {
   creadoEn: unknown;
 }
 
-/** Registra una venta de un producto y reduce su stock de forma atómica. */
+/** Registra una venta de un producto y reduce su stock de forma atómica.
+ *  El precio unitario y el total se calculan automáticamente desde el
+ *  precio del producto en Firestore (USD fijo).
+ */
 export async function registrarVenta(datos: {
   productoId: string;
   productoNombre: string;
   productoCategoria: string;
   cantidad: number;
-  precioUnitario: number;
-  precioTotal: number;
   medioPago: MedioPago;
   fecha: string;
   hora: string;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   try {
+    // Leer el precio del producto desde la base de datos (USD fijo).
+    const productoRef = doc(db, "productos", datos.productoId);
+    const productoSnap = await getDoc(productoRef);
+    if (!productoSnap.exists()) {
+      return { ok: false, error: "Producto no encontrado" };
+    }
+    const precioUnitario = Number((productoSnap.data() as Record<string, unknown>).precio ?? 0);
+    const precioTotal = precioUnitario * datos.cantidad;
+
     const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
     const ref = doc(db, "ventas", ventaId);
@@ -51,19 +61,17 @@ export async function registrarVenta(datos: {
       productoNombre: datos.productoNombre,
       productoCategoria: datos.productoCategoria,
       cantidad: datos.cantidad,
-      precioUnitario: datos.precioUnitario,
-      precioTotal: datos.precioTotal,
+      precioUnitario,
+      precioTotal,
       medioPago: datos.medioPago,
       fecha: datos.fecha,
       hora: datos.hora,
       creadoEn: serverTimestamp(),
     });
 
-    // Reducir stock del producto
-    const productoRef = doc(db, "productos", datos.productoId);
-    const snap = await getDoc(productoRef);
-    if (snap.exists()) {
-      const stockActual = Number((snap.data() as Record<string, unknown>).stock ?? 0);
+    // Reducir stock del producto (reusamos productoRef y productoSnap ya leídos arriba)
+    if (productoSnap.exists()) {
+      const stockActual = Number((productoSnap.data() as Record<string, unknown>).stock ?? 0);
       await updateDoc(productoRef, {
         stock: Math.max(0, stockActual - datos.cantidad),
         actualizadoEn: serverTimestamp(),
@@ -80,14 +88,14 @@ export async function registrarVenta(datos: {
         favoritos: 0,
         enCarrito: 0,
         ventas: datos.cantidad,
-        ingresosTotales: datos.precioTotal,
+        ingresosTotales: precioTotal,
         stock: datos.cantidad > 0 ? 0 : undefined,
         actualizadoEn: serverTimestamp(),
       });
     } else {
       await updateDoc(metricaRef, {
         ventas: increment(datos.cantidad),
-        ingresosTotales: increment(datos.precioTotal),
+        ingresosTotales: increment(precioTotal),
         actualizadoEn: serverTimestamp(),
       });
     }

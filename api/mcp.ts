@@ -366,7 +366,7 @@ function crearServidorMCP(): Server {
       {
         name: "registrar_venta",
         description:
-          "Registra una venta de un producto con cantidad, fecha, hora y medio de pago. Reduce el stock automáticamente. Requiere autenticación admin.",
+          "Registra una venta de un producto con cantidad, fecha, hora y medio de pago. El precio unitario y el total se calculan automáticamente desde el precio del producto en la base de datos (USD). Reduce el stock automáticamente. Requiere autenticación admin.",
         inputSchema: {
           type: "object",
           properties: {
@@ -375,8 +375,6 @@ function crearServidorMCP(): Server {
             productoNombre: { type: "string", description: "Nombre del producto" },
             productoCategoria: { type: "string", description: "Categoría del producto" },
             cantidad: { type: "number", description: "Cantidad vendida" },
-            precioUnitario: { type: "number", description: "Precio unitario" },
-            precioTotal: { type: "number", description: "Precio total" },
             medioPago: {
               type: "string",
               enum: ["efectivo", "transferencia", "pago_movil", "zelle", "otro"],
@@ -390,7 +388,6 @@ function crearServidorMCP(): Server {
             "productoNombre",
             "productoCategoria",
             "cantidad",
-            "precioTotal",
             "medioPago",
             "fecha",
             "hora",
@@ -752,13 +749,22 @@ function crearServidorMCP(): Server {
         case "registrar_venta": {
           await requerirAdmin(db, input.uid as string | undefined);
           const cantidad = Number(input.cantidad);
-          const precioTotal = Number(input.precioTotal);
           const productoId = String(input.productoId);
           const productoNombre = String(input.productoNombre);
           const productoCategoria = String(input.productoCategoria);
           const medioPago = String(input.medioPago);
           const fecha = String(input.fecha);
           const hora = String(input.hora);
+
+          // Leer el precio del producto desde la base de datos (USD fijo).
+          const productoSnapVenta = await db.collection("productos").doc(productoId).get();
+          if (!productoSnapVenta.exists) {
+            throw new Error("Producto no encontrado");
+          }
+          const precioUnitario = Number(
+            (productoSnapVenta.data() as Record<string, unknown>).precio ?? 0,
+          );
+          const precioTotal = precioUnitario * cantidad;
 
           const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -770,7 +776,7 @@ function crearServidorMCP(): Server {
               productoNombre,
               productoCategoria,
               cantidad,
-              precioUnitario: Number(input.precioUnitario ?? 0),
+              precioUnitario,
               precioTotal,
               medioPago,
               fecha,
@@ -986,7 +992,10 @@ function crearServidorMCP(): Server {
                 .collection("items")
                 .doc(productoId)
                 .get();
-              if (carritoSnap.exists) total += 1;
+              if (carritoSnap.exists) {
+                const datos = carritoSnap.data() as Record<string, unknown> | undefined;
+                total += Number(datos?.cantidad ?? 1);
+              }
             }
           } catch {
             // Ignorar errores de lectura de perfiles

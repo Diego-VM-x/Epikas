@@ -925,10 +925,11 @@ function Tarjeta({
               disabled={agotado}
               onClick={() => {
                 void incrementarMetrica(producto.id, "clicks");
-                void incrementarMetrica(producto.id, "enCarrito");
+                // enCarrito acumula la cantidad de unidades, no las veces que se añadió.
+                void incrementarMetrica(producto.id, "enCarrito", cantidad);
                 if (uid) {
                   void incrementarMetricaUsuario(uid, producto.id, "clicks");
-                  void incrementarMetricaUsuario(uid, producto.id, "enCarrito");
+                  void incrementarMetricaUsuario(uid, producto.id, "enCarrito", cantidad);
                 }
                 for (let i = 0; i < cantidad; i++) addItem(producto);
               }}

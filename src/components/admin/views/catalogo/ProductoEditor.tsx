@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { IconoCaja, IconoSubir } from "../../../../components/icons";
 import { useProductos } from "../../../../hooks/useProductos";
+import { useCurrency } from "../../../../contexts/CurrencyContext";
+import PrecioDual from "../../../../components/PrecioDual";
 import type { Producto } from "../../../../types";
 import {
   CATEGORIAS,
@@ -100,6 +102,7 @@ export default function ProductoEditor({
   const navigate = useNavigate();
   const { id: idParam } = useParams<{ id?: string }>();
   const { productos, agregarProducto, actualizarProducto, eliminarProducto } = useProductos();
+  useCurrency();
   const [form, setForm] = useState<Formulario>(FORM_VACIO);
   const [errores, setErrores] = useState<string[]>([]);
   const [guardando, setGuardando] = useState(false);
@@ -347,11 +350,17 @@ export default function ProductoEditor({
           />
           <AdminCardBody>
             <AdminInput
-              label="Precio"
+              label="Precio (USD)"
               type="number"
               value={form.precio}
               onChange={(e) => void setForm((p) => ({ ...p, precio: e.target.value }))}
               error={errores.includes("precio") ? "Debe ser positivo" : undefined}
+              ayuda="Precio base en dólares. Se guarda siempre en USD."
+            />
+            <PrecioDual
+              precioUSD={Number(form.precio) || 0}
+              className="mt-2 text-sm"
+              classNamePequeno="text-xs"
             />
           </AdminCardBody>
         </AdminCard>

@@ -8,7 +8,6 @@ import {
 } from "firebase/firestore";
 import { db } from "../lib/firebase";
 import { auth } from "../lib/firebase";
-import { incrementarMetricaUsuario } from "../lib/metricas";
 
 export interface CartItem {
   producto: Producto;
@@ -215,11 +214,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((producto: Producto) => {
     dispatch({ type: "ADD_ITEM", producto });
-    // Incrementar métrica de enCarrito por usuario
-    if (uid) {
-      incrementarMetricaUsuario(uid, producto.id, "enCarrito", 1).catch(() => {});
-    }
-  }, [uid]);
+  }, []);
 
   const removeItem = useCallback((productoId: string) => {
     dispatch({ type: "REMOVE_ITEM", productoId });
