@@ -19,8 +19,35 @@ vi.mock("../contexts/CurrencyContext", async (importOriginal) => {
   };
 });
 
+const { carrito } = vi.hoisted(() => {
+  const items: import("../contexts/CartContext").CartItem[] = [];
+  const saved: import("../contexts/CartContext").SavedItem[] = [];
+  return {
+    carrito: {
+      items,
+      saved,
+      addItem: vi.fn(),
+      removeItem: vi.fn(),
+      updateQuantity: vi.fn(),
+      moveToSaved: vi.fn(),
+      moveToCart: vi.fn(),
+      deleteSaved: vi.fn(),
+      clearCart: vi.fn(),
+      totalItems: 0,
+      totalPrice: 0,
+      savedCount: 0,
+    },
+  };
+});
+
+vi.mock("../contexts/CartContext", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../contexts/CartContext")>();
+  return { ...actual, useCart: () => carrito };
+});
+
 import CarritoPanel from "../components/seleccion/CarritoPanel";
 import FavoritosPanel from "../components/seleccion/FavoritosPanel";
+import MiSeleccionPage from "../pages/MiSeleccionPage";
 
 const producto: Producto = {
   id: "p-1",
@@ -46,7 +73,13 @@ const producto2: Producto = {
 
 const itemStock2: CartItem = { producto, cantidad: 2, agregadoEn: 1 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  carrito.items = [];
+  carrito.saved = [];
+  carrito.totalItems = 0;
+  carrito.totalPrice = 0;
+});
 
 describe("panel de carrito", () => {
   it("muestra stock, total y checkout de WhatsApp", () => {
@@ -122,5 +155,67 @@ describe("panel de favoritos", () => {
     const explorar = screen.getByRole("button", { name: /explorar catálogo/i });
     expect(explorar.querySelector("svg")).not.toBeNull();
     expect(container.textContent).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+  });
+});
+
+describe("vista mi selección", () => {
+  it("ofrece las dos pestañas y navega entre ellas", () => {
+    const onNavegar = vi.fn();
+    render(
+      <MiSeleccionPage
+        pestana="carrito"
+        productos={[producto]}
+        favoritos={[]}
+        esFavorito={() => false}
+        onToggleFavorito={vi.fn()}
+        onVerProducto={vi.fn()}
+        onNavegar={onNavegar}
+        onExplorar={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("tab", { name: /favoritos/i })[0]);
+    expect(onNavegar).toHaveBeenCalledWith("favoritos");
+    expect(screen.getAllByRole("tab", { name: /carrito/i }).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("mantiene la pestaña activa marcada y el carrito visible", () => {
+    carrito.items = [itemStock2];
+    carrito.totalItems = 2;
+    carrito.totalPrice = 1098;
+    render(
+      <MiSeleccionPage
+        pestana="carrito"
+        productos={[producto]}
+        favoritos={[]}
+        esFavorito={() => false}
+        onToggleFavorito={vi.fn()}
+        onVerProducto={vi.fn()}
+        onNavegar={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /pedir por whatsapp/i })).not.toBeNull();
+    const activas = screen
+      .getAllByRole("tab", { name: /carrito/i })
+      .filter((t) => t.getAttribute("aria-selected") === "true");
+    expect(activas.length).toBe(2);
+  });
+
+  it("en favoritos muestra las piezas marcadas", () => {
+    carrito.saved = [{ producto: producto2, guardadoEn: 1 }];
+    render(
+      <MiSeleccionPage
+        pestana="favoritos"
+        productos={[producto, producto2]}
+        favoritos={["p-1"]}
+        esFavorito={(id) => id === "p-1"}
+        onToggleFavorito={vi.fn()}
+        onVerProducto={vi.fn()}
+        onNavegar={vi.fn()}
+        onExplorar={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Rosario Luz de María")).not.toBeNull();
+    expect(screen.getByText(/guardados para después/i)).not.toBeNull();
   });
 });
