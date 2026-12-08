@@ -118,6 +118,7 @@ function crearServidorMCP(): Server {
               description: "Si true, devuelve solo activos",
             },
             limite: { type: "number", description: "Máximo de resultados (default 50)" },
+            q: { type: "string", description: "Buscar por nombre, slug, material o categoría" },
           },
         },
       },
@@ -327,9 +328,9 @@ function crearServidorMCP(): Server {
           type: "object",
           properties: {
             uid: { type: "string" },
-            datos: { type: "object" },
+            config_data: { type: "object" },
           },
-          required: ["datos"],
+          required: ["config_data"],
         },
       },
       {
@@ -518,6 +519,17 @@ function crearServidorMCP(): Server {
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const { name, arguments: args = {} } = req.params;
     const input = args as Record<string, unknown>;
+
+    function requerido(campo: string, valor: unknown): asserts valor {
+      if (
+        valor === undefined ||
+        valor === null ||
+        (typeof valor === "string" && valor.trim() === "")
+      ) {
+        throw new Error(`Falta el argumento obligatorio: ${campo}`);
+      }
+    }
+
     try {
       let resultado: unknown;
       switch (name) {
@@ -525,13 +537,28 @@ function crearServidorMCP(): Server {
           const limite = Number(input.limite ?? 50);
           let q: Query = db.collection("productos");
           if (input.categoria) q = q.where("categoria", "==", String(input.categoria));
+          if (input.soloActivos) q = q.where("activo", "!=", false);
+          if (input.q) {
+            const busqueda = String(input.q).toLowerCase();
+            const snap = await q.limit(limite).get();
+            let lista = snap.docs.map(productoDeDoc);
+            const termino = busqueda;
+            lista = lista.filter(
+              (p) =>
+                p.nombre.toLowerCase().includes(termino) ||
+                (p.slug ?? "").includes(termino) ||
+                p.material.toLowerCase().includes(termino) ||
+                p.categoria.toLowerCase().includes(termino),
+            );
+            resultado = lista.slice(0, limite);
+            break;
+          }
           const snap = await q.limit(limite).get();
-          let lista = snap.docs.map(productoDeDoc);
-          if (input.soloActivos) lista = lista.filter((p) => p.activo !== false);
-          resultado = lista;
+          resultado = snap.docs.map(productoDeDoc);
           break;
         }
         case "obtener_producto": {
+          requerido("idOSlug", input.idOSlug);
           const idOSlug = String(input.idOSlug);
           const doc = await db.collection("productos").doc(idOSlug).get();
           if (doc.exists) {
@@ -615,7 +642,10 @@ function crearServidorMCP(): Server {
         case "eliminar_producto": {
           await requerirAdmin(db, input.uid as string | undefined);
           const id = String(input.id);
-          await db.collection("productos").doc(id).delete();
+          const batch = db.batch();
+          batch.delete(db.collection("productos").doc(id));
+          batch.delete(db.collection("metricas").doc(id));
+          await batch.commit();
           resultado = { ok: true, id };
           break;
         }
@@ -696,13 +726,16 @@ function crearServidorMCP(): Server {
         case "editar_site_config": {
           await requerirAdmin(db, input.uid as string | undefined);
           const id = String(input.id ?? "main");
-          await db.collection("site_config").doc(id).set(
-            {
-              config_data: input.config_data,
-              actualizadoEn: FieldValue.serverTimestamp(),
-            },
-            { merge: true },
-          );
+          await db
+            .collection("site_config")
+            .doc(id)
+            .set(
+              {
+                ...(input.config_data as Record<string, unknown>),
+                actualizadoEn: FieldValue.serverTimestamp(),
+              },
+              { merge: true },
+            );
           resultado = { ok: true, id };
           break;
         }
@@ -713,7 +746,7 @@ function crearServidorMCP(): Server {
             .doc("main")
             .set(
               {
-                ...(input.datos as Record<string, unknown>),
+                ...(input.config_data as Record<string, unknown>),
                 actualizadoEn: FieldValue.serverTimestamp(),
               },
               { merge: true },
@@ -768,21 +801,18 @@ function crearServidorMCP(): Server {
 
           const ventaId = `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
-          await db
-            .collection("ventas")
-            .doc(ventaId)
-            .set({
-              productoId,
-              productoNombre,
-              productoCategoria,
-              cantidad,
-              precioUnitario,
-              precioTotal,
-              medioPago,
-              fecha,
-              hora,
-              creadoEn: new Date().toISOString(),
-            });
+          await db.collection("ventas").doc(ventaId).set({
+            productoId,
+            productoNombre,
+            productoCategoria,
+            cantidad,
+            precioUnitario,
+            precioTotal,
+            medioPago,
+            fecha,
+            hora,
+            creadoEn: new Date().toISOString(),
+          });
 
           // Reducir stock
           const productoRef = db.collection("productos").doc(productoId);
@@ -1011,8 +1041,9 @@ function crearServidorMCP(): Server {
           break;
         }
         case "leer_metricas_usuario": {
-          await requerirAdmin(db, input.uid as string | undefined);
-          const uid = String(input.uid);
+          await requerirAdmin(db);
+          const uid = input.uid ? String(input.uid) : undefined;
+          if (!uid) throw new Error("Falta el argumento obligatorio: uid");
           const productoId = input.productoId ? String(input.productoId) : undefined;
           const snap = await db.collection("usuarios").doc(uid).collection("metricas").get();
           const metricas = snap.docs.map(

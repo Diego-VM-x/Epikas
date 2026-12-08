@@ -224,9 +224,16 @@ async function probarListadoYLecturas() {
     : fallo("leer_todas_las_metricas_usuarios", JSON.stringify(usuarios.data).slice(0, 200));
 
   const metricasUsuario = await tool("leer_metricas_usuario", { uid: "uid-inexistente-mcp-smoke" });
-  metricasUsuario.isError
-    ? ok("leer_metricas_usuario uid no admin → error controlado")
-    : fallo("leer_metricas_usuario uid no admin", "no devolvió error");
+  !metricasUsuario.isError &&
+    metricasUsuario.data?.uid === "uid-inexistente-mcp-smoke" &&
+    metricasUsuario.data?.total === 0
+    ? ok("leer_metricas_usuario uid inexistente → métricas vacías")
+    : fallo("leer_metricas_usuario uid inexistente", JSON.stringify(metricasUsuario.data).slice(0, 300));
+
+  const sinUid = await tool("leer_metricas_usuario", {});
+  sinUid.isError
+    ? ok("leer_metricas_usuario sin uid → error de argumento requerido")
+    : fallo("leer_metricas_usuario sin uid", "no devolvió error");
 }
 
 async function probarErrores() {
