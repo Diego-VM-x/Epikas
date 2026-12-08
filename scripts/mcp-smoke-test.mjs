@@ -225,10 +225,13 @@ async function probarListadoYLecturas() {
 
   const metricasUsuario = await tool("leer_metricas_usuario", { uid: "uid-inexistente-mcp-smoke" });
   !metricasUsuario.isError &&
-    metricasUsuario.data?.uid === "uid-inexistente-mcp-smoke" &&
-    metricasUsuario.data?.total === 0
+  metricasUsuario.data?.uid === "uid-inexistente-mcp-smoke" &&
+  metricasUsuario.data?.total === 0
     ? ok("leer_metricas_usuario uid inexistente → métricas vacías")
-    : fallo("leer_metricas_usuario uid inexistente", JSON.stringify(metricasUsuario.data).slice(0, 300));
+    : fallo(
+        "leer_metricas_usuario uid inexistente",
+        JSON.stringify(metricasUsuario.data).slice(0, 300),
+      );
 
   const sinUid = await tool("leer_metricas_usuario", {});
   sinUid.isError
@@ -338,12 +341,67 @@ async function probarEscrituras() {
     trasVenta.data?.stock === 8 &&
     metrica.data?.ventas === 2 &&
     metrica.data?.ingresosTotales === 27
-      ? ok("registrar_venta", `stock=${trasVenta.data.stock}, ventas=2, ingresos=27`)
+      ? ok("registrar_venta", "stock=" + trasVenta.data.stock + ", ventas=2, ingresos=27")
       : fallo(
           "registrar_venta",
           JSON.stringify({ stock: trasVenta.data?.stock, metrica: metrica.data }).slice(0, 300),
         );
   }
+
+  // Prueba: listar_top_ventas no debe mostrar nombre igual al id para productos huérfanos
+  const topVentas = await tool("listar_top_ventas", { limite: 20 });
+  const huérfanasConfusas = Array.isArray(topVentas.data?.productos)
+    ? topVentas.data.productos.filter((p) => p.nombre === p.id && p.existe === false)
+    : [];
+  huérfanasConfusas.length === 0
+    ? ok(
+        "listar_top_ventas sin huérfanas confusas",
+        (topVentas.data?.productos?.length ?? 0) + " productos",
+      )
+    : fallo(
+        "listar_top_ventas sin huérfanas confusas",
+        JSON.stringify(huérfanasConfusas).slice(0, 300),
+      );
+
+  // Prueba: limpiar_metricas_huerfanas — crear producto, registrar venta, borrar producto dejando métrica huérfana
+  const huérfano = await tool("crear_producto", {
+    nombre: NOMBRE_TEST + " Huérfano",
+    categoria: "rosarios",
+    precio: 1,
+    material: "Prueba",
+    descripcion: "Producto para probar limpieza de métricas huérfanas.",
+    stock: 1,
+    activo: false,
+  });
+  if (!huérfano.isError && huérfano.data?.id) {
+    const idHuérfano = huérfano.data.id;
+    await tool("registrar_venta", {
+      productoId: idHuérfano,
+      productoNombre: NOMBRE_TEST + " Huérfano",
+      productoCategoria: "rosarios",
+      cantidad: 1,
+      medioPago: "efectivo",
+      fecha: new Date().toISOString().slice(0, 10),
+      hora: new Date().toISOString().slice(11, 16),
+    });
+    // Borrar producto directamente de Firestore (dejando métrica huérfana)
+    await db.collection("productos").doc(idHuérfano).delete();
+    // Ejecutar limpieza de métricas huérfanas
+    const limpieza = await tool("limpiar_metricas_huerfanas", {});
+    const metricaAúnExiste = await db.collection("metricas").doc(idHuérfano).get();
+    !limpieza.isError && limpieza.data?.borradas === 1 && !metricaAúnExiste.exists
+      ? ok("limpiar_metricas_huerfanas", "borró " + limpieza.data?.borradas + " métrica(s)")
+      : fallo("limpiar_metricas_huerfanas", JSON.stringify(limpieza.data).slice(0, 300));
+    // Limpiar ventas de ese producto si quedaron
+    const ventasHuérfanas = await db
+      .collection("ventas")
+      .where("productoId", "==", idHuérfano)
+      .get();
+    for (const v of ventasHuérfanas.docs) await v.ref.delete();
+  } else {
+    fallo("crear_producto huérfano", JSON.stringify(huérfano.data).slice(0, 300));
+  }
+
   return true;
 }
 

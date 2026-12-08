@@ -449,6 +449,17 @@ function crearServidorMCP(): Server {
         },
       },
       {
+        name: "limpiar_metricas_huerfanas",
+        description:
+          "Borra las métricas de productos que ya no existen en la colección productos. Úsala después de eliminar productos para no dejar documentos huérfanos en métricas. Requiere autenticación admin.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            uid: { type: "string", description: "UID admin (opcional si hay MCP_ADMIN_UID)" },
+          },
+        },
+      },
+      {
         name: "contar_favoritos_producto",
         description:
           "Cuenta cuántos usuarios tienen un producto específico en favoritos (agregado global de todos los usuarios). Úsalo para medir el interés o deseo de compra de un producto. Requiere autenticación admin.",
@@ -941,16 +952,37 @@ function crearServidorMCP(): Server {
           const enriquecido = await Promise.all(
             filas.map(async (f) => {
               const pSnap = await db.collection("productos").doc(f.id).get();
-              const p = pSnap.exists ? (pSnap.data() as Record<string, unknown>) : {};
+              const existe = pSnap.exists;
+              const p = existe ? (pSnap.data() as Record<string, unknown>) : {};
               return {
                 ...f,
-                nombre: String(p.nombre ?? f.id),
-                categoria: String(p.categoria ?? ""),
+                existe,
+                nombre: existe ? String(p.nombre ?? "") : null,
+                categoria: existe ? String(p.categoria ?? "") : null,
               };
             }),
           );
 
           resultado = { ok: true, productos: enriquecido };
+          break;
+        }
+        case "limpiar_metricas_huerfanas": {
+          await requerirAdmin(db, input.uid as string | undefined);
+          const productosSnapLimpieza = await db.collection("productos").get();
+          const idsProductos = new Set(productosSnapLimpieza.docs.map((d) => d.id));
+          const metricasSnapLimpieza = await db.collection("metricas").get();
+          const batch = db.batch();
+          let borradas = 0;
+          for (const d of metricasSnapLimpieza.docs) {
+            if (!idsProductos.has(d.id)) {
+              batch.delete(d.ref);
+              borradas++;
+            }
+          }
+          if (borradas > 0) {
+            await batch.commit();
+          }
+          resultado = { ok: true, borradas, totalMetricas: metricasSnapLimpieza.size };
           break;
         }
         case "metricas_por_categoria": {
