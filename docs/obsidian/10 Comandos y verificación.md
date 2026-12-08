@@ -13,7 +13,9 @@ Node >= 20 (`.nvmrc`). Instalar con `npm ci`.
 | -------------------------------------------- | ---------------------------------------------------------- |
 | `npm run dev`                                | Dev server en `http://localhost:3000` (estricto, HMR 3000) |
 | `npm run typecheck`                          | `tsc --noEmit` (incluye `src` y `api`)                     |
-| `npm run lint`                               | ESLint global (**roto por `web-next/.next`**)              |
+| `npm run lint`                               | ESLint global (puede fallar por `mcp-server/src/index.ts`) |
+| `npm run mcp:smoke`                          | Prueba de solo lectura del MCP desplegado                  |
+| `npm run mcp:smoke:full`                     | Prueba completa del MCP con escrituras y limpieza          |
 | `npm run lint:fix`                           | ESLint con autofix                                         |
 | `npm test`                                   | Vitest, una pasada                                         |
 | `npx vitest run src/test/<archivo>.test.tsx` | Un archivo                                                 |

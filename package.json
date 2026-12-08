@@ -17,7 +17,9 @@
     "format:check": "prettier --check .",
     "assets": "node scripts/generate-assets.mjs",
     "prepare": "husky",
-    "borrar:test": "node --env-file=.env scripts/borrar-producto-prueba.mjs"
+    "borrar:test": "node --env-file=.env scripts/borrar-producto-prueba.mjs",
+    "mcp:smoke": "node --env-file=.env scripts/mcp-smoke-test.mjs",
+    "mcp:smoke:full": "node --env-file=.env scripts/mcp-smoke-test.mjs --escribir"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

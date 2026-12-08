@@ -9,6 +9,13 @@ tags: [epikas, diario]
 
 > Apuntes libres, en orden inverso. Una entrada por sesión de trabajo. Para bugs concretos usar [[13 Bugs y correcciones]].
 
+## 2026-12-08 · Rutina de humo del MCP de Epikas
+
+- Añadido `scripts/mcp-smoke-test.mjs`: prueba las 26 tools del endpoint `https://epikas.vercel.app/api/mcp` por JSON-RPC/SSE, verifica en Firestore y Tigris, y limpia lo creado.
+- Resultado: 40/40 en modo completo y 23/23 en solo lectura; cero residuos (13 productos, 12 secciones, 2 ventas y 5 métricas al terminar).
+- Hallazgos (documentados en [[13 Bugs y correcciones]]): `editar_site_config` escribe una forma que la web no lee; `leer_metricas_usuario` no puede consultar clientes; falta validación de esquema; `eliminar_producto` deja huérfanos; `subir_producto_con_foto` no sube foto; `listar_pedidos` siempre vacío.
+- El `mcp-server/` local no compila (23 errores); el endpoint desplegado sí funciona.
+
 ## 2026-12-08 · Limpieza y organización del repo
 
 - Eliminados `web-next/` (482 MB de restos de Next.js), `dist/` y `preview.log`.
