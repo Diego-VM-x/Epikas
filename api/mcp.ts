@@ -537,12 +537,11 @@ function crearServidorMCP(): Server {
           const limite = Number(input.limite ?? 50);
           let q: Query = db.collection("productos");
           if (input.categoria) q = q.where("categoria", "==", String(input.categoria));
-          if (input.soloActivos) q = q.where("activo", "!=", false);
+          const snap = await q.limit(limite * 3).get();
+          let lista = snap.docs.map(productoDeDoc);
+          if (input.soloActivos) lista = lista.filter((p) => p.activo !== false);
           if (input.q) {
-            const busqueda = String(input.q).toLowerCase();
-            const snap = await q.limit(limite).get();
-            let lista = snap.docs.map(productoDeDoc);
-            const termino = busqueda;
+            const termino = String(input.q).toLowerCase();
             lista = lista.filter(
               (p) =>
                 p.nombre.toLowerCase().includes(termino) ||
@@ -550,11 +549,8 @@ function crearServidorMCP(): Server {
                 p.material.toLowerCase().includes(termino) ||
                 p.categoria.toLowerCase().includes(termino),
             );
-            resultado = lista.slice(0, limite);
-            break;
           }
-          const snap = await q.limit(limite).get();
-          resultado = snap.docs.map(productoDeDoc);
+          resultado = lista.slice(0, limite);
           break;
         }
         case "obtener_producto": {
