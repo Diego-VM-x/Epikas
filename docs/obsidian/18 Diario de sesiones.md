@@ -18,6 +18,8 @@ tags: [epikas, diario]
 - `.qwen/` y `.agents/` destrackeados (siguen en disco) y añadidos a `.gitignore`.
 - Eliminado el hook legacy `src/hooks/useFavoritos.ts`.
 - Referencias actualizadas en README, AGENTS, docs y este vault.
+- Commit: `7224564`.
+- Verificación: `typecheck` 0, ESLint sobre `src` 0 errores, 22/22 tests tocados y `build` 0.
 
 ## 2026-12-08 · Base de conocimiento + fixes del catálogo y layout
 
