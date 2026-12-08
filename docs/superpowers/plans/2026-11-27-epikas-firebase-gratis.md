@@ -16,7 +16,7 @@
 - Admin exclusivo: `mjsdiegoverde@gmail.com` y `scmontesnorelys@gmail.com`; rol `admin` en `perfiles/{uid}`.
 - **No migrar productos ni usuarios** de Supabase. Crear exactamente **un producto de ejemplo**.
 - Mensajes de WhatsApp: empezar con `Hola Epikas 🙏`, máximo **un emoji**, decir «pieza», una sola pregunta, número `584245307377` centralizado en `src/lib/config.ts`.
-- Paleta y tipografías según `docs/ADN-de-marca.md`: vino `#14050B`, oro `#D4AF37`, marfil `#FDFBF7`; Cinzel / Cormorant Garamond / Jost. Oro 400 **nunca** como texto sobre claro (usar Oro 700 `#75591A`).
+- Paleta y tipografías según `docs/marca/ADN-de-marca.md`: vino `#14050B`, oro `#D4AF37`, marfil `#FDFBF7`; Cinzel / Cormorant Garamond / Jost. Oro 400 **nunca** como texto sobre claro (usar Oro 700 `#75591A`).
 - Sin Cloud Functions (Spark no las incluye): firma de subidas en `/api/sign-upload` de Vercel.
 - Cada fase termina con `npm run typecheck && npm run lint && npm test && npm run build` en verde.
 
@@ -44,7 +44,7 @@
 - `src/hooks/useProductos.ts`, `useFavoritosSupabase.ts`, `useCartSupabase.ts`, `usePortadaConfig.ts`, `useEpikasTheme.ts`, `usePageSections.ts` (modificar).
 - `api/sign-upload.ts` (nuevo) — función Vercel.
 - `firestore.rules`, `scripts/seed-firestore.mjs`, `scripts/subir-imagen-ejemplo.mjs` (nuevos).
-- `docs/CONFIGURACION-FIREBASE.md` (nuevo) — guía para crear proyecto, auth, base, reglas, Tigris y Vercel.
+- `docs/guias/CONFIGURACION-FIREBASE.md` (nuevo) — guía para crear proyecto, auth, base, reglas, Tigris y Vercel.
 - `src/test/*.test.ts` (nuevos) — una prueba por riesgo y por dominio migrado.
 
 ---
@@ -195,7 +195,7 @@
 
 **Files:**
 
-- Create: `src/lib/env.ts`, `src/lib/firebase.ts`, `src/lib/backend.ts`, `firestore.rules`, `docs/CONFIGURACION-FIREBASE.md`, `src/test/configFirebase.test.ts`
+- Create: `src/lib/env.ts`, `src/lib/firebase.ts`, `src/lib/backend.ts`, `firestore.rules`, `docs/guias/CONFIGURACION-FIREBASE.md`, `src/test/configFirebase.test.ts`
 - Modify: `.env.example`, `vercel.json`
 
 **Interfaces:**
@@ -218,7 +218,7 @@
 - [ ] **Step 3: Implementar configuración y reglas**
       Variables: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, `VITE_BACKEND`, `VITE_USE_FIREBASE_*`. Reglas: lectura pública de `productos`, `site_config`, `portada_config`, `page_sections`; escritura solo admin; favoritos/carrito solo `request.auth.uid == uid`.
 
-- [ ] **Step 4: Redactar `docs/CONFIGURACION-FIREBASE.md`**
+- [ ] **Step 4: Redactar `docs/guias/CONFIGURACION-FIREBASE.md`**
       Pasos numerados: (1) crear proyecto Firebase, (2) activar Auth email/Google y dominios autorizados, (3) crear Firestore y pegar reglas, (4) copiar config a `.env`, (5) crear los dos usuarios admin y poner `role: "admin"` en `perfiles/{uid}`, (6) crear bucket Tigris y claves, (7) variables de Vercel, (8) verificar con el script de seed. Incluir capturas de campos en texto y valores exactos de las variables.
 
 - [ ] **Step 5: Run test y typecheck**
@@ -338,7 +338,7 @@
 **Files:**
 
 - Create: `api/sign-upload.ts`, `scripts/subir-imagen-ejemplo.mjs`
-- Modify: `src/lib/uploadImage.ts`, `src/components/ImageUpload.tsx`, `package.json`, `.env.example`, `vercel.json`, `docs/CONFIGURACION-FIREBASE.md`
+- Modify: `src/lib/uploadImage.ts`, `src/components/ImageUpload.tsx`, `package.json`, `.env.example`, `vercel.json`, `docs/guias/CONFIGURACION-FIREBASE.md`
 - Test: `src/test/uploadImage.test.ts`
 
 **Interfaces:**
@@ -370,14 +370,14 @@
 
 **Files:**
 
-- Create: `scripts/seed-firestore.mjs`, `docs/INICIO-RAPIDO.md`
+- Create: `scripts/seed-firestore.mjs`, `docs/guias/INICIO-RAPIDO.md`
 - Modify: `.env.example`, `README.md`, `vercel.json`, `src/test/*` (quitar mocks de Supabase)
 - Delete: `src/lib/supabase.ts`, `src/hooks/useFavoritosSupabase.ts` (si ya no se usan), dependencia `@supabase/supabase-js`
 
 **Interfaces:**
 
 - Consumes: todo lo anterior.
-- Produces: un producto en `productos` con `imagenUrl` apuntando a Tigris y la guía `docs/INICIO-RAPIDO.md` con el paso a paso del usuario.
+- Produces: un producto en `productos` con `imagenUrl` apuntando a Tigris y la guía `docs/guias/INICIO-RAPIDO.md` con el paso a paso del usuario.
 
 - [ ] **Step 1: Write the failing test** in `src/test/seedFirestore.test.ts`
   - `el script siembra exactamente un producto` — mocando el SDK, aserción de una sola llamada `setDoc`.
@@ -388,7 +388,7 @@
       Expected: FAIL.
 
 - [ ] **Step 3: Implementar seed y limpieza**
-      `scripts/subir-imagen-ejemplo.mjs` sube una foto de ejemplo a Tigris; `scripts/seed-firestore.mjs` escribe un producto («Rosario Luz de María») con esa URL, `materialGrupo: "oro-18k"`, `ocasion: ["devocion"]` y `stock: 6`. Eliminar imports y dependencias de Supabase que ya no se usen. Actualizar `.env.example`, README, CSP de `vercel.json` (añadir dominios de Firebase y Tigris a `connect-src`/`img-src`) y redactar `docs/INICIO-RAPIDO.md` con la guía de la sección 12 del spec.
+      `scripts/subir-imagen-ejemplo.mjs` sube una foto de ejemplo a Tigris; `scripts/seed-firestore.mjs` escribe un producto («Rosario Luz de María») con esa URL, `materialGrupo: "oro-18k"`, `ocasion: ["devocion"]` y `stock: 6`. Eliminar imports y dependencias de Supabase que ya no se usen. Actualizar `.env.example`, README, CSP de `vercel.json` (añadir dominios de Firebase y Tigris a `connect-src`/`img-src`) y redactar `docs/guias/INICIO-RAPIDO.md` con la guía de la sección 12 del spec.
 
 - [ ] **Step 4: Run full verification**
       Run: `npm run typecheck && npm run lint && npm test && npm run build`

@@ -35,7 +35,7 @@ El hook de pre-commit ejecuta `npx lint-staged` (ESLint + Prettier en modificado
 npx eslint src/App.tsx src/pages/MiSeleccionPage.tsx <archivos tocados>
 ```
 
-`npm run lint` falla por miles de errores de `web-next/.next/build/chunks/*` y por un parse error preexistente en `mcp-server/src/index.ts`. No son del código de la app.
+`npm run lint` puede fallar por un parse error preexistente en `mcp-server/src/index.ts`. `web-next/` ya se eliminó. No es del código de la app: usa ESLint dirigido.
 
 ## Seed y assets (necesitan `.env`)
 

@@ -9,6 +9,16 @@ tags: [epikas, diario]
 
 > Apuntes libres, en orden inverso. Una entrada por sesión de trabajo. Para bugs concretos usar [[13 Bugs y correcciones]].
 
+## 2026-12-08 · Limpieza y organización del repo
+
+- Eliminados `web-next/` (482 MB de restos de Next.js), `dist/` y `preview.log`.
+- Logos originales a `assets/brand/`; `promp.md`/`promp.txt` a `docs/propuestas/`; `TODO.md` a `docs/gestion/`; `MCP_PROMPT.md` a `docs/mcp/`; `Rendimiento-report.md` e informes a `docs/auditorias/`.
+- `docs/` reagrupado en `auditorias/`, `guias/`, `marca/`, `propuestas/` y `archivo/`.
+- Supabase archivado en `docs/archivo/supabase/` (solo referencia).
+- `.qwen/` y `.agents/` destrackeados (siguen en disco) y añadidos a `.gitignore`.
+- Eliminado el hook legacy `src/hooks/useFavoritos.ts`.
+- Referencias actualizadas en README, AGENTS, docs y este vault.
+
 ## 2026-12-08 · Base de conocimiento + fixes del catálogo y layout
 
 - Se creó este vault (`docs/obsidian/`) como primera lectura del proyecto.

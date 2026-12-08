@@ -1,0 +1,456 @@
+# CONTEXTO
+
+Proyecto: Epikas — tienda artesanal de piezas ceremoniales y recuerdos
+para Bautizos, Comuniones y Bodas. Stack actual: Next.js en Vercel.
+Estado actual: landing monolítica de una sola página sin catálogo real
+(los productos aparecen como "Todavía no tenemos piezas publicadas").
+Repositorio y despliegue: Vercel. Presumir Next.js App Router + React +
+TypeScript + Tailwind CSS (si no lo es, adaptar manteniendo la estructura).
+
+OBJETIVO
+Convertir el sitio en una tienda de 3 niveles navegable, indexable,
+mobile-first y 100% editable desde un panel de administración, sin perder
+la estética artesanal y de marca de Epikas.
+
+---
+
+# REFERENCIAS OBLIGATORIAS QUE LA IA DEBE CONSULTAR ANTES DE DISEÑAR
+
+Estudiar y citar explícitamente estas referencias al implementar:
+
+## Referencias de layout de tienda (estructura y UX)
+- **Amazon producto** (https://www.amazon.es/dp/B08N5WRWNW) — patrón de ficha
+  de producto: galería + columna de compra + acordeón de detalles +
+  "también te puede gustar". Aplicar SOLO la lógica estructural, no la
+  estética.
+- **Mejuri** (https://mejuri.com) — referencia estética para joyería/artesanía
+  premium: tipografía editorial, espacios en blanco, fotografía de producto
+  sobre fondos neutros, barra sticky de "añadir al carrito" en móvil.
+- **COS / Arket** (https://www.cos.com) — jerarquía visual de catálogo,
+  filtros laterales en desktop, bottom-sheet de filtros en móvil.
+- **Shopify Dawn Theme** (https://github.com/Shopify/dawn) — sistema de
+  referencia para tarjetas de producto, grid responsive (2/3/4 columnas),
+  badge de disponibilidad y precio con/sin descuento.
+- **Baymard Institute — Product Page UX** (https://baymard.com/research/product-page)
+  — checklist de ficha de producto: galería swipeable, título-precio-CTA
+  en el primer scroll móvil, variantes con precio dinámico, CTA sticky.
+
+## Referencias técnicas que la IA debe respetar
+- **Next.js App Router docs** (https://nextjs.org/docs/app) — routing por
+  carpetas, `generateStaticParams` para `/catalogo/[slug]`, Server Components
+  por defecto, `Image` de `next/image` con `sizes` y `priority` solo en
+  hero y primera imagen de ficha.
+- **Tailwind CSS v3+** — utilidades mobile-first, `container`, `grid-cols`,
+  `aspect-[3/4]` para imágenes de producto.
+- **shadcn/ui** (https://ui.shadcn.com) — usar componentes base: `Button`,
+  `Accordion`, `Sheet` (para bottom-sheet de filtros en móvil),
+  `Dialog`, `Card`, `Select`, `Slider` (precio), `Badge`.
+- **Web.dev — Optimize images** (https://web.dev/fast/#optimize-your-images)
+  — WebP/AVIF, lazy loading fuera del primer viewport, `sizes` correcto,
+  LCP < 2.5s en 4G móvil.
+- **WCAG 2.1 AA** — contraste mínimo 4.5:1 en texto, 3:1 en UI, áreas
+  táctiles ≥ 44×44px, `aria-label` en botones de icono.
+- **Schema.org Product** (https://schema.org/Product) — JSON-LD obligatorio
+  en ficha de producto con `name`, `image`, `description`, `offers`
+  (price, priceCurrency, availability), `brand`.
+
+## Referencias para el panel de administración
+- **Sanity Studio** (https://www.sanity.io/docs) — CMS headless con panel
+  visual, esquema de producto editable, previsualización en vivo.
+- **Strapi** (https://docs.strapi.io) — alternativa self-hosted con panel
+  admin out-of-the-box.
+- **Vercel Blob / Vercel KV** (https://vercel.com/docs/storage) — para
+  persistir cambios si se hace un admin propio sin CMS.
+- **TinaCMS** (https://tina.io) — edición inline sobre el propio frontend
+  Next.js, ideal si se quiere "editar la web desde la web".
+
+---
+
+# REGLAS GENERALES (aplican a TODOS los sub-agentes)
+
+1. **Mobile-first estricto**: diseñar primero para 375px de ancho, luego
+   escalar a 768px (tablet) y 1280px (desktop). Nunca al revés.
+2. **Español**: todo el copy visible en español. URLs en español
+   (`/catalogo`, `/catalogo/[slug]`), slugs de producto en kebab-case
+   sin acentos (`rosario-cristal-swarovski`).
+3. **No romper la identidad**: mantener la paleta, tipografía y tono
+   artesanal actuales. La nueva estructura debe sentirse como la misma
+   marca, más profesional.
+4. **Imágenes de ejemplo**: usar placeholders neutros (fondo claro,
+   `https://picsum.photos/seed/<slug>/800/1000`) hasta que el usuario
+   suba fotos reales. No inventar URLs que devuelvan 404.
+5. **Sin dependencias de backend obligatorias**: la tienda debe
+   renderizar con datos locales (`/data/products`) aunque todavía no
+   exista el CMS. El CMS se integra como capa opcional encima.
+6. **Accesibilidad y semántica**: usar `<main>`, `<nav>`, `<article>`,
+   `<section>`, encabezados jerárquicos (h1 único por página), `alt`
+   descriptivo en todas las imágenes de producto.
+7. **Cada sub-agente entrega código funcional y aislado**: sin dejar
+   TODOs que rompan el build. Si algo queda pendiente, marcarlo con
+   `// TODO: <descripción>` y que no afecte a la compilación.
+8. **Commit por sub-agente**: cada sub-agente hace su propio commit con
+   mensaje `feat(<scope>): <descripción>`.
+
+---
+
+# ARQUITECTURA DE RUTAS (obligatoria)
+
+/
+  → Home de marca + productos destacados + accesos a categorías
+
+/catalogo
+  → Listado completo de productos con filtros, ordenación y paginación
+
+/catalogo/[slug]
+  → Ficha de producto individual (estilo Amazon pero con estética Mejuri)
+
+/admin
+  → Panel de administración (Sanity Studio embebido o editor propio)
+
+Además:
+- /catalogo?categoria=bautizo | comunion | boda   (filtro por query)
+- /catalogo?orden=precio-asc | precio-desc | nuevos
+- /catalogo/[slug] con generateMetadata() → title, description, og:image
+- /catalogo/[slug] con JSON-LD Schema.org Product
+
+---
+
+# DATOS DE EJEMPLO (el usuario los eliminará a mano después)
+
+Crear 6 productos de ejemplo en `/data/products/*.json` (o `/content/products/*.mdx`
+si se prefiere MDX). El usuario los borrará manualmente cuando publique
+sus piezas reales. Cada uno con: slug, nombre, categoría, precio, moneda,
+descripción corta, descripción larga, materiales, medidas, imágenes[],
+variantes[] (opcional), stock, destacado (boolean), fechaCreacion.
+
+1. **rosario-cristal-swarovski**
+   - Nombre: "Rosario de cristal de Swarovski"
+   - Categoría: bautizo
+   - Precio: 45 €
+   - Descripción corta: "Rosario artesanal con cuentas de cristal facetado
+     y detalles en plata de ley."
+   - Materiales: cristal de Swarovski, plata de ley 925
+   - Medidas: 52 cm de largo, cuentas de 6 mm
+   - Destacado: true
+   - Variantes: [cristal claro, cristal rosa, cristal azul]
+
+2. **medalla-comunion-plata**
+   - Nombre: "Medalla de comunión en plata grabada"
+   - Categoría: comunion
+   - Precio: 68 €
+   - Descripción corta: "Medalla de plata de ley con grabado personalizado
+     y cadena fina de 45 cm."
+   - Materiales: plata de ley 925
+   - Medidas: 18 mm de diámetro, cadena 45 cm
+   - Destacado: true
+   - Variantes: [grabado nombre, grabado fecha, sin grabado]
+
+3. **manta-bautizo-bordada**
+   - Nombre: "Manta de bautizo bordada a mano"
+   - Categoría: bautizo
+   - Precio: 120 €
+   - Descripción corta: "Manta de algodón orgánico con bordado artesanal
+     personalizable con nombre y fecha."
+   - Materiales: algodón orgánico 100%, hilo de seda
+   - Medidas: 80 × 100 cm
+   - Destacado: true
+
+4. **lazo-ceremonial-seda**
+   - Nombre: "Lazo ceremonial de seda"
+   - Categoría: boda
+   - Precio: 35 €
+   - Descripción corta: "Lazo de seda natural para ceremonia, con
+     acabado mate y detalles en perlas."
+   - Materiales: seda natural, perlas cultivadas
+   - Medidas: 2 m de largo, 8 cm de ancho
+   - Destacado: false
+
+5. **arras-monedas-plata**
+   - Nombre: "Arras de plata grabadas"
+   - Categoría: boda
+   - Precio: 89 €
+   - Descripción corta: "Set de 13 arras de plata de ley con grabado
+     personalizado en estuche de terciopelo."
+   - Materiales: plata de ley 925, terciopelo
+   - Medidas: 13 monedas de 22 mm
+   - Destacado: true
+
+6. **cofre-recuerdos-madera**
+   - Nombre: "Cofre de recuerdos en madera de olivo"
+   - Categoría: general
+   - Precio: 55 €
+   - Descripción corta: "Cofre artesanal en madera de olivo con tapa
+     grabada, ideal para guardar recuerdos de ceremonia."
+   - Materiales: madera de olivo, latón
+   - Medidas: 20 × 15 × 10 cm
+   - Destacado: false
+
+**Para cada producto, crear 3 imágenes placeholder** con
+`https://picsum.photos/seed/<slug>-1/800/1000`,
+`-2`, `-3` (mismo alto/ancho). La primera será la principal del grid.
+
+---
+
+# 🧩 SUB-AGENTES (ejecutar en este orden)
+
+Cada sub-agente es independiente y recibe este mismo prompt + su sección
+específica. Al terminar, deja el build en verde y hace su commit.
+
+────────────────────────────────────────────
+## SUB-AGENTE 1 — Fundación de diseño y layout global
+**Objetivo**: crear el sistema de diseño y el shell de la tienda.
+
+Entregables:
+- `/app/layout.tsx` con header global, footer y `<main>`.
+- Header con:
+  - Logo Epikas (placeholder si no hay asset).
+  - Nav: "Inicio" (/), "Catálogo" (/catalogo), "Bautizo",
+    "Comunión", "Boda" (estos tres últimos → /catalogo?categoria=...).
+  - Icono de carrito (placeholder, sin funcionalidad de compra todavía).
+  - **Móvil**: menú hamburguesa que abre un `<Sheet>` de shadcn/ui con
+    los mismos enlaces. Header sticky con fondo translúcido.
+- Footer con: enlaces legales, contacto WhatsApp, redes, copyright.
+- Tokens de diseño en `tailwind.config.ts`: paleta actual de Epikas +
+  colores semánticos (`primary`, `muted`, `border`, `background`).
+- Componentes UI base (shadcn/ui): `Button`, `Sheet`, `Accordion`,
+  `Card`, `Badge`, `Select`, `Slider`, `Skeleton`.
+- `components/ProductCard.tsx`: tarjeta reutilizable con imagen
+  `aspect-[3/4]`, nombre, precio, badge "Nuevo"/"Destacado",
+  hover con zoom sutil de imagen, `aria-label` descriptivo.
+- `components/PriceTag.tsx`: precio con/sin descuento.
+- `components/EmptyState.tsx`: estado vacío reutilizable.
+
+Referencias: Mejuri header, Shopify Dawn header.
+
+Criterios de aceptación:
+- Header funcional en 375px, 768px y 1280px.
+- Sin layout shift visible al cargar.
+- Lighthouse Accessibility ≥ 95 en el layout.
+
+────────────────────────────────────────────
+## SUB-AGENTE 2 — Home `/` (escaparate de marca + destacados)
+**Objetivo**: rehacer la home para que sea un escaparate, no un folleto.
+
+Entregables:
+- `/app/page.tsx` con esta estructura:
+  1. **Hero compacto** (máx. 40vh en móvil): titular de marca, subtítulo
+     de propuesta de valor, CTA primario "Ver catálogo" → /catalogo.
+  2. **Productos destacados**: grid de 4–8 productos marcados como
+     `destacado: true` en los datos. En móvil 2 columnas, tablet 3,
+     desktop 4. Cada tarjeta usa `<ProductCard />` y enlaza a
+     `/catalogo/[slug]`.
+  3. **Categorías/colecciones**: 3 tarjetas grandes ("Bautizo",
+     "Comunión", "Boda") con imagen de fondo y CTA → /catalogo?categoria=X.
+  4. **Bloque de confianza**: 4 iconos con microcopy (hecho a mano,
+     materiales nobles, envío cuidado, grabado personalizado).
+  5. **Bloque de encargos personalizados**: texto breve + CTA WhatsApp
+     (secundario, no dominante).
+- `generateMetadata()` con title/description/og:image de marca.
+- Sin secciones largas de párrafo: máximo 2 líneas por bloque de texto.
+
+Referencias: Mejuri home, COS home.
+
+Criterios de aceptación:
+- En 375px, el primer producto es visible sin hacer scroll (o con
+  máximo 1 scroll corto).
+- LCP móvil < 2.5s en 4G simulada (usar `next/image` con `priority`
+  solo en la imagen del hero).
+
+────────────────────────────────────────────
+## SUB-AGENTE 3 — Catálogo `/catalogo` (listado con filtros)
+**Objetivo**: crear la página de exploración de todos los productos.
+
+Entregables:
+- `/app/catalogo/page.tsx` (Server Component) que lee los productos
+  de `/data/products`.
+- **Filtros**:
+  - Categoría (bautizo, comunion, boda, general) → query param
+    `?categoria=`.
+  - Rango de precio → query param `?precio=min-max`.
+  - Ordenación (nuevos, precio-asc, precio-desc) → `?orden=`.
+- **Desktop**: barra lateral fija de filtros + grid 4 columnas.
+- **Móvil**: botón sticky "Filtrar (n)" que abre un `<Sheet>` inferior
+  (bottom sheet) con los mismos filtros + botón "Aplicar" y "Limpiar".
+- **Grid**: 2 cols móvil, 3 tablet, 4 desktop, usando `<ProductCard />`.
+- **Paginación** numerada (12 productos por página) con `<Link>` reales
+  (no solo JS) para SEO.
+- **Estado vacío**: si no hay resultados, `<EmptyState />` con botón
+  "Limpiar filtros".
+- **Breadcrumb** "Inicio / Catálogo" (con schema.org BreadcrumbList).
+- `generateMetadata()` dinámico según filtros activos.
+
+Referencias: COS catálogo, Shopify Dawn collection page, Baymard
+"Product List" patterns.
+
+Criterios de aceptación:
+- Filtros combinables sin recargar en exceso (preferible server-side
+  con `searchParams`, no cliente).
+- Botón "Filtrar" siempre accesible en móvil (sticky inferior).
+- URLs compartibles (`/catalogo?categoria=boda&orden=precio-asc`).
+
+────────────────────────────────────────────
+## SUB-AGENTE 4 — Ficha de producto `/catalogo/[slug]`
+**Objetivo**: crear la ficha de producto estilo Amazon con estética Mejuri.
+
+Entregables:
+- `/app/catalogo/[slug]/page.tsx` con `generateStaticParams()` para
+  pre-renderizar cada slug.
+- **Layout móvil (apilado)**:
+  1. Galería swipeable full-width (3–5 imágenes, indicadores de punto).
+  2. Título (h1), precio, badge de stock.
+  3. Selector de variantes (si `variantes.length > 0`) que actualiza
+     estado (precio, imagen si aplica).
+  4. Botón "Añadir al carrito" (visual, sin lógica real de pago aún).
+  5. **Barra sticky inferior** en móvil con precio + "Añadir".
+  6. Acordeón colapsado por defecto con: Materiales, Medidas, Cuidados,
+     Envío y devoluciones.
+  7. Sección de reseñas (placeholder con 2–3 reseñas de ejemplo).
+  8. "También te puede gustar" → 4 productos de la misma categoría.
+- **Layout desktop**: 2 columnas (galería 55–60% izq., info + CTA 40–45% der.).
+- `generateMetadata()` con title, description, og:image = primera imagen.
+- **JSON-LD** Schema.org Product con name, image[], description,
+  offers (price, priceCurrency, availability), brand.
+- Breadcrumb: Inicio / Catálogo / <Producto>.
+- 404 elegante si el slug no existe (usar `notFound()`).
+
+Referencias: Amazon product page (estructura), Mejuri product page
+(estética), Baymard Product Page checklist, Schema.org Product.
+
+Criterios de aceptación:
+- En 375px, el usuario ve título + precio + CTA sin hacer scroll más
+  de 1 pantalla.
+- Barra sticky de añadir al carrito siempre visible en móvil.
+- Imágenes con `next/image`, `sizes` correcto y `priority` solo en la
+  primera.
+- Rich Results Test de Google valida el JSON-LD sin errores.
+
+────────────────────────────────────────────
+## SUB-AGENTE 5 — Capa de datos y panel de administración
+**Objetivo**: permitir al usuario editar productos sin tocar código.
+
+Entregables:
+- **Estructura de datos local** en `/data/products/`:
+  - Un archivo `.json` (o `.mdx`) por producto. Tipado con TypeScript
+    en `/types/product.ts` (interfaz `Product`).
+  - `/lib/products.ts` con funciones: `getAllProducts()`,
+    `getProductBySlug()`, `getFeaturedProducts()`,
+    `getProductsByCategory()`, `getRelatedProducts(slug)`.
+  - Los 6 productos de ejemplo del listado de arriba.
+- **Panel de administración en `/admin`**:
+  - Implementar con **Sanity Studio embebido** (recomendado para
+    producción) o, si se prefiere no añadir CMS todavía, un editor
+    local básico en `/admin` que:
+    - Liste los productos actuales.
+    - Permita crear/editar/borrar productos con un formulario tipado.
+    - En modo local sin backend, muestre instrucciones claras de que
+      los cambios se persisten en `/data/products/` (dev) y que para
+      producción se integre Sanity.
+  - Definir el **esquema de producto** (campos idénticos al tipo
+    `Product`) tanto en Sanity como en el formulario local.
+- **Documentar en `/README.md`** cómo:
+  - Añadir un producto manualmente (JSON/MDX).
+  - Borrar los 6 productos de ejemplo.
+  - Conectar Sanity (variables de entorno necesarias).
+  - Cambiar precios, imágenes, variantes desde el panel.
+
+Referencias: Sanity Studio docs, Vercel Blob, TinaCMS, Next.js
+`generateStaticParams`.
+
+Criterios de aceptación:
+- `/admin` accesible y funcional (aunque sea con datos locales).
+- Añadir un producto de ejemplo desde `/admin` o editando el JSON
+  se refleja en `/catalogo` tras rebuild/revalidate.
+- README con pasos numerados claros en español.
+
+────────────────────────────────────────────
+## SUB-AGENTE 6 — Responsive fino, performance y accesibilidad
+**Objetivo**: pulir todo lo anterior para que sea impecable en móvil.
+
+Entregables:
+- Revisar todas las rutas en 375px, 390px (iPhone 14), 768px y 1280px.
+- Ajustes de:
+  - Espaciados (`py`, `px`) coherentes con escala 4/8.
+  - Tipografía fluida (`clamp()`) para h1/h2.
+  - `gap` de grids 2/3/4 columnas.
+  - Barra sticky de ficha de producto en iOS (usar `env(safe-area-inset-bottom)`).
+- **Performance**:
+  - Todas las imágenes con `next/image`, `sizes` correcto, formatos
+    AVIF/WebP.
+  - `loading="lazy"` fuera del primer viewport.
+  - LCP < 2.5s, CLS < 0.1, INP < 200ms en 4G simulada.
+- **Accesibilidad**:
+  - Áreas táctiles ≥ 44×44px.
+  - Contraste ≥ 4.5:1 en texto, ≥ 3:1 en UI.
+  - Foco visible en todos los interactivos.
+  - `aria-label` en botones de icono (menú, carrito, cerrar).
+- Ejecutar Lighthouse en cada ruta y adjuntar informe resumido.
+
+Criterios de aceptación:
+- Lighthouse Performance ≥ 90 en móvil en `/`, `/catalogo` y
+  `/catalogo/[slug]`.
+- Lighthouse Accessibility ≥ 95 en todas.
+- Sin scroll horizontal en ningún viewport.
+
+────────────────────────────────────────────
+## SUB-AGENTE 7 — SEO, rutas y metadatos
+**Objetivo**: que cada producto y categoría sea indexable por separado.
+
+Entregables:
+- `generateMetadata()` en todas las rutas con title, description,
+  og:image, og:type, canonical.
+- `app/sitemap.ts` dinámico que incluya `/`, `/catalogo` y cada
+  `/catalogo/[slug]` con `lastModified` = fecha del producto.
+- `app/robots.ts` que permita indexar todo excepto `/admin`.
+- JSON-LD en:
+  - Home: `Organization` + `WebSite` con `SearchAction`.
+  - `/catalogo`: `BreadcrumbList` + `ItemList` de productos.
+  - `/catalogo/[slug]`: `Product` + `BreadcrumbList`.
+- Canonical en cada ruta (evitar duplicados por query params).
+- Revisar que `/catalogo/[slug]` nunca devuelva 200 en slug
+  inexistente (usar `notFound()` → 404 real).
+
+Criterios de aceptación:
+- Rich Results Test sin errores en home, catálogo y ficha.
+- sitemap.xml válido con todas las URLs.
+- Sin warnings de metadatos duplicados.
+
+---
+
+# CRITERIOS DE ACEPTACIÓN GLOBALES
+
+Al terminar los 7 sub-agentes, la web debe cumplir:
+
+1. `/` → home con productos destacados visibles sin scroll largo.
+2. `/catalogo` → listado completo con filtros y ordenación funcionales.
+3. `/catalogo/[slug]` → ficha completa con galería, variantes, CTA
+   sticky móvil, acordeón, relacionados y JSON-LD.
+4. `/admin` → panel donde añadir/editar/borrar productos sin código.
+5. 6 productos de ejemplo creados y eliminables a mano por el usuario.
+6. Lighthouse móvil: Performance ≥ 90, Accessibility ≥ 95 en las 3
+   rutas públicas.
+7. Sin scroll horizontal en 375px.
+8. Todos los enlaces y CTAs funcionan (los de WhatsApp abren wa.me
+   con mensaje predefinido).
+9. README en español con pasos para: borrar productos de ejemplo,
+   añadir productos reales, conectar CMS, desplegar en Vercel.
+10. Build en verde (`npm run build`) y deploy exitoso en Vercel.
+
+---
+
+# FLUJO DE TRABAJO SUGERIDO PARA LA IA
+
+1. Leer este prompt completo y confirmar stack actual del repo.
+2. Ejecutar Sub-agente 1 (fundación) → commit.
+3. Ejecutar Sub-agente 5 (datos + ejemplo + admin) antes que 2, 3 y 4
+   para que el resto consuma datos reales → commit.
+4. Ejecutar Sub-agente 2 (home) → commit.
+5. Ejecutar Sub-agente 3 (catálogo) → commit.
+6. Ejecutar Sub-agente 4 (ficha producto) → commit.
+7. Ejecutar Sub-agente 6 (responsive/performance/a11y) → commit.
+8. Ejecutar Sub-agente 7 (SEO) → commit.
+9. Ejecutar build final, Lighthouse, y entregar informe resumido con:
+   - capturas de cada ruta en 375px,
+   - resultados Lighthouse,
+   - lista de los 6 productos de ejemplo creados (para que el usuario
+     los borre),
+   - instrucciones para conectar Sanity si se quiere CMS en producción.

@@ -14,7 +14,7 @@ Restos de una migración a Next.js revertida: solo `.next`, `node_modules`, `.en
 ## Supabase retirado
 
 - `supabase/*.sql` son restos.
-- `src/hooks/useFavoritos.ts` es un hook legacy (clave `epikas-favoritos-v1`) que **no** usa la app.
+- `src/hooks/useFavoritos.ts` era un hook legacy (clave `epikas-favoritos-v1`); **se eliminó** en la limpieza del 2026-12-08.
 - `VITE_BACKEND`, `VITE_USE_FIREBASE_*` en `src/lib/env.ts` solo se usan en tests.
 - Los workflows inyectan secrets `VITE_SUPABASE_*` obsoletos.
 
@@ -27,9 +27,9 @@ Restos de una migración a Next.js revertida: solo `.next`, `node_modules`, `.en
 
 `src/i18n/` y `LanguageToggle.tsx` existen, pero el provider no está montado: la UI no está traducida al inglés.
 
-## `promp.md` y la propuesta de rediseño
+## `docs/propuestas/promp.md` y la propuesta de rediseño
 
-`promp.md` y `docs/propuesta-rediseno-seo-cro-2026-11-30.md` contradicen la identidad implementada (niegan lo devocional/lujo/metales preciosos). Son **propuesta**, no requisitos. No inventar materiales, precios ni testimonios.
+`docs/propuestas/promp.md` y `docs/propuestas/propuesta-rediseno-seo-cro-2026-11-30.md` contradicen la identidad implementada (niegan lo devocional/lujo/metales preciosos). Son **propuesta**, no requisitos. No inventar materiales, precios ni testimonios.
 
 ## Assets generados
 
@@ -42,6 +42,10 @@ Restos de una migración a Next.js revertida: solo `.next`, `node_modules`, `.en
 ## Build y chunks
 
 `vite.config.js` lista entradas explícitas en `manualChunks`. Borrar un archivo listado rompe el build hasta actualizar el chunk.
+
+## Skills de agentes destrackeadas
+
+`.qwen/` y `.agents/` contienen skills duplicadas de herramientas de agentes. Se sacaron de git (`git rm --cached`) y se añadieron a `.gitignore`; siguen en disco.
 
 ## Rutas con barra final
 

@@ -34,19 +34,20 @@ Orden de verificación usado en el repo: `typecheck → lint → test → build`
 - Copia `.env.example` a `.env`. Sin las `VITE_FIREBASE_*`, `src/lib/firebase.ts` usa una config demo: la UI monta igual pero no hay datos remotos; un catálogo vacío no significa que el código esté roto.
 - `VITE_FIREBASE_*` y `VITE_SITE_URL` son públicas (van al bundle). `FIREBASE_SERVICE_ACCOUNT_JSON`, `TIGRIS_*` y `AWS_*` son **solo servidor/Vercel**, nunca con prefijo `VITE_`.
 - Datos de ejemplo (necesitan `.env`): `node --env-file=.env scripts/subir-imagen-ejemplo.mjs` y luego `node --env-file=.env scripts/seed-firestore.mjs`.
-- Para subir/borrar fotos, el bucket de Tigris necesita CORS y política S3; ver `docs/VERCEL-ENV.md`. El CSP está en `vercel.json`.
+- Para subir/borrar fotos, el bucket de Tigris necesita CORS y política S3; ver `docs/guias/VERCEL-ENV.md`. El CSP está en `vercel.json`.
 - Deploy: GitHub Actions (`ci.yml` en PRs a `test`/`master`; `deploy.yml` usa Vercel CLI 66.2.0). `vercel.json` reescribe todo lo que no es `/api/` a `index.html` y `/sitemap.xml` a `/api/sitemap`.
 
 ## Trampas / código heredado
 
-- **`web-next/` no es la app**: son restos (solo `.next`, `node_modules`, `.env.local`) de una migración a Next.js revertida en los últimos commits. No trabajes ahí ni crees rutas Next.
-- **`npm run lint` puede fallar con miles de errores** provenientes de `web-next/.next/build/chunks/*` (ESLint no ignora `web-next/`). Son archivos generados, no código de la app.
-- Los hooks `useFavoritosSupabase` y `useCartSupabase` **ya usan Firestore**; el sufijo es histórico. Igualmente `supabase/*.sql`, `src/hooks/useFavoritos.ts` y las variables `VITE_BACKEND` / `VITE_USE_FIREBASE_*` de `src/lib/env.ts` son restos (estas últimas solo se usan en tests). Los workflows de CI/CD todavía inyectan secrets `VITE_SUPABASE_*` obsoletos.
+- **`web-next/` ya no existe**: eran restos (solo `.next`, `node_modules`, `.env.local`) de una migración a Next.js revertida; se eliminaron en la limpieza del 2026-12-08. No crees rutas Next.
+- **`npm run lint` puede fallar** por un parse error preexistente en `mcp-server/src/index.ts`; usa ESLint dirigido. `web-next/` ya no está.
+- Los hooks `useFavoritosSupabase` y `useCartSupabase` **ya usan Firestore**; el sufijo es histórico. Las variables `VITE_BACKEND` / `VITE_USE_FIREBASE_*` de `src/lib/env.ts` son restos (solo se usan en tests); los workflows de CI/CD todavía inyectan secrets `VITE_SUPABASE_*` obsoletos.
+- Los SQL de Supabase quedaron archivados en `docs/archivo/supabase/` (solo referencia, no ejecutar). `src/hooks/useFavoritos.ts` se eliminó. `.qwen/` y `.agents/` se mantienen en disco pero fuera de git.
 - `src/i18n/` y `LanguageToggle.tsx` existen pero el provider no está montado: la UI no está traducida al inglés.
 - `public/sw.js` es un service worker network-first; `public/og-image.*` y `public/logo.*` se regeneran con `npm run assets` (no edites los PNG a mano).
 
 ## Contenido y marca
 
-- Fuente de verdad: `README.md`, `docs/ADN-de-marca.md`, `docs/CONFIGURACION-FIREBASE.md` y `docs/INICIO-RAPIDO.md`. Config pública en `src/lib/config.ts` (nombre del sitio, WhatsApp `584245307377`, `SITE_URL`).
-- `promp.md` y `docs/propuesta-rediseno-seo-cro-2026-11-30.md` son una propuesta de rediseño que contradice la identidad implementada (niega lo devocional/lujo/metales preciosos). La migración a Next.js fue revertida y el conflicto sigue abierto: trátalos como propuesta, no como requisitos ya vigentes; no inventes materiales, precios ni testimonios.
+- Fuente de verdad: `README.md`, `docs/marca/ADN-de-marca.md`, `docs/guias/CONFIGURACION-FIREBASE.md` y `docs/guias/INICIO-RAPIDO.md`. Config pública en `src/lib/config.ts` (nombre del sitio, WhatsApp `584245307377`, `SITE_URL`).
+- `docs/propuestas/promp.md` y `docs/propuestas/propuesta-rediseno-seo-cro-2026-11-30.md` son una propuesta de rediseño que contradice la identidad implementada (niega lo devocional/lujo/metales preciosos). La migración a Next.js fue revertida y el conflicto sigue abierto: trátalos como propuesta, no como requisitos ya vigentes; no inventes materiales, precios ni testimonios.
 - Los textos y comentarios del repo están en español; mantén ese idioma en UI, comentarios y mensajes de commit.

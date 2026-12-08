@@ -45,7 +45,6 @@ tags: [epikas, archivos, mapa]
 | `useProductos.ts`                  | Catálogo + CRUD                   |
 | `useFavoritosSupabase.ts`          | Favoritos local-first             |
 | `useCartSupabase.ts`               | Carrito con Firestore (histórico) |
-| `useFavoritos.ts`                  | Legacy local, **no usado**        |
 | `usePageSections.ts`               | Secciones de landing              |
 | `usePortadaConfig.ts`              | Config de portada                 |
 | `useMetricas.ts`                   | Métricas                          |

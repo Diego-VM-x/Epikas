@@ -25,7 +25,7 @@ Solo servidor/Vercel (nunca con `VITE_`):
 
 ## Tigris
 
-El bucket necesita CORS y política S3 para subir/borrar fotos. Ver `docs/VERCEL-ENV.md`.
+El bucket necesita CORS y política S3 para subir/borrar fotos. Ver `docs/guias/VERCEL-ENV.md`.
 
 ## Vercel
 
@@ -43,7 +43,7 @@ El bucket necesita CORS y política S3 para subir/borrar fotos. Ver `docs/VERCEL
 
 - Plan Spark (gratis, sin tarjeta).
 - Reglas: `firestore.rules`; **sin `firebase.json`**, así que se despliegan a mano.
-- Guías: `docs/CONFIGURACION-FIREBASE.md`, `docs/INICIO-RAPIDO.md`.
+- Guías: `docs/guias/CONFIGURACION-FIREBASE.md`, `docs/guias/INICIO-RAPIDO.md`.
 
 ## Servicio MCP
 

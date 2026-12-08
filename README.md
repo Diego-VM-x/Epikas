@@ -3,7 +3,7 @@
 Catálogo web de bisutería católica artesanal (rosarios, medallas, collares, anillos y pulseras) con panel de administración, autenticación de usuarios, favoritos por usuario y pedido por WhatsApp.
 
 > **Backend actual (2026):** Firebase Auth + Cloud Firestore (plan Spark, gratis y sin tarjeta) e imágenes en Tigris (5 GB gratis, sin tarjeta). Supabase ya no se usa.
-> Guías: `docs/CONFIGURACION-FIREBASE.md` (crear base de datos y bucket) y `docs/INICIO-RAPIDO.md` (uso del panel). ADN de marca: `docs/ADN-de-marca.md`.
+> Guías: `docs/guias/CONFIGURACION-FIREBASE.md` (crear base de datos y bucket) y `docs/guias/INICIO-RAPIDO.md` (uso del panel). ADN de marca: `docs/marca/ADN-de-marca.md`.
 
 > **Repositorio:** [github.com/Diego-VM-x/Epikas](https://github.com/Diego-VM-x/Epikas)
 
@@ -33,7 +33,7 @@ Catálogo web de bisutería católica artesanal (rosarios, medallas, collares, a
 
 - **Node.js 20 o superior** (ver `.nvmrc`)
 - **npm 9 o superior**
-- **Cuenta de Firebase** (plan Spark gratis) y **cuenta de Tigris** (plan gratuito) — ver `docs/CONFIGURACION-FIREBASE.md`
+- **Cuenta de Firebase** (plan Spark gratis) y **cuenta de Tigris** (plan gratuito) — ver `docs/guias/CONFIGURACION-FIREBASE.md`
 
 ## 🚀 Instalación
 
@@ -47,7 +47,7 @@ npm ci
 
 # 3. Configurar variables de entorno
 cp .env.example .env
-# Completa VITE_FIREBASE_* y TIGRIS_* según docs/CONFIGURACION-FIREBASE.md
+# Completa VITE_FIREBASE_* y TIGRIS_* según docs/guias/CONFIGURACION-FIREBASE.md
 
 # 4. Iniciar servidor de desarrollo
 npm run dev
@@ -79,7 +79,7 @@ El rol se guarda en el documento `perfiles/{uid}` de Firestore (`role: "user" | 
 - `mjsdiegoverde@gmail.com`
 - `scmontesnorelys@gmail.com`
 
-Para dar de alta a un admin: crea el usuario en Firebase Authentication y añade su UID como documento en `perfiles` con `role: "admin"`. Ver `docs/CONFIGURACION-FIREBASE.md`, paso 3.
+Para dar de alta a un admin: crea el usuario en Firebase Authentication y añade su UID como documento en `perfiles` con `role: "admin"`. Ver `docs/guias/CONFIGURACION-FIREBASE.md`, paso 3.
 
 El panel está disponible en **`/admin`** y también como modal desde el header. La ruta comprueba la sesión y el rol; sin sesión muestra el acceso, y con una cuenta normal explica que falta el rol.
 
@@ -97,7 +97,7 @@ El panel está disponible en **`/admin`** y también como modal desde el header.
 
 Mientras Firestore no tenga piezas publicadas, la web muestra 6 piezas de demostración
 (`src/data/products/*.json`, todas con `esEjemplo: true`). Para borrarlas, elimina esos
-archivos y despliega; la lista exacta está en `docs/qa-final.md`.
+archivos y despliega; la lista exacta está en `docs/auditorias/qa-final.md`.
 
 El dominio canónico por defecto es `https://epikas.vercel.app`. cámbialo con `VITE_SITE_URL` y actualiza `index.html`, `sitemap.xml`, `robots.txt` y Plausible (`data-domain`) al usar un dominio propio.
 

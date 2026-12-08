@@ -7,7 +7,7 @@ tags: [epikas, marca, contenido]
 
 # 16 Marca y contenido
 
-Fuente de verdad: `README.md`, `docs/ADN-de-marca.md`, `docs/CONFIGURACION-FIREBASE.md`, `docs/INICIO-RAPIDO.md`.
+Fuente de verdad: `README.md`, `docs/marca/ADN-de-marca.md`, `docs/guias/CONFIGURACION-FIREBASE.md`, `docs/guias/INICIO-RAPIDO.md`.
 
 ## Identidad
 
@@ -27,7 +27,7 @@ Fuente de verdad: `README.md`, `docs/ADN-de-marca.md`, `docs/CONFIGURACION-FIREB
 
 ## Tensiones abiertas
 
-- `promp.md` y la propuesta SEO/CRO contradicen la identidad actual. Tratarlos como propuesta.
+- `docs/propuestas/promp.md` y la propuesta SEO/CRO contradicen la identidad actual. Tratarlos como propuesta.
 - La migración a Next.js fue revertida; no reintroducir rutas Next.
 
 ## WhatsApp

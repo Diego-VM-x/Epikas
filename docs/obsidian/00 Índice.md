@@ -43,7 +43,7 @@ No leer el repo completo si la nota ya responde. No repetir recon ya documentado
 
 ## Estado actual (2026-12-08)
 
-- Rama viva: `master`, último commit publicado `bfff0cf`.
+- Rama viva: `master`; consulta el último commit con `git log -1`.
 - Favoritos **local-first** (localStorage) y sincronización opcional con Firestore.
 - Vista fusionada `/mi-seleccion`: pestañas Chrome en PC, barra inferior en móvil; `/carrito` y `/favoritos` redirigen.
 - El corazón del catálogo ya guarda (antes `CatalogoPage` pasaba un no-op).

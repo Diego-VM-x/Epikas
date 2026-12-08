@@ -9,6 +9,10 @@ build/
 .env.*
 !.env.example
 
+# Herramientas de agentes (se mantienen en disco, no en git)
+.qwen/
+.agents/
+
 # IDE
 .vscode/
 .idea/

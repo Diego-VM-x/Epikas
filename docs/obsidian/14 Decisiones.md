@@ -9,6 +9,12 @@ tags: [epikas, decisiones, adr]
 
 > Decisiones con contexto y coste. Formato ligero de ADR.
 
+## 2026-12-08 · Limpieza agresiva del repo
+
+- **Decisión:** borrar `web-next/`, `dist/` y logs; archivar Supabase; destrackear `.qwen/` y `.agents/`; reagrupar `docs/`.
+- **Por qué:** el repo arrastraba 482 MB de restos y 349 archivos de skills duplicadas; los docs estaban dispersos.
+- **Coste:** `.qwen/` y `.agents/` dejan de estar versionados; los SQL de Supabase solo quedan como referencia.
+
 ## 2026-12-08 · El vault vive en el repo
 
 - **Decisión:** `docs/obsidian/`, versionado, con `AGENTS.md` apuntando al índice.

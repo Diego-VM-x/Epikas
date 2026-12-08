@@ -1,0 +1,163 @@
+# CONTEXTO REAL DEL PROYECTO (no asumir, verificar)
+
+Sitio: https://epikas.vercel.app/
+Repo: presumiblemente Next.js desplegado en Vercel.
+Marca: Epikas — tienda artesanal de piezas ceremoniales (Bautizos,
+Comuniones, Bodas). Estética católico-artesanal, tono cálido, hecho a mano.
+
+ESTADO ACTUAL (auditoría de hoy — esto es lo que hay, no lo que queremos):
+
+1. `/` sigue siendo una landing monolítica con secciones narrativas.
+2. `/catalogo` EXISTE pero está roto:
+   - Muestra "Mostrando 1–1 de 1 piezas".
+   - Único producto: "TEST $1,00 USD Bs. 934,30" con etiqueta
+     "Pieza del mesCollares" pegada al nombre.
+   - No hay filtros operativos, ni grid real, ni paginación.
+3. `/catalogo/[slug]` NO EXISTE como ficha de producto real.
+4. `/admin` NO EXISTE: devuelve la misma landing que `/`.
+5. La home muestra "Todavía no tenemos piezas publicadas" en su bloque
+   de catálogo, a pesar de que `/catalogo` tiene el producto TEST.
+6. No hay menú de navegación global persistente.
+7. No hay ficha de producto, ni carrito, ni CMS, ni panel de admin.
+8. Todo apunta a que el prompt v1 se ejecutó parcialmente y dejó el
+   proyecto en un estado híbrido: landing + catálogo roto + ruta
+   /admin que no redirige a nada.
+
+MISIÓN
+Convertir este estado híbrido y roto en una tienda artesanal profesional
+de 3 niveles + panel de administración, siguiendo el plan de sub-agentes
+de abajo. Reparar lo roto ANTES de construir lo nuevo. No se permite
+dejar datos de prueba en producción al final.
+
+---
+
+# REGLAS GENERALES (aplican a TODOS los sub-agentes)
+
+## Reglas de ejecución
+1. **Diagnóstico antes que acción**: el Sub-agente 0 debe ejecutarse
+   primero, siempre. Ningún otro sub-agente empieza sin que el 0
+   entregue un informe escrito del estado real del repo (rutas, stack,
+   datos actuales, errores de build).
+2. **Un sub-agente = un commit**: cada sub-agente termina con
+   `git commit -m "feat(<scope>): <descripción>"` (o `fix(...)`,
+   `chore(...)` según corresponda).
+3. **Build en verde obligatorio**: después de cada sub-agente,
+   `npm run build` (o `pnpm build`) debe pasar sin errores. Si falla,
+   no se avanza al siguiente sub-agente.
+4. **No dejar TODOs que rompan build**: los TODOs deben estar
+   comentados con `// TODO:` y no afectar a la compilación.
+5. **Reversibilidad**: cada cambio debe poder revertirse con
+   `git revert <commit>`. No hacer force-push ni borrar historial.
+
+## Reglas de diseño
+6. **Mobile-first estricto**: diseñar primero a 375px, luego 768px,
+   luego 1280px. Nunca al revés.
+7. **Mantener identidad de marca**: paleta actual de Epikas (cremas,
+   tierras, serif cálida), tono artesanal, sin convertirlo en un
+   template genérico.
+8. **Español**: todo el copy visible en español. URLs en español
+   (`/catalogo`, `/catalogo/[slug]`), slugs en kebab-case sin acentos
+   (`rosario-cristal-swarovski`).
+9. **Áreas táctiles ≥ 44×44px** en todos los interactivos.
+10. **Contraste WCAG AA**: texto ≥ 4.5:1, UI ≥ 3:1.
+11. **Foco visible**: `focus-visible:ring-2 ring-offset-2` en todos
+    los interactivos.
+
+## Reglas de datos y contenido
+12. **Cero datos de prueba en producción**: el producto "TEST" debe
+    eliminarse en el Sub-agente 1 y no puede reaparecer.
+13. **Productos de ejemplo marcados como ejemplo**: los productos
+    ficticios que se creen para validar el flujo deben tener
+    `esEjemplo: true` en sus datos y mostrarse con un badge visible
+    "EJEMPLO" para que el usuario los identifique y borre.
+14. **Imágenes placeholder identificables**: usar
+    `https://picsum.photos/seed/<slug>/<w>/<h>` con `alt` descriptivo
+    y, en el admin, una advertencia de "imagen placeholder".
+15. **Persistencia**: aunque el CMS real se integre después, la capa
+    de datos debe funcionar con archivos JSON locales en
+    `/data/products/` para que el proyecto arranque sin backend.
+
+## Reglas de referencias (la IA debe consultarlas)
+16. **Layouts de referencia** (estudiar y citar al implementar):
+    - Amazon producto (estructura, no estética).
+    - Mejuri (https://mejuri.com) — estética joyería premium.
+    - COS / Arket — catálogo con filtros laterales + bottom-sheet móvil.
+    - Shopify Dawn Theme (https://github.com/Shopify/dawn) — tarjetas
+      de producto, grid 2/3/4, badges.
+17. **UX de referencia**:
+    - Baymard Product Page checklist
+      (https://baymard.com/research/product-page).
+    - Baymard Product List checklist
+      (https://baymard.com/research/product-list).
+18. **Técnicas de referencia**:
+    - Next.js App Router docs (generateStaticParams, generateMetadata,
+      Server Components, next/image con sizes y priority).
+    - Tailwind CSS v3+ (mobile-first, aspect ratios, container).
+    - shadcn/ui (Button, Sheet, Accordion, Card, Badge, Select,
+      Slider, Skeleton).
+    - Schema.org Product + BreadcrumbList (JSON-LD).
+    - Web.dev image optimization (AVIF/WebP, lazy loading, sizes).
+19. **Admin de referencia**:
+    - Sanity Studio (https://www.sanity.io/docs) — CMS headless con
+      panel visual, ideal para este proyecto.
+    - TinaCMS (https://tina.io) — edición inline sobre Next.js.
+    - Strapi (alternativa self-hosted).
+
+---
+
+# ARQUITECTURA DE RUTAS (obligatoria, verificable)
+
+/
+  → Home escaparate: hero compacto + productos destacados + accesos
+    a categorías + bloque de confianza + encargos WhatsApp (secundario)
+
+/catalogo
+  → Grid completo con filtros (categoría, precio), ordenación
+    (nuevos, precio-asc, precio-desc), paginación, breadcrumb y
+    estado vacío útil
+
+/catalogo?categoria=bautizo|comunion|boda|general
+/catalogo?orden=precio-asc|precio-desc|nuevos
+/catalogo?precio=min-max
+
+/catalogo/[slug]
+  → Ficha de producto: galería swipeable, título, precio, variantes,
+    CTA sticky móvil, acordeón de detalles, productos relacionados,
+    JSON-LD Product, breadcrumb, 404 con notFound() si slug inválido
+
+/admin
+  → Panel de administración (Sanity Studio embebido o editor propio):
+    listar, crear, editar y borrar productos; subir imágenes;
+    editar variantes, precios, stock y destacado
+
+Además:
+- app/sitemap.ts dinámico con todas las rutas
+- app/robots.ts que excluya /admin
+- 404 personalizada para slugs inexistentes
+
+---
+
+# MODELO DE DATOS (tipos/product.ts)
+
+```ts
+export type Categoria = 'bautizo' | 'comunion' | 'boda' | 'general'
+
+export interface Product {
+  slug: string
+  nombre: string
+  categoria: Categoria
+  precio: number
+  moneda: 'EUR'
+  descripcionCorta: string
+  descripcionLarga: string
+  materiales: string
+  medidas: string
+  cuidados: string
+  envio: string
+  imagenes: string[]        // mínimo 3, primera = principal
+  variantes?: string[]
+  stock: number
+  destacado: boolean
+  esEjemplo?: boolean       // true en productos ficticios
+  fechaCreacion: string     // ISO 8601
+}

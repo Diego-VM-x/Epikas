@@ -156,10 +156,10 @@
 
 ## v1.1.0 — 2026-09-06
 
-| Campo        | Detalle                                                                                                                                                                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tipo**     | Feature                                                                                                                                                                                                                                                                                 |
-| **Archivos** | `src/lib/supabase.ts`, `src/contexts/AuthContext.tsx`, `src/hooks/useProductos.ts`, `src/hooks/useFavoritosSupabase.ts`, `src/components/AuthModal.tsx`, `src/components/AdminPanel.tsx`, `src/components/Header.tsx`, `src/App.tsx`, `src/components/icons.tsx`, `supabase/schema.sql` |
+| Campo        | Detalle                                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tipo**     | Feature                                                                                                                                                                                                                                                                                              |
+| **Archivos** | `src/lib/supabase.ts`, `src/contexts/AuthContext.tsx`, `src/hooks/useProductos.ts`, `src/hooks/useFavoritosSupabase.ts`, `src/components/AuthModal.tsx`, `src/components/AdminPanel.tsx`, `src/components/Header.tsx`, `src/App.tsx`, `src/components/icons.tsx`, `docs/archivo/supabase/schema.sql` |
 
 **Descripción:** Integración completa de Supabase — autenticación de usuarios, perfiles automáticos, productos en base de datos, favoritos por usuario y panel admin con auth real.
 

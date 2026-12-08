@@ -12,7 +12,7 @@ El usuario quiere tres cosas a la vez:
 
 1. **Dejar Supabase** porque el plan gratuito pausa el proyecto tras 7 días de baja actividad (verificado en `supabase.com/pricing`, 2026). El catálogo quedaría offline hasta reactivarlo manualmente.
 2. **Pasar login y datos a Firebase**, pero **sin tarjeta de crédito y sin coste** (“de forma gratuita me refiero”).
-3. **Mejorar el catálogo y el diseño** siguiendo el ADN de marca documentado en `docs/ADN-de-marca.md`.
+3. **Mejorar el catálogo y el diseño** siguiendo el ADN de marca documentado en `docs/marca/ADN-de-marca.md`.
 
 La restricción de “gratis y sin tarjeta” es la que más cambia la arquitectura: descarta Firebase Storage y Cloud Functions (Spark no los incluye desde feb-2026) y descarta Cloudflare R2 (requiere método de pago para activarse, aunque su uso esté dentro de los 10 GB gratuitos).
 
@@ -154,7 +154,7 @@ Defectos confirmados por lectura del código:
 6. `Catalogo.tsx`: tarjetas sin arco de catedral; botones WhatsApp en verde esmeralda, fuera de paleta.
 7. `index.css`: contraseñas de color — el oro `#D4AF37` sobre claro tiene ratio 2.10:1; usar Oro 700 `#75591A` para texto dorado sobre marfil.
 
-Cambios de diseño según `docs/ADN-de-marca.md`: arcos de catedral en tarjetas de producto, CTA dorado con texto vino, tipografías Cinzel / Cormorant / Jost ya configuradas, filtros funcionales por material y ocasión, y estados vacíos con copy de marca.
+Cambios de diseño según `docs/marca/ADN-de-marca.md`: arcos de catedral en tarjetas de producto, CTA dorado con texto vino, tipografías Cinzel / Cormorant / Jost ya configuradas, filtros funcionales por material y ocasión, y estados vacíos con copy de marca.
 
 ---
 
