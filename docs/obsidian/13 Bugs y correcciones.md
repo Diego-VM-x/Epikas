@@ -13,15 +13,15 @@ tags: [epikas, bugs, historial]
 
 La rutina `scripts/mcp-smoke-test.mjs` pasó 40/40 pruebas contra el endpoint real (`/api/mcp`), pero detectó estos problemas:
 
-- **`editar_site_config` no tiene efecto en la web.** Escribe `{ config_data: {...} }` dentro de `site_config/main`, pero `leerConfig` en `src/lib/firestore/config.ts` lee los campos planos del documento. La UI lee `config_data` como si fuera un ajuste más. Debe escribir `{ ...config_data }` (o la app leer `config_data`).
-- **`leer_metricas_usuario` no puede leer a un cliente.** Usa el mismo `uid` para autorizar (`requerirAdmin`) y para consultar; solo funciona si el uid consultado es admin. Debería autorizar con `MCP_ADMIN_UID`/`uid` del llamante y consultar el uid objetivo en otro campo.
-- **Sin validación de esquema.** `obtener_producto` sin `idOSlug` devuelve `null`; `leer_metricas_usuario` sin `uid` devuelve `{ uid: "undefined" }` en vez de un error.
-- **`eliminar_producto` borra en duro** (`delete()`) y no limpia `metricas` ni referencias en `favoritos`/`carrito`. El MCP deja documentos huérfanos.
-- **`listar_top_ventas` incluye métricas huérfanas** de productos ya borrados (aparecen con `nombre` = id y `categoria` vacía).
-- **`listar_pedidos` siempre devuelve vacío:** lee la colección `pedidos`, que la app no escribe (los pedidos se cierran por WhatsApp).
-- **`subir_producto_con_foto` no sube ninguna foto:** solo crea el producto con la URL de `imagen` que recibe. El nombre engaña; la subida real está en `/api/sign-upload`.
-- **`listar_productos`** anuncia búsqueda de texto pero no acepta parámetro de búsqueda; además aplica `limite` antes de filtrar `soloActivos`, así que puede devolver menos activos de los pedidos.
-- **IDs JSON-RPC decimales rechazados:** el transporte responde `-32700 Parse error` si el `id` no es entero. Los clientes deben usar enteros.
+- **`editar_site_config` corregido:** ahora escribe campos planos dentro de `site_config/main` (no un objeto `config_data` anidado), igual que la app. Commit `c3c72f3`.
+- **`leer_metricas_usuario` corregido:** autoriza con `ADMIN_UID` del servidor (como las demás tools) y `uid` es el objetivo a consultar, así sí se pueden leer métricas de clientes no-admin. Commit `c3c72f3`.
+- **Sin validación de esquema corregida:** se añade `requerido(campo)` que lanza error si falta un argumento obligatorio. Commit `c3c72f3`.
+- **`eliminar_producto` corregido:** borra producto y métricas asociadas en un batch de Firestore. Commit `c3c72f3`.
+- **`listar_top_ventas`:** sigue mostrando métricas huérfanas de productos borrados (pendiente: limpiar métricas al borrar producto o filtrar por productos existentes).
+- **`listar_pedidos`:** documentación aclaratoria — la colección `pedidos` no se usa en la app (los pedidos se gestionan por WhatsApp), por eso siempre está vacía.
+- **`subir_producto_con_foto`:** documentación aclaratoria — solo crea el producto con una URL de imagen existente; la subida real de archivos está en `/api/sign-upload`.
+- **`listar_productos` corregido:** acepta búsqueda por texto (`q` sobre nombre, slug, material y categoría) y filtra `soloActivos` en memoria para no requerir un índice compuesto de Firestore. Commit `a6fa65a`.
+- **IDs JSON-RPC:** los clientes deben enviar `id` entero (los decimales provocan `-32700 Parse error`).
 - **`mcp-server/src/index.ts` no compila** (23 errores de sintaxis): falta el handler `CallToolRequestSchema`, la lista de tools está truncada y duplicada, y cinco tools se invocan sin estar declaradas. El endpoint desplegado (`api/mcp.ts`) sí funciona; el paquete local está roto.
 
 ## 2026-12-08 · El corazón del catálogo no guardaba

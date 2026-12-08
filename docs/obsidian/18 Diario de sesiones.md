@@ -7,7 +7,18 @@ tags: [epikas, diario]
 
 # 18 Diario de sesiones
 
-> Apuntes libres, en orden inverso. Una entrada por sesión de trabajo. Para bugs concretos usar [[13 Bugs y correcciones]].
+> Apuntes libres, en orden inverso.
+
+## 2026-12-08 · Mejoras al MCP de Epikas
+
+- `editar_site_config` y `editar_portada`: ahora escriben campos planos (no `config_data` anidado), igual que lee la app.
+- `leer_metricas_usuario`: autoriza con `ADMIN_UID` del servidor; `uid` es el objetivo (se puede consultar clientes no-admin).
+- Validación de argumentos obligatorios con `requerido(campo)`.
+- `eliminar_producto`: borra producto + métricas asociadas en batch.
+- `listar_productos`: búsqueda por texto (`q`) y filtro `soloActivos` en memoria (sin índice compuesto de Firestore).
+- Smoke test actualizado: 41 pruebas (39 lectura/escritura + 2 de validación).
+- Commits: `c3c72f3`, `a6fa65a`.
+  Una entrada por sesión de trabajo. Para bugs concretos usar [[13 Bugs y correcciones]].
 
 ## 2026-12-08 · Rutina de humo del MCP de Epikas
 
@@ -50,3 +61,13 @@ tags: [epikas, diario]
 ## Plantilla
 
 Usar [[99 Plantillas/Sesión]].
+
+## 2026-12-08 · Mejoras al MCP de Epikas
+
+- `editar_site_config` y `editar_portada`: ahora escriben campos planos (no `config_data` anidado), igual que lee la app.
+- `leer_metricas_usuario`: autoriza con `ADMIN_UID` del servidor; `uid` es el objetivo (se puede consultar clientes no-admin).
+- Validación de argumentos obligatorios con `requerido(campo)`.
+- `eliminar_producto`: borra producto + métricas asociadas en batch.
+- `listar_productos`: búsqueda por texto (`q`) y filtro `soloActivos` en memoria (sin índice compuesto de Firestore).
+- Smoke test actualizado: 41 pruebas (39 lectura/escritura + 2 de validación).
+- Commits: `c3c72f3`, `a6fa65a`.
