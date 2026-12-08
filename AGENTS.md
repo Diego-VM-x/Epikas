@@ -1,10 +1,14 @@
 # AGENTS.md · Epikas-web
 
+## Primera lectura (ahorra tokens)
+
+Antes de explorar el repo, lee `docs/obsidian/00 Índice.md`. Es la base de conocimiento del proyecto: mapa de notas por área (arquitectura, rutas, datos, favoritos/carrito, admin, SEO, comandos, trampas). Abre solo la nota del área que necesites y no repitas recon ya documentado. Si el código contradice una nota, gana el código: corrige la nota. Registra bugs en `docs/obsidian/13 Bugs y correcciones.md`, decisiones en `14 Decisiones.md` y el trabajo de la sesión en `18 Diario de sesiones.md`.
+
 ## Qué es este repo
 
 Catálogo e-commerce de bisutería artesanal católica en español (es-VE). La app viva es un **SPA de Vite + React 18 + TypeScript**, con Firebase Auth/Firestore e imágenes en Tigris. Supabase ya no se usa, aunque quedan restos (ver abajo).
 
-- Entry: `src/main.tsx` → `src/App.tsx`. Las 4 rutas (`/`, `/producto/:slug`, `/privacidad`, `/terminos`) renderizan el mismo `AppContent`; el modal de producto se abre desde el slug.
+- Entry: `src/main.tsx` → `src/App.tsx`. Las rutas de tienda (`/`, `/producto/:slug`, `/catalogo`, `/catalogo/:slug`, `/mi-seleccion`, `/privacidad`, `/terminos`) renderizan el mismo `AppContent`; `/carrito` y `/favoritos` redirigen a `/mi-seleccion`.
 - Datos: `src/lib/firestore/*`, `src/contexts/*` y `src/hooks/*`. Funciones serverless de Vercel en `api/` (subida de imágenes, borrado, sitemap, valoraciones).
 - Permisos: `firestore.rules` es la fuente de verdad. El rol `admin` vive solo en `perfiles/{uid}.role` y se edita en consola; nunca lo escribas desde el cliente.
 
