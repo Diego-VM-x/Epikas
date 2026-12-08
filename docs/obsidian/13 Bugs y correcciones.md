@@ -16,8 +16,8 @@ La rutina `scripts/mcp-smoke-test.mjs` pasó 40/40 pruebas contra el endpoint re
 - **`editar_site_config` corregido:** ahora escribe campos planos dentro de `site_config/main` (no un objeto `config_data` anidado), igual que la app. Commit `c3c72f3`.
 - **`leer_metricas_usuario` corregido:** autoriza con `ADMIN_UID` del servidor (como las demás tools) y `uid` es el objetivo a consultar, así sí se pueden leer métricas de clientes no-admin. Commit `c3c72f3`.
 - **Sin validación de esquema corregida:** se añade `requerido(campo)` que lanza error si falta un argumento obligatorio. Commit `c3c72f3`.
-- **`eliminar_producto` corregido:** borra producto y métricas asociadas en un batch de Firestore. Commit `c3c72f3`.
-- **`listar_top_ventas`:** sigue mostrando métricas huérfanas de productos borrados (pendiente: limpiar métricas al borrar producto o filtrar por productos existentes).
+- **`eliminar_producto` corregido:** borra producto y métricas asociadas en un batch de Firestore. Commit `c3c72f3`. Nueva tool `limpiar_metricas_huerfanas` para borrar métricas de productos ya eliminados. Commit `1ee6549`.
+- **`listar_top_ventas`:** incluye campo `existe` para identificar métricas de productos ya borrados.
 - **`listar_pedidos`:** documentación aclaratoria — la colección `pedidos` no se usa en la app (los pedidos se gestionan por WhatsApp), por eso siempre está vacía.
 - **`subir_producto_con_foto`:** documentación aclaratoria — solo crea el producto con una URL de imagen existente; la subida real de archivos está en `/api/sign-upload`.
 - **`listar_productos` corregido:** acepta búsqueda por texto (`q` sobre nombre, slug, material y categoría) y filtra `soloActivos` en memoria para no requerir un índice compuesto de Firestore. Commit `a6fa65a`.

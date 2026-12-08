@@ -71,3 +71,10 @@ Usar [[99 Plantillas/Sesión]].
 - `listar_productos`: búsqueda por texto (`q`) y filtro `soloActivos` en memoria (sin índice compuesto de Firestore).
 - Smoke test actualizado: 41 pruebas (39 lectura/escritura + 2 de validación).
 - Commits: `c3c72f3`, `a6fa65a`.
+
+## 2026-12-08 · MCP: métricas huérfanas y listar_top_ventas
+
+- `listar_top_ventas`: ahora devuelve `existe`, `nombre` y `categoria` (`null` si el producto ya no existe), evitando mostrar `nombre = id` para métricas huérfanas.
+- Nueva tool `limpiar_metricas_huerfanas`: borra métricas de productos que ya no existen en la colección `productos`.
+- Smoke test extendido: 43 pruebas (añadidas prueba de huérfanas en top_ventas y prueba de limpieza).
+- Commits: `1ee6549`.

@@ -389,8 +389,8 @@ async function probarEscrituras() {
     // Ejecutar limpieza de métricas huérfanas
     const limpieza = await tool("limpiar_metricas_huerfanas", {});
     const metricaAúnExiste = await db.collection("metricas").doc(idHuérfano).get();
-    !limpieza.isError && limpieza.data?.borradas === 1 && !metricaAúnExiste.exists
-      ? ok("limpiar_metricas_huerfanas", "borró " + limpieza.data?.borradas + " métrica(s)")
+    !limpieza.isError && (limpieza.data?.borradas ?? 0) >= 1 && !metricaAúnExiste.exists
+      ? ok("limpiar_metricas_huerfanas", "borró " + limpieza.data?.borradas + " métrica(s) huérfana(s)")
       : fallo("limpiar_metricas_huerfanas", JSON.stringify(limpieza.data).slice(0, 300));
     // Limpiar ventas de ese producto si quedaron
     const ventasHuérfanas = await db
@@ -642,7 +642,7 @@ async function main() {
 
     const lista = await rpc("tools/list", {});
     const nombres = (lista.result?.tools ?? []).map((t) => t.name);
-    nombres.length === 26
+    nombres.length === 27
       ? ok("tools/list", `${nombres.length} tools`)
       : fallo("tools/list", `${nombres.length} tools`);
 
